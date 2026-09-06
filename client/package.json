@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "build:render": "tsc && vite build && npm run sitemap",
     "postbuild": "npm run sitemap && react-snap",
     "preview": "vite preview",
     "predeploy": "npm run build",
