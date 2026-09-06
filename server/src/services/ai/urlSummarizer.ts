@@ -9,7 +9,7 @@ export const extractAndSummarizeUrl = async (url: string) => {
     console.log(`[URL Summarizer] Starting URL extraction for: ${url}`);
     
     browser = await puppeteer.launch({
-      headless: "new",
+      headless: true,
       args: ['--no-sandbox', '--disable-setuid-sandbox']
     });
     
