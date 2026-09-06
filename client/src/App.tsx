@@ -75,7 +75,7 @@ const Contact = lazy(() => import("./pages/StaticInfoPages").then(m => ({ defaul
 const Careers = lazy(() => import("./pages/Careers"));
 const CareerDetail = lazy(() => import("./pages/CareerDetail"));
 const ApplyJob = lazy(() => import("./pages/ApplyJob"));
-import { Routes, Route, Outlet, Navigate } from "react-router-dom";
+import { Routes, Route, Outlet, Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "./contexts/Auth";
 import ProtectedRoute from "./router/Authentication";
 import { AuthModalProvider } from "./contexts/AuthModalContext";
@@ -102,12 +102,20 @@ export function useAppContext() {
 
 function PublicLayout({ notificationsCount }: { notificationsCount: number }) {
   const { isAuthenticated } = useAuth();
+  const location = useLocation();
+  
+  // Hide navbar on course content pages (/learn/:categorySlug/:lessonSlug)
+  // But NOT on /learn catalog page itself
+  const isCourseContent = location.pathname.startsWith('/learn/') && location.pathname.split('/').length > 2;
+
   return (
     <div className={`flex flex-col min-h-screen ${isAuthenticated ? "bg-slate-50 text-slate-900" : "bg-slate-50 text-slate-900"} font-sans relative`}>
-      {isAuthenticated ? (
-        <Navbar notificationsCount={notificationsCount} />
-      ) : (
-        <LandingNavbar notificationsCount={notificationsCount} />
+      {!isCourseContent && (
+        isAuthenticated ? (
+          <Navbar notificationsCount={notificationsCount} />
+        ) : (
+          <LandingNavbar notificationsCount={notificationsCount} />
+        )
       )}
       <div className="flex-1 flex flex-col">
         <Outlet />

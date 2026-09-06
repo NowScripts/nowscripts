@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { AmberFooter } from '../components/landing/amber/AmberFooter';
+import { DarkFooterSimple } from '../components/landing/dark/DarkFooterSimple';
 import { ChevronLeft, Upload } from 'lucide-react';
 
 export default function ApplyJob() {
@@ -30,7 +30,9 @@ export default function ApplyJob() {
     whyGoodFit: '',
     cohortDates: '',
     eligibleToWork: '',
-    requireVisa: ''
+    requireVisa: '',
+    resumeLink: '',
+    coverLetterLink: ''
   });
 
   useEffect(() => {
@@ -56,6 +58,10 @@ Email: ${formData.email}
 Phone: ${formData.phoneCountry} ${formData.phone}
 Location (City): ${formData.locationCity}
 
+*** DOCUMENTS ***
+Resume Link: ${formData.resumeLink}
+Cover Letter Link: ${formData.coverLetterLink || 'N/A'}
+
 *** EDUCATION ***
 School: ${formData.school}
 Other School: ${formData.otherSchool}
@@ -75,9 +81,6 @@ Why good fit: ${formData.whyGoodFit}
 Cohort Dates: ${formData.cohortDates}
 Eligible to work in India: ${formData.eligibleToWork}
 Requires Visa Sponsorship: ${formData.requireVisa}
-
-*** ATTACHMENTS ***
-(Please manually attach your Resume/CV and Cover Letter to this email before sending.)
     `.trim();
 
     // Trigger the email client
@@ -86,7 +89,7 @@ Requires Visa Sponsorship: ${formData.requireVisa}
 
   return (
     <div className="min-h-screen bg-[#F7F9FC] font-sans text-[#333333]">
-      <div className="max-w-[800px] mx-auto px-6 pt-16 md:pt-24 pb-20">
+      <div className="max-w-[800px] mx-auto px-6 pt-32 md:pt-40 pb-20">
         
         <Link to={`/careers/${id}`} className="inline-flex items-center text-[#FF5A5F] hover:text-[#E82C45] font-medium text-sm mb-8 transition-colors">
           <ChevronLeft className="w-4 h-4 mr-1" />
@@ -150,22 +153,12 @@ Requires Visa Sponsorship: ${formData.requireVisa}
               <h3 className="text-xl font-bold text-[#0B2538] mb-6">Documents</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div>
-                  <label className="text-[14px] font-bold text-gray-700 block mb-2">Resume/CV <span className="text-[#FF5A5F]">*</span></label>
-                  <div className="border border-dashed border-gray-300 rounded-lg p-6 flex flex-col items-center justify-center text-center bg-gray-50/50">
-                    <Upload className="w-6 h-6 text-gray-400 mb-2" />
-                    <p className="text-sm font-medium text-gray-600 mb-1">Attach File</p>
-                    <p className="text-[11px] text-gray-400">Accepted file types: pdf, doc, docx, txt, rtf</p>
-                    <p className="text-[11px] text-[#FF5A5F] mt-2 italic">* Attach in your email client</p>
-                  </div>
+                  <label className="text-[14px] font-bold text-gray-700 block mb-2">Resume/CV (Drive Link) <span className="text-[#FF5A5F]">*</span></label>
+                  <input required name="resumeLink" value={formData.resumeLink || ''} onChange={handleChange} type="url" placeholder="https://drive.google.com/..." className="w-full px-4 py-3 bg-white border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#FF5A5F]/20 focus:border-[#FF5A5F] transition-all text-sm" />
                 </div>
                 <div>
-                  <label className="text-[14px] font-bold text-gray-700 block mb-2">Cover Letter</label>
-                  <div className="border border-dashed border-gray-300 rounded-lg p-6 flex flex-col items-center justify-center text-center bg-gray-50/50">
-                    <Upload className="w-6 h-6 text-gray-400 mb-2" />
-                    <p className="text-sm font-medium text-gray-600 mb-1">Attach File</p>
-                    <p className="text-[11px] text-gray-400">Accepted file types: pdf, doc, docx, txt, rtf</p>
-                    <p className="text-[11px] text-[#FF5A5F] mt-2 italic">* Attach in your email client</p>
-                  </div>
+                  <label className="text-[14px] font-bold text-gray-700 block mb-2">Cover Letter (Drive Link)</label>
+                  <input name="coverLetterLink" value={formData.coverLetterLink || ''} onChange={handleChange} type="url" placeholder="https://drive.google.com/..." className="w-full px-4 py-3 bg-white border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#FF5A5F]/20 focus:border-[#FF5A5F] transition-all text-sm" />
                 </div>
               </div>
             </div>
@@ -355,7 +348,7 @@ Requires Visa Sponsorship: ${formData.requireVisa}
 
       </div>
 
-      <AmberFooter />
+      <DarkFooterSimple />
     </div>
   );
 }

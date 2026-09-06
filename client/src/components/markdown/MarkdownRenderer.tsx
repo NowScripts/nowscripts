@@ -2,7 +2,7 @@ import React from 'react';
 import Markdown from 'markdown-to-jsx';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { Clock, BookOpen, Settings, Target, Calendar, User, MessageSquare, Edit2, MoreVertical, ExternalLink } from 'lucide-react';
+import { Clock, BookOpen, Settings, Target, Calendar, User, MessageSquare, Edit2, MoreVertical, ExternalLink, ChevronLeft, ChevronRight } from 'lucide-react';
 import { LessonData } from '../../utils/markdownParser';
 
 import { getModuleTheme } from '../../utils/themeUtils';
@@ -21,9 +21,13 @@ interface MarkdownRendererProps {
   content: string;
   lessonData?: LessonData;
   className?: string;
+  onPrev?: () => void;
+  onNext?: () => void;
+  hasPrev?: boolean;
+  hasNext?: boolean;
 }
 
-export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, lessonData, className }) => {
+export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, lessonData, className, onPrev, onNext, hasPrev, hasNext }) => {
   
   const theme = lessonData ? getModuleTheme(lessonData.category) : null;
 
@@ -39,22 +43,50 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, les
   };
 
   return (
-    <div className={`w-full max-w-4xl mx-auto ${className || ''}`}>
+    <div className={`w-full max-w-[1100px] mx-auto pb-16 ${className || ''}`}>
       
-      {/* Premium Header if lessonData is provided */}
+      {/* MongoDB-style Clean Header */}
       {lessonData && theme && (
-        <div className="mb-6 px-4 sm:px-0">
-          <h1 className="text-[24px] sm:text-[28px] md:text-[32px] font-bold text-[#0f2c4c] mb-1 leading-tight tracking-tight font-sans">
-            {lessonData.title}
-          </h1>
-          <p className="text-[14px] text-[#64748b] font-sans m-0">
-            Last Updated : {lessonData.lastUpdated ? formatDate(lessonData.lastUpdated) : "7 Aug, 2026"}
-          </p>
+        <div className="mb-8">
+          <div className="flex items-center gap-1.5 mb-2 flex-wrap">
+            <h1 className="text-[20px] font-bold text-[#050505] font-sans m-0">
+              {lessonData.title}
+            </h1>
+            <span className="text-now-primary font-medium text-[18px]">/ Learn</span>
+          </div>
+          
+          <div className="w-full h-[3px] bg-gray-200 mt-4 relative mb-6">
+            <div className="absolute top-0 left-0 h-full bg-now-primary w-1/4"></div>
+          </div>
+
+          {/* Navigation Controls (Top) */}
+          <div className="flex items-center justify-between font-sans mt-2" style={{ fontFamily: '"Euclid Circular A", "Helvetica Neue", Helvetica, Arial, sans-serif' }}>
+            <button 
+              onClick={onPrev}
+              disabled={!hasPrev}
+              className="flex items-center gap-2 text-[15px] font-normal text-[#001E2B] hover:text-now-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            >
+              <div className="w-8 h-8 sm:w-7 sm:h-7 rounded-full bg-now-primary text-white flex items-center justify-center shrink-0">
+                <ChevronLeft className="w-4 h-4 text-white" />
+              </div>
+              <span className="hidden sm:inline">Previous</span>
+            </button>
+            <button 
+              onClick={onNext}
+              disabled={!hasNext}
+              className="flex items-center gap-2 text-[15px] font-normal text-[#001E2B] hover:text-now-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            >
+              <span className="hidden sm:inline">Next</span>
+              <div className="w-8 h-8 sm:w-7 sm:h-7 rounded-full bg-now-primary text-white flex items-center justify-center shrink-0">
+                <ChevronRight className="w-4 h-4 text-white" />
+              </div>
+            </button>
+          </div>
         </div>
       )}
 
-      {/* Markdown Content Card */}
-      <div className="bg-white rounded-[16px] border border-gray-200 shadow-sm p-5 sm:px-6 sm:py-8 md:px-6 md:py-10 markdown-body">
+      {/* Markdown Content - no border/background */}
+      <div className="markdown-body font-sans text-gray-800 text-[16px] leading-relaxed">
         <Markdown
         options={{
           forceBlock: true,
@@ -197,6 +229,32 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, les
         {content}
       </Markdown>
       </div>
+
+      {/* Navigation Controls (Bottom) */}
+      {lessonData && theme && (
+        <div className="flex items-center justify-between font-sans mt-16 pt-8 border-t border-now-primary/20" style={{ fontFamily: '"Euclid Circular A", "Helvetica Neue", Helvetica, Arial, sans-serif' }}>
+          <button 
+            onClick={onPrev}
+            disabled={!hasPrev}
+            className="flex items-center gap-2 text-[15px] font-normal text-[#001E2B] hover:text-now-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          >
+            <div className="w-8 h-8 rounded-full bg-now-primary text-white flex items-center justify-center shrink-0">
+              <ChevronLeft className="w-4 h-4 text-white" />
+            </div>
+            Previous
+          </button>
+          <button 
+            onClick={onNext}
+            disabled={!hasNext}
+            className="flex items-center gap-2 text-[15px] font-normal text-[#001E2B] hover:text-now-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          >
+            Next
+            <div className="w-8 h-8 rounded-full bg-now-primary text-white flex items-center justify-center shrink-0">
+              <ChevronRight className="w-4 h-4 text-white" />
+            </div>
+          </button>
+        </div>
+      )}
     </div>
   );
 };

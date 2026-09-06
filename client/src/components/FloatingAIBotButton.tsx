@@ -3,16 +3,7 @@ import { Sparkles, X } from 'lucide-react';
 
 export default function FloatingAIBotButton() {
   const [isOpen, setIsOpen] = useState(false);
-  const [expanded, setExpanded] = useState(true);
   const menuRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    // Automatically shrink after 3 seconds
-    const timer = setTimeout(() => {
-      setExpanded(false);
-    }, 3000);
-    return () => clearTimeout(timer);
-  }, []);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -57,7 +48,23 @@ export default function FloatingAIBotButton() {
     setIsOpen(false);
   };
 
-  const isPill = expanded && !isOpen;
+const CuteSpeechBubbleIcon = () => (
+  <svg viewBox="0 0 100 100" className="w-[36px] h-[36px] scale-[1.15]" fill="none">
+    {/* Body */}
+    <path 
+      d="M10 45 C10 20 28 15 50 15 C72 15 90 20 90 45 C90 70 72 75 50 75 C45 75 42 74 38 72 C35 78 30 85 22 88 C25 80 27 75 25 70 C16 63 10 55 10 45 Z"
+      fill="#E6EEF9"
+      stroke="#5C7AD5"
+      strokeWidth="6"
+      strokeLinejoin="round"
+    />
+    {/* Eyes */}
+    <circle cx="33" cy="42" r="5" fill="#5C7AD5" />
+    <circle cx="67" cy="42" r="5" fill="#5C7AD5" />
+    {/* Smile */}
+    <path d="M46 52 Q50 58 54 52" stroke="#5C7AD5" strokeWidth="5" strokeLinecap="round" />
+  </svg>
+);
 
   return (
     <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end" ref={menuRef}>
@@ -79,34 +86,14 @@ export default function FloatingAIBotButton() {
 
       {/* Main Button */}
       <button
-        onMouseEnter={() => setExpanded(true)}
-        onMouseLeave={() => setExpanded(false)}
         onClick={() => setIsOpen(!isOpen)}
-        className={`rounded-full shadow-[0_8px_30px_rgb(0,0,0,0.2)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.3)] transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-105 flex items-center overflow-hidden h-[46px] ${
-          isPill ? 'px-5' : 'w-[46px] justify-center px-0'
-        }`}
-        style={{
-          background: 'linear-gradient(45deg, #FFB75E, #FF4B2B, #FF416C)',
-        }}
+        className="rounded-full shadow-[0_8px_30px_rgb(0,0,0,0.15)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.25)] transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-110 flex items-center justify-center w-[52px] h-[52px] bg-white border border-gray-100 focus:outline-none"
       >
-        <div className="shrink-0 flex items-center justify-center">
-          {isOpen ? (
-            <X className="w-5 h-5 text-white" />
-          ) : (
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="white">
-              <path d="M10 2.5C10 7.2 13.8 11 18.5 11C13.8 11 10 14.8 10 19.5C10 14.8 6.2 11 1.5 11C6.2 11 10 7.2 10 2.5Z" />
-              <circle cx="4" cy="18" r="2.5" />
-              <path d="M19 4C19 5.7 20.3 7 22 7C20.3 7 19 8.3 19 10C19 8.3 17.7 7 16 7C17.7 7 19 5.7 19 4Z" />
-            </svg>
-          )}
-        </div>
-        <div 
-          className={`font-bold text-white text-[16px] tracking-wide whitespace-nowrap transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] flex items-center overflow-hidden ${
-            isPill ? 'max-w-[200px] opacity-100 ml-2' : 'max-w-0 opacity-0 ml-0'
-          }`}
-        >
-          Summarize
-        </div>
+        {isOpen ? (
+          <X className="w-6 h-6 text-gray-600" />
+        ) : (
+          <CuteSpeechBubbleIcon />
+        )}
       </button>
     </div>
   );

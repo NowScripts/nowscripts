@@ -3,7 +3,7 @@ import toast from 'react-hot-toast';
 import { url } from '../baseUrl';
 import { Link } from 'react-router-dom';
 import { Shield, FileText, HelpCircle, Search, Mail, BookOpen, AlertCircle, ChevronRight, User, Settings, CreditCard, Rocket, MessageSquare, MapPin, Phone, Send, Zap, Target } from 'lucide-react';
-import { AmberFooter } from '../components/landing/amber/AmberFooter';
+import { DarkFooterSimple } from '../components/landing/dark/DarkFooterSimple';
 import { SEO } from '../components/SEO';
 import { Breadcrumbs } from '../components/common/Breadcrumbs';
 
@@ -54,7 +54,7 @@ function PageLayout({ title, description, icon, lastUpdated, canonicalUrl, schem
         {children}
       </div>
       
-      <AmberFooter />
+      <DarkFooterSimple />
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { useAuth } from '../contexts/Auth';
 import { useAppContext } from '../App';
 import { SEO } from '../components/SEO';
 import { Breadcrumbs } from '../components/common/Breadcrumbs';
+import { DarkFooterSimple } from '../components/landing/dark/DarkFooterSimple';
 
 export default function AboutUs() {
   const { isAuthenticated } = useAuth();
@@ -126,7 +127,8 @@ export default function AboutUs() {
 
         </div>
       </section>
-
+      
+      <DarkFooterSimple />
     </div>
   );
 }

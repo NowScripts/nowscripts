@@ -62,11 +62,12 @@ export function FooterV2() {
           </div>
 
           <div>
-            <h4 className="font-bold text-gray-900 mb-6 text-sm tracking-wider uppercase">Legal</h4>
+            <h4 className="font-bold text-gray-900 mb-6 text-sm tracking-wider uppercase">Company</h4>
             <ul className="space-y-4 text-gray-600 text-sm font-medium">
+              <li><Link to="/about" className="hover:text-now-primary transition-colors flex items-center gap-2 group">About Us <ArrowRight className="w-3 h-3 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-now-primary" /></Link></li>
+              <li><Link to="/careers" className="hover:text-now-primary transition-colors flex items-center gap-2 group">Careers <ArrowRight className="w-3 h-3 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-now-primary" /></Link></li>
               <li><Link to="/privacy-policy" className="hover:text-now-primary transition-colors flex items-center gap-2 group">Privacy Policy <ArrowRight className="w-3 h-3 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-now-primary" /></Link></li>
               <li><Link to="/terms" className="hover:text-now-primary transition-colors flex items-center gap-2 group">Terms of Service <ArrowRight className="w-3 h-3 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-now-primary" /></Link></li>
-              <li><Link to="/about" className="hover:text-now-primary transition-colors flex items-center gap-2 group">About Us <ArrowRight className="w-3 h-3 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-now-primary" /></Link></li>
             </ul>
           </div>
         </div>

@@ -16,6 +16,12 @@ export const NowScriptsCopilot = () => {
 
   const [messages, setMessages] = useState<{ role: "bot" | "user", content: string }[]>([initialMessage]);
 
+  useEffect(() => {
+    const handleOpen = () => setIsOpen(true);
+    window.addEventListener('open-copilot', handleOpen);
+    return () => window.removeEventListener('open-copilot', handleOpen);
+  }, []);
+
   const handleNewChat = () => {
     setMessages([initialMessage]);
     setInputValue("");

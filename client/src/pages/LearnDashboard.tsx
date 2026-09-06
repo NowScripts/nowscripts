@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
-  Search, ChevronDown, ChevronRight, PlayCircle, FileText, 
+  Search, ChevronDown, ChevronRight, PlayCircle, FileText, Menu, Home,
   CheckSquare, Award, Clock, Target, List, Video, BookOpen, ChevronLeft, ChevronRight as IconNext, CheckCircle, X,
   Laptop, Cloud, Settings, Code, Server, Workflow, Shield, Layout, Box, Hammer, Mic, Flag, Bot
 } from "lucide-react";
@@ -66,6 +66,7 @@ export default function LearnDashboard() {
   const [activeTrack, setActiveTrack] = useState<TrackData>(initial.track);
   const [activeLesson, setActiveLesson] = useState<LessonData>(initial.lesson);
   const [searchQuery, setSearchQuery] = useState("");
+  const [sidebarHidden, setSidebarHidden] = useState(false);
  
  // By default, expand the section of the active lesson
  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
@@ -73,10 +74,11 @@ export default function LearnDashboard() {
  });
  
  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
- const [tocMenuOpen, setTocMenuOpen] = useState(false);
- const [activeTab, setActiveTab] = useState("tutorial");
- 
- const [expandedLessons, setExpandedLessons] = useState<Record<string, boolean>>({
+  const [tocMenuOpen, setTocMenuOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState("tutorial");
+  const [showTopBar, setShowTopBar] = useState(true);
+
+  const [expandedLessons, setExpandedLessons] = useState<Record<string, boolean>>({
  [activeLesson?.id]: true
  });
  
@@ -282,23 +284,34 @@ export default function LearnDashboard() {
  />
  </div>
  
-  <div className="sticky top-0 z-20 border-b border-gray-200 bg-white flex-shrink-0 shadow-sm">
-    <div className="flex px-3 sm:px-6 lg:px-8 w-full pt-2 lg:pt-4 items-end justify-between gap-3 lg:gap-6">
-      
-      {/* Back Button fixed on the left */}
-      <button 
-        onClick={() => navigate('/learn')}
-        className="flex items-center gap-1 text-gray-500 hover:text-gray-900 transition-colors pb-1.5 lg:pb-3 shrink-0"
-        title="Back to Catalog"
-      >
-        <ChevronLeft className="-ml-1 w-4 h-4 lg:w-5 lg:h-5" />
-        <span className="hidden sm:inline text-[13px] lg:text-[15px] font-medium">Back</span>
+  {/* Top Navigation Bar */}
+  {showTopBar && (
+    <div className="bg-[#050505] text-white flex items-center justify-between px-4 py-2.5 text-sm z-30 relative shrink-0">
+      <Link to="/learn" className="flex items-center gap-2 hover:text-gray-300 transition-colors font-medium">
+        <ChevronLeft size={16} /> Return to Learning Path
+      </Link>
+      <button onClick={() => setShowTopBar(false)} className="hover:text-gray-300 transition-colors">
+        <X size={18} />
       </button>
+    </div>
+  )}
 
-      {/* Scrollable Tabs Container */}
-      <div className="flex gap-3 lg:gap-6 flex-1 overflow-x-auto hide-scrollbar sm:justify-center">
+  <div className="sticky top-0 z-20 border-b border-gray-200 bg-[#fdfcf9] flex-shrink-0 shadow-sm h-[60px] flex flex-col justify-end">
+    <div className="flex w-full items-center justify-between h-full">
+      
+      {/* Left side: Home + Course Name */}
+      <div className="flex items-center h-full">
+        <Link to="/learn" className="h-full w-[60px] flex items-center justify-center bg-gray-50 hover:bg-gray-100 border-r border-gray-200 transition-colors shrink-0">
+          <Home size={18} className="text-gray-500" />
+        </Link>
+        <div className="px-5 text-[18px] font-bold text-now-primary whitespace-nowrap hidden md:block tracking-tight">
+          {activeTrack.title}
+        </div>
+      </div>
+
+      {/* Middle: Tabs Container */}
+      <div className="flex gap-2 lg:gap-8 flex-1 overflow-x-auto hide-scrollbar justify-center h-full items-end px-4">
         {[
-          { id: "video", label: "Video" },
           { id: "tutorial", label: "Tutorial" },
           { id: "exercise", label: "Exercise" },
           { id: "practice", label: "Practice" }
@@ -306,7 +319,7 @@ export default function LearnDashboard() {
           <button 
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`text-[13px] lg:text-[15px] pb-1.5 lg:pb-3 px-1.5 lg:px-4 whitespace-nowrap transition-colors border-b-2 font-medium shrink-0 ${
+            className={`text-[13px] lg:text-[15px] pb-3 px-2 lg:px-4 whitespace-nowrap transition-colors border-b-[3px] font-medium shrink-0 ${
               activeTab === tab.id 
                 ? 'border-now-primary text-gray-900' 
                 : 'border-transparent text-gray-500 hover:text-gray-800 hover:border-gray-300'
@@ -317,8 +330,13 @@ export default function LearnDashboard() {
         ))}
       </div>
       
-      {/* Spacer to keep tabs centered on large screens if needed, hidden on mobile */}
-      <div className="hidden sm:block w-[60px] shrink-0"></div>
+      {/* Right side: Logo Placeholder */}
+      <div className="hidden lg:flex pr-6 shrink-0 items-center gap-2">
+        <div className="w-5 h-5 bg-now-primary rounded-sm flex items-center justify-center">
+          <span className="text-white font-bold text-[11px]">N</span>
+        </div>
+        <span className="font-bold text-gray-800 text-[15px] tracking-tight">NowScripts</span>
+      </div>
     </div>
   </div>
 
@@ -337,13 +355,28 @@ export default function LearnDashboard() {
   />
   )}
 
-  <div className={`fixed lg:sticky lg:top-[42px] w-72 flex-shrink-0 border-r border-gray-200 bg-white flex flex-col z-50 lg:z-10 h-[100dvh] lg:h-[calc(100vh-42px)] transition-transform duration-300 ${
-  mobileMenuOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
-  }`}>
-  <div className="lg:hidden p-4 border-b border-gray-200 flex justify-end">
-  <button className="p-2 text-gray-500 hover:text-gray-900" onClick={() => setMobileMenuOpen(false)}>
-  <X className="w-5 h-5" />
-  </button>
+  <div className={`fixed lg:sticky lg:top-[60px] flex-shrink-0 border-r border-gray-200 bg-white flex flex-col z-50 lg:z-10 h-[100dvh] lg:h-[calc(100vh-60px)] transition-all duration-300 ${
+  sidebarHidden ? "w-0 lg:w-0 overflow-hidden border-r-0" : "w-72"
+  } ${mobileMenuOpen ? "translate-x-0 w-72" : sidebarHidden ? "-translate-x-full lg:translate-x-0" : "-translate-x-full lg:translate-x-0"}`}>
+  
+  {/* Sidebar Search & Hide Header */}
+  <div className="flex items-center justify-between bg-[#001E2B] text-white h-[44px] shrink-0" style={{ fontFamily: 'Sohne, "Euclid Circular A", "Helvetica Neue", Helvetica, Arial, sans-serif' }}>
+    <div className="flex items-center px-4 gap-2 flex-1 border-r border-white/20 h-full">
+      <Search className="w-4 h-4 text-white" strokeWidth={1.5} />
+      <input 
+        type="text" 
+        placeholder="Search" 
+        className="bg-transparent border-none text-white text-[14px] w-full focus:outline-none placeholder:text-white" 
+        value={searchQuery}
+        onChange={(e) => setSearchQuery(e.target.value)}
+      />
+    </div>
+    <button 
+      onClick={() => { setSidebarHidden(true); setMobileMenuOpen(false); }} 
+      className="px-4 h-full flex items-center gap-1.5 hover:bg-white/10 transition-colors text-[14px] font-medium shrink-0 text-white"
+    >
+      <X className="w-4 h-4 text-white" strokeWidth={1.5} /> Hide
+    </button>
   </div>
 
  <div className="flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar pb-24">
@@ -417,11 +450,28 @@ export default function LearnDashboard() {
  </div>
  </div>
 
+  {/* Reveal Sidebar Button */}
+  <button 
+    onClick={() => {
+      if (window.innerWidth < 1024) {
+        setMobileMenuOpen(true);
+      } else {
+        setSidebarHidden(false);
+      }
+    }}
+    className={`fixed left-0 top-[120px] z-30 bg-now-primary text-white p-2.5 rounded-r-[4px] shadow-sm hover:bg-[#E0484C] transition-colors items-center justify-center ${
+      !sidebarHidden ? 'lg:hidden' : ''
+    } ${mobileMenuOpen ? 'hidden' : 'flex'}`}
+    title="Show Menu"
+  >
+    <Menu className="w-[18px] h-[18px]" strokeWidth={2.5} />
+  </button>
+
   <div 
   ref={scrollContainerRef}
   className="flex-1 bg-white relative w-full min-w-0"
   >
- <div className="w-full max-w-[960px] px-4 lg:px-8 xl:px-12 pt-2 xl:pt-4 pb-12 overflow-x-hidden">
+ <div className="w-full max-w-[1200px] mx-auto px-4 lg:px-8 xl:px-12 pt-2 xl:pt-4 pb-12 overflow-x-hidden">
  <AnimatePresence mode="wait">
  <motion.div 
  key={activeLesson.id}
@@ -434,27 +484,32 @@ export default function LearnDashboard() {
   <div id={activeLesson.id} className="mb-8">
     {activeLesson.type === 'topic' ? (
       <>
-        {activeTab === 'video' && (
-          activeLesson.videoUrl ? (
-            <div className="w-full max-w-[1280px] mx-auto mb-8 rounded-2xl overflow-hidden shadow-lg border border-gray-200 bg-black aspect-video relative">
-              <iframe 
-                src={activeLesson.videoUrl} 
-                className="absolute inset-0 w-full h-full"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-              ></iframe>
-            </div>
-          ) : (
-            <div className="w-full py-24 flex flex-col items-center justify-center text-gray-500 bg-gray-50 rounded-2xl border border-dashed border-gray-300">
-              <Video className="w-12 h-12 mb-4 text-gray-400" />
-              <h3 className="text-lg font-medium text-gray-900 mb-1">No Video Available</h3>
-              <p>There is no video content for this lesson yet.</p>
-            </div>
-          )
-        )}
-        
         {activeTab === 'tutorial' && (
-          <MarkdownRenderer content={contentToRender} lessonData={activeLesson} />
+          <>
+            {activeLesson.videoUrl && (
+              <div className="w-full max-w-[1280px] mx-auto mb-8 rounded-2xl overflow-hidden shadow-lg border border-gray-200 bg-black aspect-video relative">
+                <iframe 
+                  src={activeLesson.videoUrl} 
+                  className="absolute inset-0 w-full h-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                ></iframe>
+              </div>
+            )}
+            <MarkdownRenderer 
+              content={contentToRender} 
+              lessonData={activeLesson} 
+              onPrev={goToPrevLesson}
+              onNext={() => {
+                if (isAuthenticated && !completedLessons[activeLesson.id]) {
+                  setCompletedLessons(prev => ({ ...prev, [activeLesson.id]: true }));
+                }
+                goToNextLesson();
+              }}
+              hasPrev={currentIndex > 0}
+              hasNext={currentIndex < allLessons.length - 1}
+            />
+          </>
         )}
       </>
     ) : activeLesson.type === 'pdf' ? (
@@ -519,79 +574,12 @@ export default function LearnDashboard() {
     </div>
   </div>
 
-  {/* Bottom Navigation Cards */}
-  <div className="mt-6 pt-6 border-t border-gray-200 grid grid-cols-1 md:grid-cols-2 gap-4">
- {currentIndex > 0 ? (
- <button 
- onClick={goToPrevLesson}
- className="group flex flex-col items-start p-4 bg-white border border-gray-200 rounded-xl hover:border-now-primary transition-all text-left"
- >
- <span className="text-xs font-medium text-gray-500 flex items-center gap-1.5 mb-1">
- <ChevronLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-1" /> Previous Lesson
- </span>
- <span className="text-sm font-bold text-gray-900 group-hover:text-now-primary transition-colors line-clamp-2">
- {allLessons[currentIndex - 1].title.replace(/\*\*/g, '')}
- </span>
- </button>
- ) : <div />}
- 
- {currentIndex < allLessons.length - 1 ? (
- <button 
- onClick={(e) => {
- if (isAuthenticated && !completedLessons[activeLesson.id]) {
- setCompletedLessons(prev => ({ ...prev, [activeLesson.id]: true }));
- }
- goToNextLesson();
- }}
- className="group flex flex-col items-end p-4 bg-white border border-gray-200 rounded-xl hover:border-now-primary transition-all text-right shadow-sm hover:shadow-md"
- >
- <span className="text-xs font-bold text-now-primary flex items-center gap-1.5 mb-1">
- Complete & Continue <IconNext className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
- </span>
- <span className="text-sm font-bold text-gray-900 group-hover:text-now-primary transition-colors line-clamp-2">
- {allLessons[currentIndex + 1].title.replace(/\*\*/g, '')}
- </span>
- </button>
- ) : <div />}
- </div>
-
  </motion.div>
  </AnimatePresence>
  </div>
  </div>
 
- {/* Mobile TOC Overlay */}
- {tocMenuOpen && (
- <div 
- className="fixed inset-0 bg-gray-900/20 z-[70] xl:hidden"
- onClick={() => setTocMenuOpen(false)}
- />
- )}
- {!activeLesson.videoUrl && (
-   <div className={`fixed right-0 top-0 xl:sticky xl:top-[48px] w-60 flex-shrink-0 border-l border-gray-200 bg-white flex flex-col z-[80] xl:z-[50] h-[100dvh] xl:h-[calc(100vh-48px)] overflow-hidden transition-transform duration-300 ${
-   tocMenuOpen ? "translate-x-0" : "translate-x-full xl:translate-x-0"
-   }`}>
-   <div className="p-4 pb-2 flex items-center justify-between border-b border-gray-100">
-   <h3 className="font-bold text-gray-900 uppercase tracking-widest text-[11px]">On This Page</h3>
-   <button onClick={() => setTocMenuOpen(false)} className="xl:hidden p-1 text-gray-500 hover:text-gray-900 "><X size={16} /></button>
-   </div>
-   <div className="flex-1 overflow-y-auto px-4 pt-3 pb-24 space-y-1 custom-scrollbar">
-   {activeLesson.subtopics && activeLesson.subtopics.map(sub => (
-   <button 
-   key={sub.id}
-   onClick={() => { scrollToSubtopic(sub.id); setTocMenuOpen(false); }}
-   className={`block text-left text-[13px] font-semibold transition-all w-full border-l-2 pl-3 py-1.5 ${
-   activeSubtopicId === sub.id 
-   ? "border-now-primary text-now-primary font-bold bg-now-primary/5" 
-   : "border-gray-200 text-gray-600 hover:text-gray-900 hover:border-[#64748B]"
-   }`}
-   >
-   {sub.title}
-   </button>
-   ))}
-   </div>
-   </div>
- )}
+  {/* TOC Sidebar removed as requested */}
     </>
   ) : (
     <div className="w-full flex flex-col items-center justify-center py-32 text-gray-500">
@@ -601,23 +589,7 @@ export default function LearnDashboard() {
   )}
   </div>
 
-  {/* Bottom Floating Pill Navigation (Mobile) */}
- {activeTab !== 'practice' && (
- <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 lg:hidden flex bg-white/95 backdrop-blur-md text-gray-700 border border-gray-200/80 rounded-full shadow-[0_4px_20px_rgba(0,0,0,0.1)] overflow-hidden font-medium text-[12px]">
- <button 
- onClick={() => { setMobileMenuOpen(true); setTocMenuOpen(false); }}
- className="px-4 py-2 hover:bg-gray-50 transition-colors border-r border-gray-200 flex items-center gap-1.5"
- >
- <List size={13} /> Contents
- </button>
- <button 
- onClick={() => { setTocMenuOpen(true); setMobileMenuOpen(false); }}
- className="px-4 py-2 hover:bg-gray-50 transition-colors flex items-center gap-1.5"
- >
- <List size={13} /> TOC
- </button>
- </div>
- )}
+  {/* Bottom Floating Pill Navigation (Mobile) removed */}
 
  {/* Scroll to Top Button */}
  <button

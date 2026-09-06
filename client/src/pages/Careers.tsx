@@ -1,47 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { AmberFooter } from '../components/landing/amber/AmberFooter';
+import { DarkFooterSimple } from '../components/landing/dark/DarkFooterSimple';
 import { Search, Users, MapPin, Globe } from 'lucide-react';
 
 const JOBS = [
   {
-    id: 'servicenow-content-creator',
-    title: 'ServiceNow Content Creator',
+    id: 'servicenow-sme',
+    title: 'ServiceNow SME',
     team: 'Content',
     location: 'Remote in India',
     flag: '🇮🇳',
-  },
-  {
-    id: 'ai-llm-engineer',
-    title: 'AI/LLM Engineer',
-    team: 'Engineering',
-    location: 'Remote in India',
-    flag: '🇮🇳',
-    description: 'Build AI agents, recommendations, and personalized learning.'
-  },
-  {
-    id: 'full-stack-developer',
-    title: 'Full-Stack Developer',
-    team: 'Engineering',
-    location: 'Remote in India',
-    flag: '🇮🇳',
-    description: 'Develop end-to-end platform features (React + Backend).'
-  },
-  {
-    id: 'ui-ux-designer',
-    title: 'UI/UX Designer',
-    team: 'Product',
-    location: 'Remote in India',
-    flag: '🇮🇳',
-    description: 'Design intuitive AI-powered user experiences.'
-  },
-  {
-    id: 'technical-content-creator',
-    title: 'Technical Content Creator',
-    team: 'Content',
-    location: 'Remote in India',
-    flag: '🇮🇳',
-    description: 'Create high-quality ServiceNow learning content and AI prompts.'
+    description: 'Create high-quality ServiceNow learning content, validate technical labs, and build interview scenarios.'
   }
 ];
 
@@ -60,7 +29,7 @@ export default function Careers() {
 
   return (
     <div className="min-h-screen bg-[#F7F9FC] font-sans text-[#333333]">
-      <div className="max-w-[1200px] mx-auto px-6 pt-12 md:pt-16 pb-20">
+      <div className="max-w-[1200px] mx-auto px-6 pt-32 md:pt-40 pb-20">
         
         {/* Header Section */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-8">
@@ -177,7 +146,7 @@ export default function Careers() {
 
       </div>
 
-      <AmberFooter />
+      <DarkFooterSimple />
     </div>
   );
 }

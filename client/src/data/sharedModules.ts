@@ -29,139 +29,157 @@ export type Track = {
 const csaModules: Module[] = [
   {
     id: "itsm-foundation",
-    title: "1. Start with ITSM & ITIL",
+    title: "Start with ITSM & ITIL",
     level: "Beginner",
     description: "Understand why IT service management exists.",
     keyTakeaway: "ITSM vs ITIL",
     color: "from-emerald-600 to-emerald-900",
     icon: "BookOpen",
     items: [
-      { type: "topic", id: "what-is-itsm", title: "1. What is ITSM" },
-      { type: "topic", id: "why-companies-use-itsm", title: "2. Why companies use ITSM" },
-      { type: "topic", id: "what-is-itil", title: "3. What is ITIL" },
-      { type: "topic", id: "itsm-vs-itil", title: "4. ITSM vs ITIL" }
+      { type: "topic", id: "what-is-itsm", title: "What is ITSM" },
+      { type: "topic", id: "why-companies-use-itsm", title: "Why companies use ITSM" },
+      { type: "topic", id: "what-is-itil", title: "What is ITIL" },
+      { type: "topic", id: "itsm-vs-itil", title: "ITSM vs ITIL" }
     ]
   },
   {
     id: "incident-management-basics",
-    title: "2. Incident Management",
+    title: "Incident Management",
     level: "Beginner",
     description: "Learn what happens when something breaks.",
     keyTakeaway: "Incident Lifecycle & Escalation",
     color: "from-emerald-600 to-emerald-900",
     icon: "AlertCircle",
     items: [
-      { type: "topic", id: "what-is-incident", title: "5. What is Incident" },
-      { type: "topic", id: "incident-management", title: "6. Incident Management" },
-      { type: "topic", id: "incident-lifecycle", title: "7. Incident Lifecycle" },
-      { type: "topic", id: "incident-priority", title: "8. Incident Priority" },
-      { type: "topic", id: "escalation", title: "9. Escalation" },
-      { type: "topic", id: "functional-vs-hierarchical-escalation", title: "10. Functional vs Hierarchical Escalation" }
+      { type: "topic", id: "what-is-incident", title: "What is Incident" },
+      { type: "topic", id: "incident-management", title: "Incident Management" },
+      { type: "topic", id: "incident-lifecycle", title: "Incident Lifecycle" },
+      { type: "topic", id: "incident-priority", title: "Incident Priority" },
+      { type: "topic", id: "escalation", title: "Escalation" },
+      { type: "topic", id: "functional-vs-hierarchical-escalation", title: "Functional vs Hierarchical Escalation" }
     ]
   },
   {
     id: "major-incident-management",
-    title: "3. Major Incident Management",
+    title: "Major Incident Management",
     level: "Beginner",
     description: "Learn critical incidents.",
     keyTakeaway: "Normal vs Major Incident",
     color: "from-emerald-600 to-emerald-900",
     icon: "AlertTriangle",
     items: [
-      { type: "topic", id: "major-incident", title: "11. Major Incident" },
-      { type: "topic", id: "major-incident-management", title: "12. Major Incident Management" }
+      { type: "topic", id: "major-incident", title: "Major Incident" },
+      { type: "topic", id: "major-incident-management", title: "Major Incident Management" }
     ]
   },
   {
     id: "service-request-catalog",
-    title: "4. Service Request & Catalog",
+    title: "Service Request & Catalog",
     level: "Beginner",
     description: "The difference between something broken and someone asking for something.",
     keyTakeaway: "Incident vs Service Request",
     color: "from-emerald-600 to-emerald-900",
     icon: "FileText",
     items: [
-      { type: "topic", id: "service-request", title: "13. Service Request" },
-      { type: "topic", id: "service-catalog", title: "14. Service Catalog" },
-      { type: "topic", id: "service-catalog-vs-service-request", title: "15. Service Catalog vs Service Request" },
-      { type: "topic", id: "incident-vs-service-request", title: "16. Incident vs Service Request" }
+      { type: "topic", id: "service-request", title: "Service Request" },
+      { type: "topic", id: "service-catalog", title: "Service Catalog" },
+      { type: "topic", id: "service-catalog-vs-service-request", title: "Service Catalog vs Service Request" },
+      { type: "topic", id: "incident-vs-service-request", title: "Incident vs Service Request" }
     ]
   },
   {
     id: "problem-management",
-    title: "5. Problem Management",
+    title: "Problem Management",
     level: "Beginner",
     description: "After resolving incidents, ask: Why did this happen?",
     keyTakeaway: "RCA, Known Error & KEDB",
     color: "from-emerald-600 to-emerald-900",
     icon: "Search",
     items: [
-      { type: "topic", id: "what-is-problem", title: "17. What is Problem" },
-      { type: "topic", id: "problem-management-process", title: "18. Problem Management Process" },
-      { type: "topic", id: "rca", title: "19. RCA" },
-      { type: "topic", id: "known-error", title: "20. Known Error" },
-      { type: "topic", id: "kedb", title: "21. KEDB" }
+      { type: "topic", id: "what-is-problem", title: "What is Problem" },
+      { type: "topic", id: "problem-management-process", title: "Problem Management Process" },
+      { type: "topic", id: "rca", title: "RCA" },
+      { type: "topic", id: "known-error", title: "Known Error" },
+      { type: "topic", id: "kedb", title: "KEDB" }
     ]
   },
   {
     id: "change-management-basics",
-    title: "6. Change Management",
+    title: "Change Management",
     level: "Beginner",
     description: "You may need to change something to fix it.",
     keyTakeaway: "Change Lifecycle & CAB",
     color: "from-emerald-600 to-emerald-900",
     icon: "RefreshCw",
     items: [
-      { type: "topic", id: "what-is-change", title: "22. What is Change" },
-      { type: "topic", id: "change-management", title: "23. Change Management" },
-      { type: "topic", id: "change-request", title: "24. Change Request" },
-      { type: "topic", id: "types-of-changes", title: "25. Types of Changes" },
-      { type: "topic", id: "change-lifecycle", title: "26. Change Lifecycle" },
-      { type: "topic", id: "cab", title: "27. CAB" },
-      { type: "topic", id: "role-of-cab", title: "28. Role of CAB" }
+      { type: "topic", id: "what-is-change", title: "What is Change" },
+      { type: "topic", id: "change-management", title: "Change Management" },
+      { type: "topic", id: "change-request", title: "Change Request" },
+      { type: "topic", id: "types-of-changes", title: "Types of Changes" },
+      { type: "topic", id: "change-lifecycle", title: "Change Lifecycle" },
+      { type: "topic", id: "cab", title: "CAB" },
+      { type: "topic", id: "role-of-cab", title: "Role of CAB" }
     ]
   },
   {
     id: "configuration-management",
-    title: "7. Configuration Management",
+    title: "Configuration Management",
     level: "Beginner",
     description: "Why configuration data is important.",
     keyTakeaway: "CI vs CMDB",
     color: "from-emerald-600 to-emerald-900",
     icon: "Database",
     items: [
-      { type: "topic", id: "configuration-management", title: "29. Configuration Management" },
-      { type: "topic", id: "ci", title: "30. CI" },
-      { type: "topic", id: "cmdb", title: "31. CMDB" },
-      { type: "topic", id: "ci-vs-cmdb", title: "32. CI vs CMDB" }
+      { type: "topic", id: "configuration-management", title: "Configuration Management" },
+      { type: "topic", id: "ci", title: "CI" },
+      { type: "topic", id: "cmdb", title: "CMDB" },
+      { type: "topic", id: "ci-vs-cmdb", title: "CI vs CMDB" }
     ]
   },
   {
     id: "asset-management-basics",
-    title: "8. Asset Management",
+    title: "Asset Management",
     level: "Beginner",
     description: "Financial vs Operational perspective.",
     keyTakeaway: "Asset vs CI",
     color: "from-emerald-600 to-emerald-900",
     icon: "DollarSign",
     items: [
-      { type: "topic", id: "asset-management", title: "33. Asset Management" },
-      { type: "topic", id: "asset-vs-ci", title: "34. Asset vs CI" }
+      { type: "topic", id: "asset-management", title: "Asset Management" },
+      { type: "topic", id: "asset-vs-ci", title: "Asset vs CI" }
     ]
   },
   {
     id: "service-level-management",
-    title: "9. Service Level Management & SLA",
+    title: "Service Level Management & SLA",
     level: "Beginner",
     description: "Agreements and measurements.",
     keyTakeaway: "SLA vs OLA vs UC",
     color: "from-emerald-600 to-emerald-900",
     icon: "Clock",
     items: [
-      { type: "topic", id: "service-level-management", title: "35. Service Level Management" },
-      { type: "topic", id: "sla", title: "36. SLA" },
-      { type: "topic", id: "how-sla-is-measured", title: "37. How SLA is measured" },
-      { type: "topic", id: "sla-vs-ola-vs-uc", title: "38. SLA vs OLA vs UC" }
+      { type: "topic", id: "service-level-management", title: "Service Level Management" },
+      { type: "topic", id: "sla", title: "SLA" },
+      { type: "topic", id: "how-sla-is-measured", title: "How SLA is measured" },
+      { type: "topic", id: "sla-vs-ola-vs-uc", title: "SLA vs OLA vs UC" }
+    ]
+  },
+  {
+    id: "itsm-implementation",
+    title: "ITSM Implementation",
+    level: "Intermediate",
+    description: "Applying ITSM concepts in a real platform (ServiceNow) — hands-on implementation.",
+    keyTakeaway: "Real-world platform configuration and data modeling",
+    color: "from-emerald-600 to-emerald-900",
+    icon: "Settings",
+    items: [
+      { type: "topic", id: "foundation-data", title: "Core Setup & Foundation Data" },
+      { type: "topic", id: "users-groups-roles", title: "Users, Groups, and Roles" },
+      { type: "topic", id: "incident-problem-config", title: "Incident & Problem Configuration" },
+      { type: "topic", id: "priority-matrix", title: "Priority Data Lookups & Matrix" },
+      { type: "topic", id: "change-request-config", title: "Change & Request Configuration" },
+      { type: "topic", id: "service-catalog-items", title: "Service Catalog Items & Flows" },
+      { type: "topic", id: "sla-config", title: "SLA Definitions & Workflows" }
     ]
   }
 ];
@@ -442,7 +460,7 @@ const vaModules: Module[] = [
 const aiModules: Module[] = [
   {
     id: "ai-essentials",
-    title: "1. AI Essentials",
+    title: "AI Essentials",
     level: "Beginner",
     description: "Learn the foundational concepts of Artificial Intelligence, Machine Learning, and Large Language Models.",
     keyTakeaway: "Master core AI terminology and architectures.",
@@ -460,7 +478,7 @@ const aiModules: Module[] = [
   },
   {
     id: "servicenow-ai-platform",
-    title: "2. ServiceNow AI Platform",
+    title: "ServiceNow AI Platform",
     level: "Beginner",
     description: "Discover how ServiceNow integrates AI across its platform.",
     keyTakeaway: "Understand the ServiceNow AI ecosystem.",
@@ -476,7 +494,7 @@ const aiModules: Module[] = [
   },
   {
     id: "now-assist",
-    title: "3. Now Assist",
+    title: "Now Assist",
     level: "Intermediate",
     description: "Deep dive into Now Assist capabilities and configurations.",
     keyTakeaway: "Configure and leverage Now Assist for daily operations.",
@@ -491,7 +509,7 @@ const aiModules: Module[] = [
   },
   {
     id: "generative-ai-deep-dive",
-    title: "4. Generative AI",
+    title: "Generative AI",
     level: "Intermediate",
     description: "Understand how Generative AI models operate and how to ground them.",
     keyTakeaway: "Master prompt engineering and grounding techniques.",
@@ -507,7 +525,7 @@ const aiModules: Module[] = [
   },
   {
     id: "gen-ai-controller",
-    title: "5. Generative AI Controller",
+    title: "Generative AI Controller",
     level: "Intermediate",
     description: "Integrate and manage external LLMs using the Generative AI Controller.",
     keyTakeaway: "Connect external AI models to ServiceNow workflows.",
@@ -524,7 +542,7 @@ const aiModules: Module[] = [
   },
   {
     id: "ai-agents-deep-dive",
-    title: "6. AI Agents",
+    title: "AI Agents",
     level: "Advanced",
     description: "Explore the architecture and capabilities of autonomous AI Agents.",
     keyTakeaway: "Understand the components that make an AI Agent autonomous.",
@@ -541,7 +559,7 @@ const aiModules: Module[] = [
   },
   {
     id: "ai-agent-studio",
-    title: "7. AI Agent Studio",
+    title: "AI Agent Studio",
     level: "Advanced",
     description: "Build, configure, and test custom AI Agents using Agent Studio.",
     keyTakeaway: "Create production-ready AI Agents.",
@@ -557,7 +575,7 @@ const aiModules: Module[] = [
   },
   {
     id: "agentic-workflows",
-    title: "8. Agentic Workflows",
+    title: "Agentic Workflows",
     level: "Expert",
     description: "Design multi-agent systems and complex agentic workflows.",
     keyTakeaway: "Orchestrate multiple agents to solve complex business problems.",
@@ -573,7 +591,7 @@ const aiModules: Module[] = [
   },
   {
     id: "ai-for-developers",
-    title: "9. AI for Developers",
+    title: "AI for Developers",
     level: "Advanced",
     description: "Leverage AI to accelerate ServiceNow development and testing.",
     keyTakeaway: "Write code and generate flows faster using AI.",
@@ -588,7 +606,7 @@ const aiModules: Module[] = [
   },
   {
     id: "ai-and-itsm",
-    title: "10. AI + ITSM",
+    title: "AI + ITSM",
     level: "Advanced",
     description: "Apply AI specifically to IT Service Management processes.",
     keyTakeaway: "Automate incident, problem, and change management with AI.",
@@ -603,7 +621,7 @@ const aiModules: Module[] = [
   },
   {
     id: "ai-integrations",
-    title: "11. AI Integrations",
+    title: "AI Integrations",
     level: "Expert",
     description: "Integrate external AI services using REST and IntegrationHub.",
     keyTakeaway: "Build custom AI integrations securely.",
@@ -618,7 +636,7 @@ const aiModules: Module[] = [
   },
   {
     id: "enterprise-ai-governance",
-    title: "12. Enterprise AI Governance",
+    title: "Enterprise AI Governance",
     level: "Intermediate",
     description: "Establish policies for responsible and secure AI usage.",
     keyTakeaway: "Manage AI risk and ensure compliance.",
@@ -634,7 +652,7 @@ const aiModules: Module[] = [
   },
   {
     id: "ai-real-world-projects",
-    title: "13. Real-World Projects",
+    title: "Real-World Projects",
     level: "Expert",
     description: "Apply your knowledge to build end-to-end AI solutions.",
     keyTakeaway: "Build production-ready AI applications.",
@@ -649,7 +667,7 @@ const aiModules: Module[] = [
   },
   {
     id: "ai-interview-prep",
-    title: "14. AI Interview",
+    title: "AI Interview",
     level: "Expert",
     description: "Prepare for AI-specific ServiceNow roles and interviews.",
     keyTakeaway: "Ace your next ServiceNow AI job interview.",
@@ -667,7 +685,7 @@ const aiModules: Module[] = [
 const uiBuilderModules: Module[] = [
   {
     id: "uib-intro",
-    title: "1. Introduction to UI Builder",
+    title: "Introduction to UI Builder",
     level: "Beginner",
     description: "Learn what UI Builder is and how it compares to Service Portal and App Engine Studio.",
     keyTakeaway: "Understand UI Builder use cases.",
@@ -680,7 +698,7 @@ const uiBuilderModules: Module[] = [
   },
   {
     id: "uib-core-concepts",
-    title: "2. Core Concepts",
+    title: "Core Concepts",
     level: "Beginner",
     description: "Understand the fundamental building blocks of UI Builder.",
     keyTakeaway: "Master Pages, Components, and Data Brokers.",
@@ -694,7 +712,7 @@ const uiBuilderModules: Module[] = [
   },
   {
     id: "uib-building-pages",
-    title: "3. Building Pages",
+    title: "Building Pages",
     level: "Intermediate",
     description: "Get hands-on with creating and organizing pages in UI Builder.",
     keyTakeaway: "Create robust pages with mobile variants.",
@@ -708,7 +726,7 @@ const uiBuilderModules: Module[] = [
   },
   {
     id: "uib-data-logic",
-    title: "4. Data & Logic",
+    title: "Data & Logic",
     level: "Advanced",
     description: "Implement dynamic behavior using data resources and client-side scripting.",
     keyTakeaway: "Bind data and create interactive UI behaviors.",
@@ -722,7 +740,7 @@ const uiBuilderModules: Module[] = [
   },
   {
     id: "uib-experiences",
-    title: "5. Experiences",
+    title: "Experiences",
     level: "Intermediate",
     description: "Explore built-in and custom workspace experiences.",
     keyTakeaway: "Understand how UI Builder powers Employee Center and custom portals.",
@@ -735,7 +753,7 @@ const uiBuilderModules: Module[] = [
   },
   {
     id: "uib-advanced",
-    title: "6. Advanced Topics",
+    title: "Advanced Topics",
     level: "Expert",
     description: "Dive deep into Now Experience framework customization.",
     keyTakeaway: "Build custom components and apply branding.",
@@ -749,7 +767,7 @@ const uiBuilderModules: Module[] = [
   },
   {
     id: "uib-best-practices",
-    title: "7. Best Practices",
+    title: "Best Practices",
     level: "Advanced",
     description: "Learn how to optimize your UI Builder applications.",
     keyTakeaway: "Ensure performance and accessibility compliance.",
@@ -765,7 +783,7 @@ const uiBuilderModules: Module[] = [
 const csaCertificationModules: Module[] = [
   {
     id: "csa-intro-setup",
-    title: "1. Introduction & Setup",
+    title: "Introduction & Setup",
     level: "Beginner",
     description: "Learn what ServiceNow is, how to get a Personal Developer Instance, and navigate the UI.",
     keyTakeaway: "Get started with the ServiceNow platform.",
@@ -779,7 +797,7 @@ const csaCertificationModules: Module[] = [
   },
   {
     id: "csa-forms-lists",
-    title: "2. Forms & Lists",
+    title: "Forms & Lists",
     level: "Beginner",
     description: "Master the design and layout of forms, formatters, and list views.",
     keyTakeaway: "Configure how data is displayed and interacted with.",
@@ -793,7 +811,7 @@ const csaCertificationModules: Module[] = [
   },
   {
     id: "csa-database-architecture",
-    title: "3. Database & Architecture",
+    title: "Database & Architecture",
     level: "Intermediate",
     description: "Understand the underlying tables and how to extend functionality with plugins.",
     keyTakeaway: "Manage plugins and database tables.",
@@ -806,7 +824,7 @@ const csaCertificationModules: Module[] = [
   },
   {
     id: "csa-admin-policies",
-    title: "4. Administration & Policies",
+    title: "Administration & Policies",
     level: "Intermediate",
     description: "Manage users and enforce data integrity and UI behavior through policies.",
     keyTakeaway: "Control user access and enforce field-level policies.",
@@ -820,7 +838,7 @@ const csaCertificationModules: Module[] = [
   },
   {
     id: "csa-task-mgmt",
-    title: "5. Task Management",
+    title: "Task Management",
     level: "Intermediate",
     description: "Handle assignment rules, related lists, and service level management.",
     keyTakeaway: "Automate task routing and track service levels.",
@@ -835,7 +853,7 @@ const csaCertificationModules: Module[] = [
   },
   {
     id: "csa-service-catalog-automation",
-    title: "6. Service Catalog & Automation",
+    title: "Service Catalog & Automation",
     level: "Advanced",
     description: "Build catalog items and automate business processes with Workflows and Flow Designer.",
     keyTakeaway: "Automate service requests and repetitive tasks.",
@@ -849,7 +867,7 @@ const csaCertificationModules: Module[] = [
   },
   {
     id: "csa-communications-security",
-    title: "7. Communications & Security",
+    title: "Communications & Security",
     level: "Advanced",
     description: "Configure email notifications, inbound actions, and secure records using ACLs.",
     keyTakeaway: "Secure the platform and automate email communication.",
@@ -863,7 +881,7 @@ const csaCertificationModules: Module[] = [
   },
   {
     id: "csa-data-analytics",
-    title: "8. Data Management & Analytics",
+    title: "Data Management & Analytics",
     level: "Advanced",
     description: "Import data, migrate configurations with update sets, and build reports.",
     keyTakeaway: "Manage platform data and visualize metrics.",
@@ -880,102 +898,102 @@ const csaCertificationModules: Module[] = [
 const cadCertificationModules: Module[] = [
   {
     id: "cad-glide-apis-1",
-    title: "1. Glide APIs - Part 1",
+    title: "Glide APIs - Part 1",
     level: "Beginner",
     description: "Learn the core Glide APIs including GlideRecord, GlideForm, GlideUser, GlideSystem, and GlideSession.",
     keyTakeaway: "Master the fundamental ServiceNow APIs.",
     color: "from-blue-600 to-blue-900",
     icon: "Code",
     items: [
-      { type: "topic", id: "topic-1-glide-api-gliderecord", title: "1. Glide API and Glide Record" },
-      { type: "topic", id: "topic-2-glide-form", title: "2. Glide Form" },
-      { type: "topic", id: "topic-3-glide-user", title: "3. Glide User" },
-      { type: "topic", id: "topic-4-glide-system", title: "4. Glide System" },
-      { type: "topic", id: "topic-5-glide-session", title: "5. Glide Session" }
+      { type: "topic", id: "topic-1-glide-api-gliderecord", title: "Glide API and Glide Record" },
+      { type: "topic", id: "topic-2-glide-form", title: "Glide Form" },
+      { type: "topic", id: "topic-3-glide-user", title: "Glide User" },
+      { type: "topic", id: "topic-4-glide-system", title: "Glide System" },
+      { type: "topic", id: "topic-5-glide-session", title: "Glide Session" }
     ]
   },
   {
     id: "cad-glide-apis-2",
-    title: "2. Glide APIs - Part 2",
+    title: "Glide APIs - Part 2",
     level: "Intermediate",
     description: "Deep dive into Date, Time, and Aggregation APIs.",
     keyTakeaway: "Handle dates, times, and complex data aggregations.",
     color: "from-teal-600 to-teal-900",
     icon: "Database",
     items: [
-      { type: "topic", id: "topic-6-glide-date", title: "6. Glide Date" },
-      { type: "topic", id: "topic-7-glide-date-time", title: "7. Glide Date and Time" },
-      { type: "topic", id: "topic-8-glide-aggregation", title: "8. Glide Aggregation" }
+      { type: "topic", id: "topic-6-glide-date", title: "Glide Date" },
+      { type: "topic", id: "topic-7-glide-date-time", title: "Glide Date and Time" },
+      { type: "topic", id: "topic-8-glide-aggregation", title: "Glide Aggregation" }
     ]
   },
   {
     id: "cad-client-scripts-ui",
-    title: "3. Client Scripts & UI Actions",
+    title: "Client Scripts & UI Actions",
     level: "Intermediate",
     description: "Implement client-side logic, UI Actions, and Scheduled Jobs.",
     keyTakeaway: "Control user interface behavior and schedule background tasks.",
     color: "from-purple-600 to-purple-900",
     icon: "Layout",
     items: [
-      { type: "topic", id: "topic-9-client-scripts", title: "9. Client Scripts" },
-      { type: "topic", id: "topic-10-ui-actions", title: "10. UI Actions" },
-      { type: "topic", id: "topic-11-scheduled-jobs", title: "11. Scheduled Jobs" }
+      { type: "topic", id: "topic-9-client-scripts", title: "Client Scripts" },
+      { type: "topic", id: "topic-10-ui-actions", title: "UI Actions" },
+      { type: "topic", id: "topic-11-scheduled-jobs", title: "Scheduled Jobs" }
     ]
   },
   {
     id: "cad-business-rules-1",
-    title: "4. Business Rules - Core",
+    title: "Business Rules - Core",
     level: "Intermediate",
     description: "Understand the fundamentals of Business Rules, including Before and After rules.",
     keyTakeaway: "Execute server-side logic based on database operations.",
     color: "from-emerald-600 to-emerald-900",
     icon: "Settings",
     items: [
-      { type: "topic", id: "topic-12-business-rules", title: "12. Business Rules" },
-      { type: "topic", id: "topic-13-before-business-rules", title: "13. Before Business Rules" },
-      { type: "topic", id: "topic-14-after-business-rules", title: "14. After Business Rules" }
+      { type: "topic", id: "topic-12-business-rules", title: "Business Rules" },
+      { type: "topic", id: "topic-13-before-business-rules", title: "Before Business Rules" },
+      { type: "topic", id: "topic-14-after-business-rules", title: "After Business Rules" }
     ]
   },
   {
     id: "cad-business-rules-2",
-    title: "5. Business Rules - Advanced",
+    title: "Business Rules - Advanced",
     level: "Advanced",
     description: "Master Async and Display Business Rules, and learn to transfer data from server to client.",
     keyTakeaway: "Optimize performance with async logic and display rules.",
     color: "from-amber-600 to-amber-900",
     icon: "Workflow",
     items: [
-      { type: "topic", id: "topic-15-async-business-rules", title: "15. Async Business Rules" },
-      { type: "topic", id: "topic-16-display-business-rules", title: "16. Display Business Rules" },
-      { type: "topic", id: "topic-17-data-transferring", title: "17. Data Transferring Server to Client" }
+      { type: "topic", id: "topic-15-async-business-rules", title: "Async Business Rules" },
+      { type: "topic", id: "topic-16-display-business-rules", title: "Display Business Rules" },
+      { type: "topic", id: "topic-17-data-transferring", title: "Data Transferring Server to Client" }
     ]
   },
   {
     id: "cad-script-include-ajax",
-    title: "6. Script Includes & GlideAjax",
+    title: "Script Includes & GlideAjax",
     level: "Advanced",
     description: "Build reusable server-side code with Script Includes and call them asynchronously using GlideAjax.",
     keyTakeaway: "Create modular code and improve client-server communication.",
     color: "from-indigo-600 to-indigo-900",
     icon: "Server",
     items: [
-      { type: "topic", id: "topic-18-script-include", title: "18. Script Include" },
-      { type: "topic", id: "topic-19-glide-ajax", title: "19. Glide Ajax" },
-      { type: "topic", id: "topic-20-interview-questions-br", title: "20. Interview Questions on BR" }
+      { type: "topic", id: "topic-18-script-include", title: "Script Include" },
+      { type: "topic", id: "topic-19-glide-ajax", title: "Glide Ajax" },
+      { type: "topic", id: "topic-20-interview-questions-br", title: "Interview Questions on BR" }
     ]
   },
   {
     id: "cad-flow-designer-knowledge",
-    title: "7. Flow Designer & Knowledge",
+    title: "Flow Designer & Knowledge",
     level: "Advanced",
     description: "Automate processes using Flow Designer and manage articles with Knowledge Management.",
     keyTakeaway: "Design flows without code and structure organizational knowledge.",
     color: "from-rose-600 to-rose-900",
     icon: "BookOpen",
     items: [
-      { type: "topic", id: "topic-21-flow-designer", title: "21. Flow Designer" },
-      { type: "topic", id: "topic-22-interview-questions-flow", title: "22. Interview Questions on Flow Designer" },
-      { type: "topic", id: "topic-23-knowledge-management", title: "23. Knowledge Management" }
+      { type: "topic", id: "topic-21-flow-designer", title: "Flow Designer" },
+      { type: "topic", id: "topic-22-interview-questions-flow", title: "Interview Questions on Flow Designer" },
+      { type: "topic", id: "topic-23-knowledge-management", title: "Knowledge Management" }
     ]
   }
 ];
@@ -983,7 +1001,7 @@ const cadCertificationModules: Module[] = [
 const csFundamentalsModules: Module[] = [
   {
     id: "cs-basics",
-    title: "1. Computer Science Basics",
+    title: "Computer Science Basics",
     level: "Beginner",
     description: "Learn the core concepts of computing, hardware, and software logic.",
     keyTakeaway: "Understand how computers process and store information.",
@@ -995,7 +1013,7 @@ const csFundamentalsModules: Module[] = [
   },
   {
     id: "oop",
-    title: "2. Object-Oriented Programming",
+    title: "Object-Oriented Programming",
     level: "Beginner",
     description: "Master the four pillars of OOP: Encapsulation, Abstraction, Inheritance, and Polymorphism.",
     keyTakeaway: "Design scalable applications using object-oriented principles.",
@@ -1007,7 +1025,7 @@ const csFundamentalsModules: Module[] = [
   },
   {
     id: "dsa",
-    title: "3. Data Structures & Algorithms",
+    title: "Data Structures & Algorithms",
     level: "Intermediate",
     description: "Learn how to organize data efficiently and write optimized algorithms.",
     keyTakeaway: "Solve complex problems with optimal time and space complexity.",
@@ -1022,7 +1040,7 @@ const csFundamentalsModules: Module[] = [
   },
   {
     id: "operating-systems",
-    title: "4. Operating Systems",
+    title: "Operating Systems",
     level: "Intermediate",
     description: "Understand process management, memory allocation, and OS architectures.",
     keyTakeaway: "Learn how an OS bridges the gap between hardware and software.",
@@ -1036,7 +1054,7 @@ const csFundamentalsModules: Module[] = [
   },
   {
     id: "computer-networks",
-    title: "5. Computer Networks",
+    title: "Computer Networks",
     level: "Intermediate",
     description: "Learn the OSI model, TCP/IP, and how data moves across the internet.",
     keyTakeaway: "Understand network topologies, protocols, and security basics.",
@@ -1048,7 +1066,7 @@ const csFundamentalsModules: Module[] = [
   },
   {
     id: "dbms",
-    title: "6. DBMS",
+    title: "DBMS",
     level: "Intermediate",
     description: "Master database management systems, ACID properties, and relational design.",
     keyTakeaway: "Design robust, normalized database schemas.",
@@ -1062,7 +1080,7 @@ const csFundamentalsModules: Module[] = [
   },
   {
     id: "sql",
-    title: "7. SQL",
+    title: "SQL",
     level: "Beginner",
     description: "Learn Structured Query Language to interact with relational databases.",
     keyTakeaway: "Write queries to retrieve, insert, and analyze data.",
@@ -1074,7 +1092,7 @@ const csFundamentalsModules: Module[] = [
   },
   {
     id: "software-engineering",
-    title: "8. Software Engineering",
+    title: "Software Engineering",
     level: "Beginner",
     description: "Explore the SDLC, Agile methodologies, and software design patterns.",
     keyTakeaway: "Understand the lifecycle of modern software development.",
@@ -1088,7 +1106,7 @@ const csFundamentalsModules: Module[] = [
   },
   {
     id: "web-api-fundamentals",
-    title: "9. Web & API Fundamentals",
+    title: "Web & API Fundamentals",
     level: "Intermediate",
     description: "Learn how the web works, HTTP methods, and RESTful APIs.",
     keyTakeaway: "Build scalable web services using REST APIs.",
@@ -1102,7 +1120,7 @@ const csFundamentalsModules: Module[] = [
   },
   {
     id: "git-github",
-    title: "10. Git & GitHub",
+    title: "Git & GitHub",
     level: "Beginner",
     description: "Master version control, branching strategies, and collaborative coding.",
     keyTakeaway: "Manage code securely and collaborate using Git.",
