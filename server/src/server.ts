@@ -9,6 +9,11 @@ import { syncNewsletterArticles } from "./utils/newsletterSync";
 import { MongoMemoryServer } from 'mongodb-memory-server';
 
 (async () => {
+  // Start HTTP server FIRST so Render detects the open port immediately
+  server.listen(env.PORT, () => {
+    console.log("Server running at PORT:", env.PORT);
+  });
+
   try {
     let uri = env.MONGO_URI;
     if (uri.includes('localhost') || uri.includes('127.0.0.1')) {
@@ -19,13 +24,13 @@ import { MongoMemoryServer } from 'mongodb-memory-server';
     }
 
     await mongoose.connect(uri, {
-      maxPoolSize: 100,
-      minPoolSize: 10,
+      maxPoolSize: 10,
+      minPoolSize: 1,
       retryWrites: true,
+      serverSelectionTimeoutMS: 10000,
+      connectTimeoutMS: 10000,
     });
-
-    server.listen(env.PORT);
-    console.log("Server runninng at PORT :", env.PORT);
+    console.log("MongoDB connected successfully");
 
     // Initial sync on startup
     await syncNewsletterArticles();
@@ -36,6 +41,8 @@ import { MongoMemoryServer } from 'mongodb-memory-server';
       syncNewsletterArticles();
     });
   } catch (err) {
-    console.log(err);
+    console.error("MongoDB connection error:", err);
+    // Server stays running even if DB fails - endpoints will return 503
   }
 })();
+
