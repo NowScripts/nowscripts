@@ -1,5 +1,5 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
-import { SarvamAI } from "sarvamai";
+import { SarvamAIClient } from "sarvamai";
 import * as fs from "fs";
 
 export type LLMProviderType = "gemini" | "sarvam" | "openai" | "claude" | "ollama";
@@ -35,11 +35,11 @@ export interface DocIntelResponse {
 
 export class LLMProviderService {
   private geminiAI: GoogleGenerativeAI;
-  private sarvamClient: SarvamAI;
+  private sarvamClient: SarvamAIClient;
 
   constructor() {
     this.geminiAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
-    this.sarvamClient = new SarvamAI({
+    this.sarvamClient = new SarvamAIClient({
       apiSubscriptionKey: process.env.SARVAM_API_KEY || "",
     });
   }
@@ -123,7 +123,7 @@ export class LLMProviderService {
       const response = await this.sarvamClient.textToSpeech.convert({
         model: "bulbul:v3",
         text,
-        target_language_code: languageCode as any,
+        language_code: languageCode as any,
         speaker: speaker as any,
       });
       const audioBase64 = (response as any).audios?.[0] ?? "";
