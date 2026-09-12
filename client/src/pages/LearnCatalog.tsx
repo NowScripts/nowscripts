@@ -4,15 +4,12 @@ import { SEO } from "../components/SEO";
 import { DarkFooter } from "../components/landing/dark/DarkLandingComponents";
 import {
   LearnHero,
-  PopularTrainingCards,
   CertificationsSection,
   SkillsProgram,
   TwoColumnFeatures
 } from "../components/learn/LearnDashboardLayout";
 
 export default function LearnCatalog() {
-  // We no longer need to hide Navbar since we use PublicLayout which handles it
-  
   return (
     <div className="min-h-screen bg-white text-gray-900 font-sans selection:bg-[#ff416c]/20 selection:text-[#ff416c] overflow-x-hidden">
       <SEO 
@@ -22,21 +19,19 @@ export default function LearnCatalog() {
       />
       
       <main className="flex-1 w-full relative z-0 pt-16">
-        {/* Hero Header with Search & Category Tabs */}
+        {/* Hero with Search + Popular Training Cards (search state shared internally) */}
         <LearnHero />
         
-        {/* 5, 6, 7. Popular Cards, Catalog Button & Certifications */}
-        <PopularTrainingCards />
+        {/* Certifications */}
         <CertificationsSection />
         
-        {/* 8. Skills Program */}
+        {/* Skills Program */}
         <SkillsProgram />
         
-        {/* 9 & 10. Two Column Features */}
+        {/* Two Column Features */}
         <TwoColumnFeatures />
       </main>
       
-      {/* 13. Footer */}
       <DarkFooter />
     </div>
   );

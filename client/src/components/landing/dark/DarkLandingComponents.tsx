@@ -109,10 +109,10 @@ export function DarkHero() {
 
 export function LearningJourney() {
   const cards = [
-    { title: "Learning Paths", desc: "Structured learning paths for CSA, CAD, ITSM and development.", icon: <BookOpen className="w-6 h-6 text-[#ff4b2b]" /> },
-    { title: "Real-World Projects", desc: "Build hands-on ServiceNow projects and practical scenarios.", icon: <Box className="w-6 h-6 text-[#ff416c]" /> },
-    { title: "Interview Prep", desc: "Practice with 250+ interview questions and AI-powered mock interviews.", icon: <FileText className="w-6 h-6 text-[#ff4b2b]" /> },
-    { title: "Community", desc: "Connect with learners, developers and contributors.", icon: <Users className="w-6 h-6 text-[#ff416c]" /> },
+    { title: "Learning Paths", desc: "Structured learning paths for CSA, CAD, ITSM and development.", icon: <BookOpen className="w-6 h-6 text-[#ff4b2b]" />, link: "/roadmaps", label: "Start Learning", external: false },
+    { title: "Real-World Projects", desc: "Build hands-on ServiceNow projects and practical scenarios.", icon: <Box className="w-6 h-6 text-[#ff416c]" />, link: "/projects", label: "Explore Projects", external: false },
+    { title: "Interview Prep", desc: "Practice with 250+ interview questions and AI-powered mock interviews.", icon: <FileText className="w-6 h-6 text-[#ff4b2b]" />, link: "/interview-prep", label: "Start Practicing", external: false },
+    { title: "Community", desc: "Connect with learners, developers and contributors.", icon: <Users className="w-6 h-6 text-[#ff416c]" />, link: "https://discord.gg/nowscripts", label: "Join Community", external: true },
   ];
 
   return (
@@ -143,9 +143,23 @@ export function LearningJourney() {
               </div>
               <h3 className="text-[18px] font-bold text-[#001E2B] mb-3 tracking-tight">{card.title}</h3>
               <p className="text-gray-600 text-[14px] leading-relaxed mb-8 flex-1">{card.desc}</p>
-              <Link to="/" className="inline-flex items-center text-[#ff4b2b] font-bold text-[14px] hover:text-[#001E2B] transition-colors group mt-auto">
-                {i === 0 ? "Start Learning" : i === 1 ? "Explore Projects" : i === 2 ? "Start Practicing" : "Join Community"} <ArrowRight className="w-4 h-4 ml-1.5 group-hover:translate-x-1 transition-transform" />
-              </Link>
+              {card.external ? (
+                <a
+                  href={card.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center text-[#ff4b2b] font-bold text-[14px] hover:text-[#001E2B] transition-colors group mt-auto"
+                >
+                  {card.label} <ArrowRight className="w-4 h-4 ml-1.5 group-hover:translate-x-1 transition-transform" />
+                </a>
+              ) : (
+                <Link
+                  to={card.link}
+                  className="inline-flex items-center text-[#ff4b2b] font-bold text-[14px] hover:text-[#001E2B] transition-colors group mt-auto"
+                >
+                  {card.label} <ArrowRight className="w-4 h-4 ml-1.5 group-hover:translate-x-1 transition-transform" />
+                </Link>
+              )}
             </div>
           ))}
         </div>
@@ -154,6 +168,7 @@ export function LearningJourney() {
     </section>
   );
 }
+
 
 export function LearningAreas() {
   const areas = [

@@ -1,35 +1,10 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Search, Play, FileText, CheckCircle, TrendingUp, Sparkles, Layers, Box, Settings, Cpu, ChevronRight, Award, Shield, Users, MessageSquare } from "lucide-react";
 
-export function LearnHero() {
-  return (
-    <div className="bg-[#050505] text-white pt-20 pb-12 relative overflow-hidden">
-      {/* Subtle background gradient to maintain NowScripts theme */}
-      <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-[#ff416c]/5 to-transparent pointer-events-none opacity-50"></div>
-      
-      <div className="max-w-[1000px] mx-auto px-4 text-center relative z-10 flex flex-col items-center">
-        <h1 className="text-2xl md:text-3xl lg:text-4xl font-black mb-4 tracking-tight uppercase">
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#ff4b2b] to-[#ff416c]">LEARN SERVICENOW</span> AND ADVANCE YOUR CAREER.
-        </h1>
-        
-        <p className="text-[15px] md:text-base text-gray-300 mb-6 max-w-2xl mx-auto font-medium">
-          Build skills for your future. Learn to get the most from NowScripts with our labs, courses and real-world scenarios.
-        </p>
-        
-        <div className="relative w-full max-w-[800px] mx-auto flex bg-white rounded-md p-1.5 shadow-lg">
-          <input 
-            type="text" 
-            placeholder="Search for content" 
-            className="flex-1 h-12 pl-4 bg-transparent text-gray-900 focus:outline-none text-[15px]"
-          />
-          <button className="px-8 bg-[#050505] hover:bg-gray-800 text-white font-bold rounded text-[14px] transition-colors">
-            Search
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
+// Placeholder for icons not imported directly
+function Code(props: any) { return <svg {...props} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>; }
+function Layout(props: any) { return <svg {...props} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>; }
 
 const courses = [
   { badge: "SKILL", badgeColor: "bg-green-100 text-green-700", icon: Layers, iconColor: "text-red-500", title: "ServiceNow Fundamentals", desc: "Learn the core concepts, platform navigation and basic configuration.", href: "/learn/csa-intro-setup/ch1-servicenow-intro" },
@@ -43,18 +18,70 @@ const courses = [
   { badge: "SKILL", badgeColor: "bg-green-100 text-green-700", icon: Layout, iconColor: "text-purple-500", title: "App Engine Studio", desc: "Build scalable applications with low-code tools.", href: "#" },
 ];
 
-// Placeholder for icons not imported directly
-function Code(props: any) { return <svg {...props} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>; }
-function Layout(props: any) { return <svg {...props} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>; }
+export function LearnHero() {
+  return <LearnHeroWithSearch />;
+}
 
-export function PopularTrainingCards() {
+function LearnHeroWithSearch() {
+  const [query, setQuery] = useState("");
+  const [submitted, setSubmitted] = useState("");
+
+  const handleSearch = () => setSubmitted(query.trim());
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") handleSearch();
+  };
+
   return (
-    <div className="bg-[#fcfaf6] w-full"> {/* Slightly off-white background matching MongoDB reference */}
+    <>
+      <div className="bg-[#1c1c1e] text-white pt-20 pb-12 relative overflow-hidden">
+        <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-[#ff416c]/5 to-transparent pointer-events-none opacity-50"></div>
+        <div className="max-w-[1000px] mx-auto px-4 text-center relative z-10 flex flex-col items-center">
+          <h1 className="text-2xl md:text-3xl lg:text-4xl font-black mb-4 tracking-tight uppercase">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#ff4b2b] to-[#ff416c]">LEARN SERVICENOW</span> AND ADVANCE YOUR CAREER.
+          </h1>
+          <p className="text-[15px] md:text-base text-gray-400 mb-6 max-w-2xl mx-auto font-medium">
+            Build skills for your future. Learn to get the most from NowScripts with our labs, courses and real-world scenarios.
+          </p>
+          <div className="relative w-full max-w-[800px] mx-auto flex bg-white rounded-md p-1.5 shadow-lg">
+            <input
+              type="text"
+              placeholder="Search for content..."
+              value={query}
+              onChange={(e) => { setQuery(e.target.value); setSubmitted(e.target.value.trim()); }}
+              onKeyDown={handleKeyDown}
+              className="flex-1 h-12 pl-4 bg-transparent text-gray-900 focus:outline-none text-[15px]"
+            />
+            <button
+              onClick={handleSearch}
+              className="px-8 bg-[#1c1c1e] hover:bg-[#2c2c2e] text-white font-bold rounded text-[14px] transition-colors"
+            >
+              Search
+            </button>
+          </div>
+        </div>
+      </div>
+      <PopularTrainingCards searchQuery={submitted} />
+    </>
+  );
+}
+
+export function PopularTrainingCards({ searchQuery = "" }: { searchQuery?: string }) {
+  const q = searchQuery.toLowerCase();
+  const filtered = q
+    ? courses.filter(c =>
+        c.title.toLowerCase().includes(q) ||
+        c.desc.toLowerCase().includes(q) ||
+        c.badge.toLowerCase().includes(q)
+      )
+    : courses;
+
+  return (
+    <div className="bg-[#fcfaf6] w-full">
       <div className="max-w-[1440px] mx-auto px-4 lg:px-8 pt-8 pb-20">
-        
-        {/* Category Tabs Moved Here */}
+
+        {/* Category Tabs */}
         <div className="flex flex-wrap items-center justify-center gap-6 mb-16 border-b border-gray-200 pb-4 md:border-none md:pb-0">
-          <button className="px-6 py-2.5 rounded-full bg-[#050505] text-white text-[14px] font-bold shadow-md">
+          <button className="px-6 py-2.5 rounded-full bg-[#1c1c1e] text-white text-[14px] font-bold shadow-md">
             Popular Training
           </button>
           {['Skills', 'Self-paced Learning', 'Instructor-led Training', 'Labs', 'Community'].map((tab) => (
@@ -64,39 +91,48 @@ export function PopularTrainingCards() {
           ))}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {courses.map((course, i) => (
-          <div key={i} className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 flex flex-col hover:shadow-md transition-shadow">
-            <div className="mb-6">
-              <span className={`text-[10px] font-bold px-2 py-1 rounded tracking-widest ${course.badgeColor}`}>
-                {course.badge}
-              </span>
-            </div>
-            <div className="flex gap-4 mb-4">
-              <div className="mt-1">
-                <course.icon className={`w-8 h-8 ${course.iconColor}`} />
-              </div>
-              <div>
-                <h3 className="font-bold text-gray-900 text-lg mb-2">{course.title}</h3>
-                <p className="text-gray-600 text-sm leading-relaxed">{course.desc}</p>
-              </div>
-            </div>
-            <div className="mt-auto flex items-center justify-between pt-6">
-              <span className="text-gray-500 text-sm font-medium">Free</span>
-              <Link to={course.href || "#"} className="text-gray-900 font-bold text-sm flex items-center gap-1 hover:text-[#ff4b2b] transition-colors">
-                Get Started <ChevronRight className="w-4 h-4" />
-              </Link>
-            </div>
+        {filtered.length === 0 ? (
+          <div className="text-center py-20 text-gray-500">
+            <Search className="w-10 h-10 mx-auto mb-4 text-gray-300" />
+            <p className="text-lg font-medium">No courses found for "<span className="text-gray-800">{searchQuery}</span>"</p>
+            <p className="text-sm mt-1">Try a different keyword like "CSA", "Flow Designer" or "Projects"</p>
           </div>
-        ))}
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filtered.map((course, i) => (
+              <div key={i} className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 flex flex-col hover:shadow-md transition-shadow">
+                <div className="mb-6">
+                  <span className={`text-[10px] font-bold px-2 py-1 rounded tracking-widest ${course.badgeColor}`}>
+                    {course.badge}
+                  </span>
+                </div>
+                <div className="flex gap-4 mb-4">
+                  <div className="mt-1">
+                    <course.icon className={`w-8 h-8 ${course.iconColor}`} />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-gray-900 text-lg mb-2">{course.title}</h3>
+                    <p className="text-gray-600 text-sm leading-relaxed">{course.desc}</p>
+                  </div>
+                </div>
+                <div className="mt-auto flex items-center justify-between pt-6">
+                  <span className="text-gray-500 text-sm font-medium">Free</span>
+                  <Link to={course.href || "#"} className="text-gray-900 font-bold text-sm flex items-center gap-1 hover:text-[#ff4b2b] transition-colors">
+                    Get Started <ChevronRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className="mt-12 text-center">
+          <Link to="/learn" className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-gradient-to-r from-[#ff4b2b] to-[#ff416c] hover:opacity-90 transition-opacity text-white font-bold rounded-lg shadow-md">
+            View Full Learning Catalog <ChevronRight className="w-4 h-4" />
+          </Link>
+        </div>
       </div>
-      
-      <div className="mt-12 text-center">
-        <Link to="#" className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-gradient-to-r from-[#ff4b2b] to-[#ff416c] hover:opacity-90 transition-opacity text-white font-bold rounded-lg shadow-md">
-          View Full Learning Catalog <ChevronRight className="w-4 h-4" />
-        </Link>
-      </div>
-      </div>
+
     </div>
   );
 }

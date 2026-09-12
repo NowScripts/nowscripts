@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, Search, Globe, ChevronDown } from "lucide-react";
 import { useAuth } from "../contexts/Auth";
 import AvatarMenu from "./AvatarMenu";
@@ -10,15 +10,16 @@ import { useAuthModal } from "../contexts/AuthModalContext";
 export default function LandingNavbar({ notificationsCount = 0, forceBanner = false }: { notificationsCount?: number, forceBanner?: boolean }) {
   const { isAuthenticated } = useAuth();
   const { openModal } = useAuthModal();
+  const navigate = useNavigate();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const location = useLocation();
   const [isScrolled, setIsScrolled] = useState(false);
   const isHome = location.pathname === '/';
   
-  // Show banner on home or if explicitly forced (e.g. LearnCatalog can pass forceBanner=true if needed)
   const showBanner = isHome || forceBanner;
-  
-  // Theme logic: Dark on Homepage, Light on all other pages
   const isDark = isHome;
 
   useEffect(() => {
@@ -38,7 +39,31 @@ export default function LandingNavbar({ notificationsCount = 0, forceBanner = fa
     return () => window.removeEventListener('scroll', handleScroll);
   }, [isHome, forceBanner]);
 
-  // Dynamic theme classes
+  // Focus input when search overlay opens
+  useEffect(() => {
+    if (isSearchOpen) {
+      setTimeout(() => searchInputRef.current?.focus(), 50);
+    } else {
+      setSearchQuery("");
+    }
+  }, [isSearchOpen]);
+
+  // Close on Escape key
+  useEffect(() => {
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsSearchOpen(false);
+    };
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, []);
+
+  const handleSearch = () => {
+    const q = searchQuery.trim();
+    if (!q) return;
+    setIsSearchOpen(false);
+    navigate(`/learn?q=${encodeURIComponent(q)}`);
+  };
+
   const navBgClass = isDark
     ? (isScrolled ? 'bg-[#09090b]/95 backdrop-blur-md border-b border-white/10' : 'bg-[#09090b] border-b border-transparent')
     : (isScrolled ? 'bg-white/95 backdrop-blur-md border-b border-gray-200 shadow-sm' : 'bg-white border-b border-gray-100');
@@ -94,7 +119,12 @@ export default function LandingNavbar({ notificationsCount = 0, forceBanner = fa
 
             {/* Right Side Tools */}
             <div className="flex items-center gap-5">
-              <button className={`${textColorClass} ${textHoverClass} transition-colors hidden sm:block`}>
+              {/* Search Button */}
+              <button
+                onClick={() => setIsSearchOpen(true)}
+                className={`${textColorClass} ${textHoverClass} transition-colors hidden sm:block`}
+                title="Search"
+              >
                 <Search className="w-[18px] h-[18px]" />
               </button>
               
@@ -133,6 +163,70 @@ export default function LandingNavbar({ notificationsCount = 0, forceBanner = fa
         </nav>
       </header>
 
+      {/* Search Overlay */}
+      <AnimatePresence>
+        {isSearchOpen && (
+          <>
+            {/* Backdrop */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setIsSearchOpen(false)}
+              className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[200]"
+            />
+            {/* Search Box */}
+            <motion.div
+              initial={{ opacity: 0, y: -20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.2 }}
+              className="fixed top-[80px] left-1/2 -translate-x-1/2 w-full max-w-[640px] px-4 z-[201]"
+            >
+              <div className="bg-white rounded-xl shadow-2xl overflow-hidden border border-gray-100">
+                <div className="flex items-center px-4 gap-3">
+                  <Search className="w-5 h-5 text-gray-400 flex-shrink-0" />
+                  <input
+                    ref={searchInputRef}
+                    type="text"
+                    placeholder="Search courses, topics, certifications..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+                    className="flex-1 h-14 text-[16px] text-gray-900 bg-transparent focus:outline-none placeholder:text-gray-400"
+                  />
+                  {searchQuery && (
+                    <button onClick={() => setSearchQuery("")} className="p-1 text-gray-400 hover:text-gray-600">
+                      <X className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+                <div className="border-t border-gray-100 px-4 py-3 flex items-center justify-between">
+                  <div className="flex gap-2">
+                    {["CSA", "Flow Designer", "ITSM", "Scripting"].map(hint => (
+                      <button
+                        key={hint}
+                        onClick={() => { setSearchQuery(hint); setTimeout(handleSearch, 0); }}
+                        className="px-3 py-1 text-[12px] font-medium bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-full transition-colors"
+                      >
+                        {hint}
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    onClick={handleSearch}
+                    disabled={!searchQuery.trim()}
+                    className="px-4 py-1.5 bg-[#ff4b2b] hover:bg-[#ff416c] disabled:opacity-40 text-white text-[13px] font-bold rounded-lg transition-colors"
+                  >
+                    Search
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+
       {/* Mobile Drawer */}
       {isMobileMenuOpen && (
         <>
@@ -155,6 +249,23 @@ export default function LandingNavbar({ notificationsCount = 0, forceBanner = fa
               >
                 <X size={20} />
               </button>
+            </div>
+            {/* Mobile Search */}
+            <div className="px-4 pt-4">
+              <div className="flex items-center gap-2 bg-gray-100 rounded-lg px-3 py-2">
+                <Search className="w-4 h-4 text-gray-400" />
+                <input
+                  type="text"
+                  placeholder="Search..."
+                  className="flex-1 bg-transparent text-[14px] text-gray-900 focus:outline-none placeholder:text-gray-400"
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      const q = (e.target as HTMLInputElement).value.trim();
+                      if (q) { setIsMobileMenuOpen(false); navigate(`/learn?q=${encodeURIComponent(q)}`); }
+                    }
+                  }}
+                />
+              </div>
             </div>
             <div className="flex-1 overflow-y-auto py-4">
               <nav className="flex flex-col space-y-1 px-4">
