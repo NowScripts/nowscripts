@@ -226,7 +226,7 @@ export default function InterviewPrepDashboard() {
  }
 
  return (
- <div className="bg-white text-gray-900 font-sans flex flex-1 min-h-[calc(100vh-56px)] relative items-start">
+ <div className="bg-white text-gray-900 font-sans flex flex-1 min-h-[calc(100vh-56px)] relative items-start pt-[72px]">
  
   <SEO 
     title={activeCategory ? `${activeCategory.title} | Interview Questions & Answers` : "ServiceNow Interview Questions & Preparation"}
@@ -279,7 +279,7 @@ export default function InterviewPrepDashboard() {
    role="dialog"
    aria-modal="true"
    aria-label="Category Sidebar"
-   className={`fixed inset-y-0 left-0 z-50 transform ${mobileMenuOpen ? "translate-x-0" : "-translate-x-full"} lg:translate-x-0 lg:sticky lg:top-0 lg:flex w-80 flex-shrink-0 border-r border-gray-200 bg-white flex-col lg:h-screen h-full overflow-hidden transition-transform duration-300 ease-in-out`}
+   className={`fixed inset-y-0 left-0 z-50 transform ${mobileMenuOpen ? "translate-x-0" : "-translate-x-full"} lg:translate-x-0 lg:sticky lg:top-[72px] lg:flex w-80 flex-shrink-0 border-r border-gray-200 bg-white flex-col lg:h-[calc(100vh-72px)] h-full overflow-hidden transition-transform duration-300 ease-in-out`}
  >
    <div className="h-14 px-4 border-b border-gray-200 flex items-center justify-between shrink-0">
      <div className="flex items-center gap-2">
@@ -358,7 +358,7 @@ export default function InterviewPrepDashboard() {
    ) : questionBank ? (
      <>
        {/* Top Stats Bar */}
-       <div className="sticky top-0 z-40 h-14 px-2 sm:px-4 lg:px-6 border-b border-gray-200 flex items-center justify-between bg-white/95 backdrop-blur-sm overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] shrink-0">
+       <div className="sticky top-[72px] z-40 h-14 px-2 sm:px-4 lg:px-6 border-b border-gray-200 flex items-center justify-between bg-white/95 backdrop-blur-sm overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] shrink-0">
          <div className="flex items-center gap-2 sm:gap-4 lg:gap-6 min-w-max">
            <button className="lg:hidden p-1.5 text-gray-600 hover:bg-gray-200 rounded-lg transition-colors" onClick={() => setMobileMenuOpen(true)}>
              <Menu className="w-4 h-4" />

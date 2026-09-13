@@ -792,7 +792,8 @@ const csaCertificationModules: Module[] = [
     items: [
       { type: "topic", id: "ch1-servicenow-intro", title: "Chapter 1: ServiceNow Introduction" },
       { type: "topic", id: "ch2-creating-pdi", title: "Chapter 2: Creating PDI (Personal Developer Instance)" },
-      { type: "topic", id: "ch3-user-interface", title: "Chapter 3: User Interface" }
+      { type: "topic", id: "ch3-user-interface", title: "Chapter 3: User Interface" },
+      { type: "project", id: "lab-intro-setup", title: "Lab: Real-World Scenarios", description: "Practice setting up your workspace, impersonating users, and managing list limits." }
     ]
   },
   {
@@ -806,7 +807,8 @@ const csaCertificationModules: Module[] = [
     items: [
       { type: "topic", id: "ch4-form-design", title: "Chapter 4: Form Design, Form Layout, Form Builder" },
       { type: "topic", id: "ch5-formatters", title: "Chapter 5: Formatters" },
-      { type: "topic", id: "ch6-list-view", title: "Chapter 6: List View" }
+      { type: "topic", id: "ch6-list-view", title: "Chapter 6: List View" },
+      { type: "project", id: "lab-forms-lists", title: "Lab: Real-World Scenarios", description: "Practice customizing list views, adding form sections, and configuring formatters." }
     ]
   },
   {
@@ -819,7 +821,8 @@ const csaCertificationModules: Module[] = [
     icon: "Database",
     items: [
       { type: "topic", id: "ch7-plugins", title: "Chapter 7: Plugins" },
-      { type: "topic", id: "ch8-tables", title: "Chapter 8: Tables" }
+      { type: "topic", id: "ch8-tables", title: "Chapter 8: Tables" },
+      { type: "project", id: "lab-database-architecture", title: "Lab: Real-World Scenarios", description: "Practice creating custom tables, adding fields, and extending the Task table." }
     ]
   },
   {
@@ -833,7 +836,8 @@ const csaCertificationModules: Module[] = [
     items: [
       { type: "topic", id: "ch9-user-admin", title: "Chapter 9: User Administration" },
       { type: "topic", id: "ch10-ui-policies", title: "Chapter 10: UI Policies" },
-      { type: "topic", id: "ch11-data-policies", title: "Chapter 11: Data Policies" }
+      { type: "topic", id: "ch11-data-policies", title: "Chapter 11: Data Policies" },
+      { type: "project", id: "lab-admin-policies", title: "Lab: Real-World Scenarios", description: "Practice managing groups and roles, and configuring UI and Data policies." }
     ]
   },
   {
@@ -848,7 +852,8 @@ const csaCertificationModules: Module[] = [
       { type: "topic", id: "ch12-assignment-rules", title: "Chapter 12: Assignment Rules" },
       { type: "topic", id: "ch13-metrics", title: "Chapter 13: Metrics" },
       { type: "topic", id: "ch14-related-lists", title: "Chapter 14: Related Lists" },
-      { type: "topic", id: "ch15-slm-sla", title: "Chapter 15: SLM and SLA" }
+      { type: "topic", id: "ch15-slm-sla", title: "Chapter 15: SLM and SLA" },
+      { type: "project", id: "lab-task-mgmt", title: "Lab: Real-World Scenarios", description: "Practice configuring assignment rules, related lists, and SLAs." }
     ]
   },
   {
@@ -862,7 +867,8 @@ const csaCertificationModules: Module[] = [
     items: [
       { type: "topic", id: "ch16-service-catalog", title: "Chapter 16: Service Catalog" },
       { type: "topic", id: "ch17-workflow", title: "Chapter 17: Workflow and Workflow Editor" },
-      { type: "topic", id: "ch18-flow-designer", title: "Chapter 18: Flow Designer and Flows" }
+      { type: "topic", id: "ch18-flow-designer", title: "Chapter 18: Flow Designer and Flows" },
+      { type: "project", id: "lab-service-catalog-automation", title: "Lab: Real-World Scenarios", description: "Practice building catalog items, variables, and automated flows." }
     ]
   },
   {
@@ -876,7 +882,8 @@ const csaCertificationModules: Module[] = [
     items: [
       { type: "topic", id: "ch19-email-notifications", title: "Chapter 19: Email Notifications" },
       { type: "topic", id: "ch20-inbound-email", title: "Chapter 20: Inbound Email Actions" },
-      { type: "topic", id: "ch21-access-control-list", title: "Chapter 21: Access Control List" }
+      { type: "topic", id: "ch21-access-control-list", title: "Chapter 21: Access Control List" },
+      { type: "project", id: "lab-communications-security", title: "Lab: Real-World Scenarios", description: "Practice configuring email notifications and ACL security rules." }
     ]
   },
   {
@@ -890,7 +897,8 @@ const csaCertificationModules: Module[] = [
     items: [
       { type: "topic", id: "ch22-import-sets", title: "Chapter 22: Import Sets" },
       { type: "topic", id: "ch23-update-sets", title: "Chapter 23: Update Sets" },
-      { type: "topic", id: "ch24-reports-dash-boards", title: "Chapter 24: Reports & Dash Boards" }
+      { type: "topic", id: "ch24-reports-dash-boards", title: "Chapter 24: Reports & Dash Boards" },
+      { type: "project", id: "lab-data-analytics", title: "Lab: Real-World Scenarios", description: "Practice creating update sets, importing data, and building dashboards." }
     ]
   }
 ];

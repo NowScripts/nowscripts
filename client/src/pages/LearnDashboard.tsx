@@ -260,11 +260,15 @@ export default function LearnDashboard() {
  );
  }
 
- // We slice the rawMarkdown to remove the frontmatter block at the top before rendering
- const contentToRender = activeLesson.rawMarkdown ? activeLesson.rawMarkdown.replace(/^---[\s\S]+?---/, '').trim() : "";
+  // We slice the rawMarkdown to remove the frontmatter block at the top before rendering
+  const contentToRender = activeLesson.rawMarkdown ? activeLesson.rawMarkdown.replace(/^---[\s\S]+?---/, '').trim() : "";
 
- return (
- <>
+  // Find the lab lesson for the current module if the user clicks the Exercise tab
+  const labLessonForCurrentModule = allLessons.find(l => l.type === 'project' && l.categorySlug === activeLesson.categorySlug);
+  const exerciseContent = labLessonForCurrentModule?.rawMarkdown ? labLessonForCurrentModule.rawMarkdown.replace(/^---[\s\S]+?---/, '').trim() : "";
+
+  return (
+    <>
  {activeTab === 'practice' && (
    <style>{`
      @media (max-width: 1023px) {
@@ -346,7 +350,7 @@ export default function LearnDashboard() {
     <PracticeViewer dataUrl="/content/interview-prep/csa/data.json" categoryId="csa" />
   ) : activeTab === "practice" && activeTrack.slug === "cad-certification" ? (
     <PracticeViewer dataUrl="/content/interview-prep/cad/data.json" categoryId="cad" />
-  ) : activeTab === "tutorial" || activeTab === "video" ? (
+  ) : activeTab === "tutorial" || activeTab === "video" || activeTab === "exercise" ? (
     <>
   {mobileMenuOpen && (
   <div 
@@ -482,7 +486,26 @@ export default function LearnDashboard() {
  >
 
   <div id={activeLesson.id} className="mb-8">
-    {activeLesson.type === 'topic' ? (
+  {activeTab === 'exercise' ? (
+    labLessonForCurrentModule ? (
+      <MarkdownRenderer 
+        content={exerciseContent} 
+        lessonData={labLessonForCurrentModule} 
+        onPrev={goToPrevLesson}
+        onNext={() => {}}
+        hasPrev={false}
+        hasNext={false}
+      />
+    ) : (
+      <div className="flex flex-col items-center justify-center py-24 text-center">
+        <div className="w-16 h-16 bg-gray-100 text-gray-400 rounded-2xl flex items-center justify-center mb-6 mx-auto">
+          <Hammer className="w-8 h-8" />
+        </div>
+        <h2 className="text-3xl font-bold text-gray-900 mb-3">Exercises Coming Soon</h2>
+        <p className="text-gray-500 max-w-md mx-auto">We are adding real-world practice scenarios for this module shortly.</p>
+      </div>
+    )
+  ) : activeLesson.type === 'topic' ? (
       <>
         {activeTab === 'tutorial' && (
           <>
@@ -528,9 +551,11 @@ export default function LearnDashboard() {
         <h2 className="text-3xl font-bold text-gray-900 mb-4">{activeLesson.title}</h2>
         <div className="prose prose-lg max-w-none text-gray-600 mb-8">
           <p>{activeLesson.description}</p>
-          <p>Project instructions and lab environments will be provided here.</p>
+          <p>Click the button below to switch to the Exercise tab and begin your hands-on practice scenarios.</p>
         </div>
-        <button className="px-6 py-3 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl transition-colors">
+        <button 
+          onClick={() => setActiveTab('exercise')}
+          className="px-6 py-3 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl transition-colors">
           Start Project
         </button>
       </div>

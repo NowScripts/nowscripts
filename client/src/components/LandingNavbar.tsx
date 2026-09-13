@@ -109,7 +109,7 @@ export default function LandingNavbar({ notificationsCount = 0, forceBanner = fa
               
               {/* Desktop Nav Links */}
               <div className="hidden lg:flex items-center gap-6 ml-6">
-                {['Learn', 'Roadmaps', 'Projects', 'Resources', 'Community'].map((item) => (
+                {['Learn', 'Roadmaps', 'Projects', 'Resources'].map((item) => (
                   <Link key={item} to={`/${item.toLowerCase()}`} className={`text-[14px] font-medium ${textColorClass} ${textHoverClass} transition-colors flex items-center gap-1 group`}>
                     {item} <ChevronDown className={`w-3.5 h-3.5 ${iconColorClass} ${iconHoverClass} transition-colors`} />
                   </Link>
@@ -145,7 +145,7 @@ export default function LandingNavbar({ notificationsCount = 0, forceBanner = fa
               ) : (
                 <div className="flex items-center gap-3 ml-2">
                   <button 
-                    onClick={() => openModal('signup')}
+                    onClick={() => navigate('/learn')}
                     className="hidden md:flex items-center justify-center text-[14px] font-bold bg-gradient-to-r from-[#ff4b2b] to-[#ff416c] hover:opacity-90 text-white rounded-md px-5 py-2.5 transition-all shadow-[0_0_15px_rgba(255,65,108,0.4)] border-none"
                   >
                     Get Started
@@ -269,7 +269,7 @@ export default function LandingNavbar({ notificationsCount = 0, forceBanner = fa
             </div>
             <div className="flex-1 overflow-y-auto py-4">
               <nav className="flex flex-col space-y-1 px-4">
-                {['Home', 'Learn', 'Roadmaps', 'Projects', 'Resources', 'Community'].map((item) => (
+                {['Home', 'Learn', 'Roadmaps', 'Projects', 'Resources'].map((item) => (
                   <Link 
                     key={item} 
                     to={item === 'Home' ? '/' : `/${item.toLowerCase()}`} 

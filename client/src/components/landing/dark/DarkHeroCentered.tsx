@@ -39,7 +39,7 @@ export function DarkHeroCentered({ onSwitch }: { onSwitch: () => void }) {
           {/* Buttons */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-10 w-full sm:w-auto">
             <Link 
-              to="/login"
+              to="/learn"
               className="w-full sm:w-auto px-8 py-3 bg-gradient-to-r from-[#ff4b2b] to-[#ff416c] hover:opacity-90 text-white font-bold rounded-lg transition-all shadow-[0_0_20px_rgba(255,65,108,0.3)] text-[15px]"
             >
               Get Started

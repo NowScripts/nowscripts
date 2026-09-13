@@ -105,7 +105,7 @@ export function getCourseData(type: 'learn' | 'interview' = 'learn'): TrackData[
           let parsedVideoUrl: string | undefined;
           let parsedLastUpdated: string | undefined;
           
-          if (item.type === 'topic') {
+          if (item.type === 'topic' || item.type === 'project') {
             const expectedPath = `../content/learn/${mod.id}/${item.id}.md`;
             rawMd = modules[expectedPath] as string | undefined || "";
             
