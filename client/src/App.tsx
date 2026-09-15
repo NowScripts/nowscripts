@@ -135,6 +135,10 @@ function AppLayout({ notificationsCount }: { notificationsCount: number }) {
   );
 }
 
+import Resources from './pages/Resources';
+import Blogs from './pages/Blogs';
+import BlogView from './pages/BlogView';
+
 export default function App() {
   const { user, isLoading, isAuthenticated } = useAuth();
   const [notificationsCount, setNotificationsCount] = useState(0);
@@ -214,6 +218,9 @@ export default function App() {
               <Route path="/roadmaps/:slug" element={<RoadmapViewer />} />
               <Route path="/certifications" element={<CertificationCenter />} />
               <Route path="/newsletter" element={<Newsletter />} />
+              <Route path="/resources" element={<Resources />} />
+              <Route path="/blogs" element={<Blogs />} />
+              <Route path="/blogs/:slug" element={<BlogView />} />
               <Route path="certification-center" element={<CertificationCenter />} />
               <Route path="verify-certificate/:certificateId" element={<VerifyCertificate />} />
               

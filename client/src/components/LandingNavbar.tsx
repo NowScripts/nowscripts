@@ -92,19 +92,19 @@ export default function LandingNavbar({ notificationsCount = 0, forceBanner = fa
         )}
 
         <nav id="landing-navbar" className={`w-full ${navBgClass} transition-colors duration-300`}>
-          <div className="max-w-[1440px] mx-auto px-4 lg:px-8 flex items-center justify-between h-[76px]">
-            {/* Left Side: Logo */}
-            <div className="flex items-center gap-3 flex-shrink-0">
+          <div className="max-w-[1440px] mx-auto px-4 lg:px-8 flex items-center justify-between h-[64px]">
+            {/* Left Section - Logo & Desktop Nav */}
+            <div className="flex items-center">
+              {/* Mobile Menu Toggle */}
               <button 
-                type="button"
-                className={`p-1 -ml-1 md:hidden transition-colors ${menuIconColor}`}
+                className={`mr-4 lg:hidden p-2 -ml-2 rounded-md transition-colors ${iconColorClass} ${iconHoverClass}`}
                 onClick={() => setIsMobileMenuOpen(true)}
               >
-                <Menu className="w-6 h-6" />
+                <Menu size={24} />
               </button>
               
               <Link to="/" className="flex items-center gap-2 group mr-4">
-                <BrandLogo textColor={logoTextColor} dotColor="bg-[#ff4b2b]" hideTextOnMobile={false} className="h-6" />
+                <BrandLogo textColor={logoTextColor} dotColor="bg-[#ff4b2b]" hideTextOnMobile={false} className="" />
               </Link>
               
               {/* Desktop Nav Links */}

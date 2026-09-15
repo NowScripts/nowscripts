@@ -79,7 +79,7 @@ export default function RoadmapDashboard() {
   const hasResults = totalShown > 0;
 
   return (
-    <div className="bg-[#fcfcfc] min-h-screen font-sans selection:bg-blue-500/20 selection:text-blue-600 pb-32 pt-24">
+    <div className="bg-[#1e1e1e] min-h-screen font-sans selection:bg-blue-500/20 selection:text-blue-200 pb-32 pt-24 border-t border-gray-800">
       <SEO
         title="ServiceNow Learning Roadmaps"
         description="Structured ServiceNow learning roadmaps to guide you from beginner to expert. Follow step-by-step curriculum for CSA, CAD, ITSM, CSM, and 38 more paths."
@@ -87,19 +87,21 @@ export default function RoadmapDashboard() {
         schema={[breadcrumbSchema, ...courseSchemas]}
       />
 
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-8 lg:px-8">
         {/* ── Page header ── */}
-        <Breadcrumbs />
+        <div className="mb-4 text-gray-400">
+          <Breadcrumbs />
+        </div>
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35 }}
           className="mt-4 mb-8"
         >
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight mb-1">
+          <h1 className="text-3xl md:text-5xl font-sans font-normal text-white tracking-wide mb-4">
             ServiceNow Learning Roadmaps
           </h1>
-          <p className="text-sm text-gray-500 max-w-xl">
+          <p className="text-[15px] text-gray-300 max-w-xl leading-relaxed">
             {roadmaps.length} officially curated paths — from platform fundamentals to advanced
             implementation certifications.
           </p>
@@ -110,20 +112,20 @@ export default function RoadmapDashboard() {
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3, delay: 0.1 }}
-          className="relative max-w-md mb-10"
+          className="relative max-w-md mb-16"
         >
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" />
           <input
             type="text"
             value={query}
             onChange={e => setQuery(e.target.value)}
-            placeholder="Search paths (e.g. ITSM, GRC, Analytics…)"
-            className="w-full pl-10 pr-10 py-2.5 text-sm border border-gray-200 rounded-xl bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-400 transition-all placeholder:text-gray-400"
+            placeholder="Search paths (e.g. ITSM, GRC, Analytics...)"
+            className="w-full pl-11 pr-10 py-3 text-[15px] border border-gray-700 rounded-lg bg-[#242424] text-white shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-400 transition-all placeholder:text-gray-500"
           />
           {query && (
             <button
               onClick={() => setQuery('')}
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 transition-colors"
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white transition-colors"
               aria-label="Clear search"
             >
               <X className="w-4 h-4" />
@@ -138,12 +140,12 @@ export default function RoadmapDashboard() {
             animate={{ opacity: 1 }}
             className="text-center py-24"
           >
-            <p className="text-4xl mb-3">🔍</p>
-            <p className="text-gray-700 font-semibold text-lg">No roadmaps match "{query}"</p>
-            <p className="text-gray-400 text-sm mt-1">Try a different keyword or clear the search.</p>
+            <p className="text-5xl mb-4">🔍</p>
+            <p className="text-white font-semibold text-xl">No roadmaps match "{query}"</p>
+            <p className="text-gray-400 text-sm mt-2">Try a different keyword or clear the search.</p>
             <button
               onClick={() => setQuery('')}
-              className="mt-4 px-5 py-2 text-sm font-semibold rounded-full bg-blue-600 text-white hover:bg-blue-700 transition-colors"
+              className="mt-6 px-6 py-2.5 text-sm font-semibold rounded bg-[#38bdf8] text-gray-900 hover:bg-[#0284c7] transition-colors"
             >
               Clear
             </button>
@@ -152,14 +154,10 @@ export default function RoadmapDashboard() {
 
         {/* ── Category sections ── */}
         {hasResults && (
-          <div className="space-y-14">
+          <div className="space-y-20">
             {CATEGORY_ORDER.map(category => {
               const paths = grouped.get(category) ?? [];
               if (paths.length === 0) return null;
-
-              const accentText = CATEGORY_ACCENT[category];
-              const dividerColor = CATEGORY_DIVIDER[category];
-              const countBadge = CATEGORY_COUNT_BADGE[category];
 
               return (
                 <motion.section
@@ -169,18 +167,18 @@ export default function RoadmapDashboard() {
                   transition={{ duration: 0.35 }}
                 >
                   {/* Section header */}
-                  <div className="flex items-center gap-3 mb-5">
-                    <h2 className={`text-base font-extrabold tracking-tight ${accentText}`}>
+                  <div className="flex items-center gap-4 mb-8">
+                    <h2 className={`text-2xl font-bold tracking-tight text-white`}>
                       {category}
                     </h2>
-                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${countBadge}`}>
+                    <span className={`text-xs font-bold px-3 py-1 rounded-full bg-gray-800 text-gray-300 border border-gray-700`}>
                       {paths.length}
                     </span>
-                    <div className={`flex-1 h-px ${dividerColor} opacity-60`} />
+                    <div className={`flex-1 h-px bg-gray-800 opacity-60`} />
                   </div>
 
                   {/* Card grid */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
                     {paths.map((roadmap, i) => (
                       <RoadmapCard key={roadmap.id} roadmap={roadmap} index={i} />
                     ))}
@@ -193,7 +191,7 @@ export default function RoadmapDashboard() {
 
         {/* ── Footer count ── */}
         {hasResults && query && (
-          <p className="text-xs text-gray-400 text-center mt-12">
+          <p className="text-[13px] text-gray-500 text-center mt-16 font-medium">
             Showing {totalShown} of {roadmaps.length} roadmaps
           </p>
         )}

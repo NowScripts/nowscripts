@@ -90,16 +90,16 @@ function AdditionalCourses({ courses, accentText, accentBorder }: {
 // ─── Breadcrumb ───────────────────────────────────────────────────────────────
 function RoadmapBreadcrumb({ category, title }: { category: string; title: string }) {
   return (
-    <nav className="flex items-center gap-1.5 text-xs text-gray-400 mb-6 flex-wrap">
-      <Link to="/" className="hover:text-gray-600 transition-colors inline-flex items-center gap-1">
-        <Home className="w-3 h-3" /> Home
+    <nav className="flex items-center gap-1.5 text-[13px] text-gray-500 mb-6 flex-wrap font-medium">
+      <Link to="/" className="hover:text-white transition-colors inline-flex items-center gap-1.5">
+        <Home className="w-3.5 h-3.5" /> Home
       </Link>
-      <span>/</span>
-      <Link to="/roadmaps" className="hover:text-gray-600 transition-colors">Roadmaps</Link>
-      <span>/</span>
-      <Link to="/roadmaps" className="hover:text-gray-600 transition-colors">{category}</Link>
-      <span>/</span>
-      <span className="text-gray-600 font-medium line-clamp-1">{title}</span>
+      <span className="text-gray-700">/</span>
+      <Link to="/roadmaps" className="hover:text-white transition-colors">Roadmaps</Link>
+      <span className="text-gray-700">/</span>
+      <span className="text-gray-300">{category}</span>
+      <span className="text-gray-700">/</span>
+      <span className="text-white font-semibold line-clamp-1">{title}</span>
     </nav>
   );
 }
@@ -116,19 +116,19 @@ export default function RoadmapViewer() {
   const colors = CATEGORY_COLORS[roadmap.category] ?? CATEGORY_COLORS['Implementer Paths'];
 
   return (
-    <div className="bg-[#f8f9fc] min-h-screen font-sans pb-32 pt-24">
+    <div className="bg-[#1e1e1e] min-h-screen font-sans pb-32 pt-24 border-t border-gray-800">
       <SEO
         title={`${roadmap.title} — ServiceNow Learning Roadmap`}
         description={roadmap.description}
         canonicalUrl={`https://www.nowscripts.in/roadmaps/${roadmap.slug}`}
       />
 
-      <div className="max-w-[1100px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* ── Back link ── */}
         <Link
           to="/roadmaps"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-500 hover:text-gray-800 transition-colors mb-2"
+          className="inline-flex items-center gap-2 text-[13px] font-bold text-gray-400 hover:text-white transition-colors mb-4 uppercase tracking-wider"
         >
           <ArrowLeft className="w-4 h-4" /> Back to Roadmaps
         </Link>
@@ -141,36 +141,36 @@ export default function RoadmapViewer() {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35 }}
-          className={`w-full rounded-3xl bg-gradient-to-br ${colors.bg} p-6 md:p-8 mb-8 relative overflow-hidden shadow-md`}
+          className={`w-full rounded-2xl bg-gradient-to-br ${colors.bg} p-8 md:p-12 mb-10 relative overflow-hidden shadow-2xl border border-white/10`}
         >
           {/* Decorative blob */}
-          <div className="absolute right-0 bottom-0 w-64 h-64 bg-white/5 rounded-full blur-3xl translate-x-1/3 translate-y-1/3 pointer-events-none" />
+          <div className="absolute right-0 bottom-0 w-96 h-96 bg-white/10 rounded-full blur-3xl translate-x-1/3 translate-y-1/3 pointer-events-none" />
 
-          <div className="relative z-10 flex flex-col md:flex-row md:items-center gap-5">
+          <div className="relative z-10 flex flex-col md:flex-row md:items-start gap-8">
             {/* Icon */}
-            <div className="flex-shrink-0 w-14 h-14 bg-white/20 border border-white/20 rounded-2xl backdrop-blur-sm flex items-center justify-center text-white">
-              {getIcon(roadmap.iconName, 'w-7 h-7')}
+            <div className="flex-shrink-0 w-20 h-20 bg-black/20 border border-white/20 rounded-2xl backdrop-blur-md flex items-center justify-center text-white shadow-xl">
+              {getIcon(roadmap.iconName, 'w-10 h-10')}
             </div>
 
-            <div className="flex-1">
+            <div className="flex-1 mt-1">
               {/* Category pill */}
-              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-widest uppercase bg-white/20 text-white mb-2`}>
+              <span className={`inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold tracking-widest uppercase bg-black/30 text-white mb-3 backdrop-blur-sm border border-white/10`}>
                 {roadmap.category}
               </span>
-              <h1 className="text-2xl md:text-3xl font-extrabold text-white leading-tight mb-2">
+              <h1 className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-white leading-tight mb-4 tracking-tight">
                 {roadmap.title}
               </h1>
-              <p className="text-white/80 text-sm leading-relaxed max-w-2xl mb-4">
+              <p className="text-white/80 text-[15px] md:text-base leading-relaxed max-w-3xl mb-6">
                 {roadmap.description}
               </p>
 
               {/* Stats row */}
-              <div className="flex flex-wrap gap-2 text-xs font-semibold">
-                <span className="bg-white/15 border border-white/10 text-white px-3 py-1.5 rounded-full">
+              <div className="flex flex-wrap gap-3 text-[13px] font-bold">
+                <span className="bg-black/30 backdrop-blur-sm border border-white/15 text-white px-4 py-2 rounded-lg shadow-sm">
                   {roadmap.moduleCount} courses
                 </span>
                 {roadmap.additionalCourses.length > 0 && (
-                  <span className="bg-white/15 border border-white/10 text-white px-3 py-1.5 rounded-full">
+                  <span className="bg-black/30 backdrop-blur-sm border border-white/15 text-white px-4 py-2 rounded-lg shadow-sm">
                     +{roadmap.additionalCourses.length} recommended
                   </span>
                 )}
@@ -184,9 +184,9 @@ export default function RoadmapViewer() {
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3, delay: 0.1 }}
-          className="bg-white border border-gray-200 rounded-2xl px-5 py-3.5 mb-6 shadow-sm"
+          className="bg-[#242424] border border-gray-800 rounded-2xl px-6 py-4 mb-8 shadow-sm"
         >
-          <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-2">Legend</p>
+          <p className="text-[11px] font-bold uppercase tracking-widest text-gray-500 mb-3">Legend</p>
           <RoadmapLegend />
         </motion.div>
 
@@ -195,9 +195,10 @@ export default function RoadmapViewer() {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, delay: 0.15 }}
-          className="mb-8"
+          className="mb-10"
         >
-          <h2 className="text-sm font-bold text-gray-700 mb-3 uppercase tracking-wide">
+          <h2 className="text-[15px] font-bold text-gray-300 mb-4 uppercase tracking-wider flex items-center gap-2">
+            <div className="w-1.5 h-6 bg-blue-500 rounded-full"></div>
             Learning Path Flowchart
           </h2>
           <RoadmapFlowChart nodes={roadmap.nodes} />

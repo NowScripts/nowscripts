@@ -1,32 +1,36 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import type { Roadmap } from '../../types/roadmap';
+import { ArrowRight } from 'lucide-react';
 
-// ─── Category accent colours ────────────────────────────────────────────────
-const CATEGORY_STYLES: Record<string, { bg: string; pill: string; accent: string; iconFill: string }> = {
+const CATEGORY_STYLES: Record<string, { topBg: string; bottomBg: string; text: string; subtext: string; hoverText: string }> = {
   'Core Role-Based': {
-    bg: 'bg-[#f0f4ff]', // light blue
-    pill: 'bg-blue-600',
-    accent: 'group-hover:text-blue-600',
-    iconFill: '#3b82f6',
+    topBg: 'bg-white',
+    bottomBg: 'bg-gradient-to-b from-white to-[#fce4d6]', // Light skin/peach tone
+    text: 'text-gray-900',
+    subtext: 'text-gray-500',
+    hoverText: 'text-orange-700',
   },
   'Artificial Intelligence': {
-    bg: 'bg-[#f5f3ff]', // light purple
-    pill: 'bg-purple-600',
-    accent: 'group-hover:text-purple-600',
-    iconFill: '#8b5cf6',
+    topBg: 'bg-[#2e1065]',
+    bottomBg: 'bg-gradient-to-b from-[#fdf4ff] to-[#fce4d6]', // blending into skin tone
+    text: 'text-white',
+    subtext: 'text-purple-200',
+    hoverText: 'text-orange-700',
   },
   'Implementer Paths': {
-    bg: 'bg-[#ecfdf5]', // light emerald
-    pill: 'bg-emerald-600',
-    accent: 'group-hover:text-emerald-600',
-    iconFill: '#10b981',
+    topBg: 'bg-[#f3e8ff]',
+    bottomBg: 'bg-gradient-to-b from-[#f3e8ff] to-[#fce4d6]',
+    text: 'text-gray-900',
+    subtext: 'text-purple-600',
+    hoverText: 'text-orange-700',
   },
   'Bridging the Gap': {
-    bg: 'bg-[#fff7ed]', // light orange
-    pill: 'bg-orange-600',
-    accent: 'group-hover:text-orange-600',
-    iconFill: '#f97316',
+    topBg: 'bg-[#064e3b]',
+    bottomBg: 'bg-gradient-to-b from-[#ecfdf5] to-[#fce4d6]',
+    text: 'text-white',
+    subtext: 'text-emerald-200',
+    hoverText: 'text-orange-700',
   },
 };
 
@@ -36,57 +40,51 @@ interface RoadmapCardProps {
 }
 
 export function RoadmapCard({ roadmap, index }: RoadmapCardProps) {
-  const styles = CATEGORY_STYLES[roadmap.category] ?? CATEGORY_STYLES['Implementer Paths'];
+  const styles = CATEGORY_STYLES[roadmap.category] ?? CATEGORY_STYLES['Core Role-Based'];
 
   return (
-    <Link to={`/roadmaps/${roadmap.slug}`} className="block group focus:outline-none rounded-2xl h-full">
+    <Link to={`/roadmaps/${roadmap.slug}`} className="block focus:outline-none">
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25, delay: index * 0.03 }}
-        whileHover={{ y: -4, transition: { duration: 0.15 } }}
-        className="flex flex-col h-full bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-200"
+        className="relative w-full aspect-square rounded-xl overflow-hidden group cursor-pointer shadow-lg hover:shadow-2xl transition-all duration-300 border border-gray-700/50 flex flex-col"
       >
-        {/* Top Cover Section */}
-        <div className={`relative h-[150px] w-full ${styles.bg} flex items-center justify-center overflow-hidden`}>
-          <div className={`absolute top-3 left-3 px-3 py-1 text-[9px] font-black tracking-widest text-white uppercase rounded-full ${styles.pill}`}>
-            LEARNING PATH
+        {/* Top Half (Title & Meta) */}
+        <div className={`${styles.topBg} h-[45%] p-5 flex flex-col justify-start relative z-10`}>
+          <div className={`text-[10px] font-bold uppercase tracking-wider mb-2 flex items-center gap-2 ${styles.subtext}`}>
+            Learning Path
+            <span className="w-1 h-1 rounded-full bg-current opacity-50"></span>
+            {roadmap.moduleCount} modules
           </div>
-          
-          {/* Generic Abstract Graphic */}
-          <div className="relative z-10 opacity-90 transform group-hover:scale-105 transition-transform duration-300">
-            <svg width="80" height="80" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="50" cy="50" r="30" fill="white" stroke={styles.iconFill} strokeWidth="4" />
-              <rect x="35" y="35" width="30" height="30" rx="4" fill={styles.iconFill} />
-              <circle cx="70" cy="30" r="6" fill="#111827" />
-              <path d="M20 70 L30 80 M80 20 L70 30" stroke="#111827" strokeWidth="3" strokeLinecap="round" />
-            </svg>
-          </div>
-          
-          {/* Background decorative waves */}
-          <svg className="absolute bottom-0 right-0 opacity-20 pointer-events-none" width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
-            <path d="M100 100 C150 50 200 80 250 20 V100 Z" fill={styles.iconFill} />
-          </svg>
-        </div>
-
-        {/* Content Section */}
-        <div className="flex flex-col flex-1 p-5 md:p-6 bg-white">
-          <h3 className={`font-bold text-[19px] text-gray-900 leading-tight mb-3 line-clamp-2 transition-colors min-h-[48px] ${styles.accent}`}>
+          <h3 className={`text-[19px] font-bold font-sans leading-tight ${styles.text} line-clamp-2`}>
             {roadmap.title}
           </h3>
-
-          <p className="text-[14px] text-gray-600 leading-relaxed line-clamp-3 mb-5 flex-1">
-            {roadmap.description}
-          </p>
-
-          <div className="text-[13px] font-bold text-gray-900 mb-4">
-            Learning Path <span className="mx-1 font-normal text-gray-400">|</span> {roadmap.moduleCount} modules
+        </div>
+        
+        {/* Bottom Half (Graphic) */}
+        <div className={`${styles.bottomBg} h-[55%] relative flex items-center justify-center`}>
+          {/* Faint Background Decorative Element */}
+          <div className="absolute right-[-10px] bottom-[-20px] text-[100px] font-black text-black/[0.03] rotate-[-15deg] select-none pointer-events-none">
+            ?
           </div>
+          
+          <img 
+            src="/servicenow-logo.png" 
+            alt="ServiceNow" 
+            className="w-28 h-auto object-contain transition-transform duration-500 group-hover:scale-110 relative z-10" 
+          />
+        </div>
 
-          <div className="pt-4 border-t border-gray-100 flex justify-end items-center mt-auto">
-            <span className={`text-[13px] font-bold text-gray-800 transition-colors ${styles.accent}`}>
-              View Details
-            </span>
+        {/* Hover Overlay (Details) */}
+        <div className="absolute inset-0 flex flex-col justify-end p-4 z-20 pointer-events-none overflow-hidden">
+          <div className="transform translate-y-12 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 ease-out pointer-events-auto bg-white/95 backdrop-blur-md shadow-2xl p-4 rounded-xl border border-gray-100/50">
+            <p className="text-[13px] leading-relaxed mb-3 text-gray-700 line-clamp-3">
+              {roadmap.description}
+            </p>
+            <div className={`flex items-center gap-2 font-bold text-xs ${styles.hoverText}`}>
+              View Details <ArrowRight className="w-4 h-4" />
+            </div>
           </div>
         </div>
       </motion.div>

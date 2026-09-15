@@ -1,105 +1,107 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Sparkles, ArrowRight, Zap, BookOpen, Box, FileText, Users, ChevronRight, Book, Laptop, Settings, Code, Cpu, GitBranch, Link as LinkIcon, Target, Check, LayoutGrid, Brain } from "lucide-react";
 import { BrandLogo } from "../../BrandLogo";
 
 export function DarkHero() {
+  const [experience, setExperience] = useState<'developer' | 'administrator'>('developer');
+
   return (
-    <section className="relative w-full pt-[90px] md:pt-[110px] pb-12 flex flex-col items-center justify-center bg-[#09090b] overflow-hidden">
+    <section className="relative w-full min-h-[100vh] flex flex-col items-center justify-center pt-[140px] md:pt-[160px] pb-16 bg-[#09090b] overflow-hidden border-b border-white/5">
+      {/* Background Grid Pattern */}
       <div 
         className="absolute inset-0 opacity-[0.03] z-0 pointer-events-none"
         style={{
           backgroundImage: `linear-gradient(to right, white 1px, transparent 1px), linear-gradient(to bottom, white 1px, transparent 1px)`,
-          backgroundSize: '3rem 3rem'
+          backgroundSize: '4rem 4rem'
         }}
       />
-      <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-[#ff416c]/10 rounded-full blur-[150px] z-0 pointer-events-none mix-blend-screen translate-x-1/3 -translate-y-1/4" />
+      {/* Centered Glow */}
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-[#ff416c]/10 rounded-full blur-[140px] z-0 pointer-events-none mix-blend-screen" />
 
-      <div className="relative z-10 max-w-[1440px] mx-auto px-4 lg:px-8 w-full grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-8 items-center">
+      <div className="relative z-10 max-w-[1200px] mx-auto px-4 w-full flex flex-col items-center text-center">
         
-        {/* Left Content */}
-        <div className="flex flex-col items-start text-left">
-          <div className="inline-flex items-center gap-2 mb-6 text-[11px] font-bold text-gray-300 tracking-[0.2em] uppercase">
-            <span className="text-[#ff4b2b]">LEARN</span> • <span className="text-[#ff416c]">BUILD</span> • <span className="text-[#ff4b2b]">GROW</span> • <span className="text-[#ff416c]">TOGETHER</span>
-          </div>
-          
-          <h1 className="text-5xl md:text-6xl lg:text-[72px] font-black tracking-tighter mb-4 text-white uppercase leading-[1.1]">
-            MASTER <br className="hidden md:block" /><span className="bg-gradient-to-r from-[#ff4b2b] to-[#ff416c] bg-clip-text text-transparent">SERVICENOW</span>
-          </h1>
-          
-          <p className="text-lg text-white font-bold mb-1">Your complete ServiceNow learning platform.</p>
-          <p className="text-[15px] md:text-[16px] text-gray-400 font-medium mb-8 max-w-xl leading-relaxed">
-            Roadmaps, real-world projects, interview prep and AI-powered assistance.
-          </p>
+        {/* Top Pill / Experience Toggle */}
+        <div className="inline-flex items-center gap-1 p-1 rounded-full border border-gray-800 bg-[#121215] backdrop-blur-sm mb-10 shadow-lg z-20">
+          <span className="text-[12px] font-medium text-gray-400 pl-4 pr-2">
+            Select Experience:
+          </span>
+          <button
+            onClick={() => setExperience('developer')}
+            className={`px-5 py-1.5 rounded-full text-[13px] font-bold transition-all ${
+              experience === 'developer' 
+                ? 'bg-gradient-to-r from-[#ff4b2b] to-[#ff416c] text-white shadow-md' 
+                : 'text-gray-400 hover:text-white'
+            }`}
+          >
+            Developer
+          </button>
+          <button
+            onClick={() => setExperience('administrator')}
+            className={`px-5 py-1.5 rounded-full text-[13px] font-bold transition-all ${
+              experience === 'administrator' 
+                ? 'bg-gradient-to-r from-[#ff4b2b] to-[#ff416c] text-white shadow-md' 
+                : 'text-gray-400 hover:text-white'
+            }`}
+          >
+            Administrator
+          </button>
+        </div>
+        
+        {/* Main Headline */}
+        <h1 className="text-[32px] sm:text-[42px] md:text-[52px] lg:text-[64px] font-black tracking-tighter leading-[1.05] mb-4 uppercase flex flex-col items-center z-20">
+          <span className="text-white drop-shadow-lg">
+            ONE NOW PLATFORM.
+          </span>
+          <span className="bg-gradient-to-r from-[#ff4b2b] to-[#ff416c] bg-clip-text text-transparent pb-1 drop-shadow-xl">
+            UNLIMITED LEARNING POTENTIAL.
+          </span>
+        </h1>
+        
+        {/* Subtitle */}
+        <p className="text-[14px] md:text-[16px] text-gray-300 font-semibold mb-8 max-w-3xl leading-relaxed mx-auto tracking-wide z-20">
+          Combine IT Service Management, custom applications, and generative AI in a unified platform.
+        </p>
 
-          <div className="flex flex-col sm:flex-row items-center gap-4 mb-8 w-full sm:w-auto">
-            <Link to="/login" className="w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-[#ff4b2b] to-[#ff416c] hover:opacity-90 text-white font-bold rounded-lg transition-all shadow-[0_0_20px_rgba(255,65,108,0.3)] text-[15px] text-center">
-              Get Started
-            </Link>
-            <Link to="/roadmaps" className="w-full sm:w-auto px-8 py-3.5 bg-transparent border border-white/20 text-white hover:bg-white/5 font-bold rounded-lg transition-colors text-[15px] text-center">
-              Explore the Guide
-            </Link>
-          </div>
-
-          <div className="w-full max-w-[600px] bg-[#121217] border border-white/10 rounded-xl p-2 pl-5 shadow-2xl relative overflow-hidden transition-all hover:border-white/20">
-            <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-[#ff4b2b] to-[#ff416c]" />
-            <form className="relative w-full flex items-center">
-              <Sparkles className="w-5 h-5 text-[#ff416c] mr-3 flex-shrink-0" />
-              <input
-                type="text"
-                placeholder="Ask the NowScripts AI Assistant about ServiceNow..."
-                className="flex-1 bg-transparent border-none text-white placeholder-gray-500 text-[14px] focus:outline-none focus:ring-0 font-medium"
-              />
-              <button type="button" className="w-10 h-10 rounded-full border border-[#ff416c]/40 flex items-center justify-center text-[#ff416c] hover:bg-[#ff416c]/10 transition-colors flex-shrink-0">
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </form>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 mt-5">
-            {["CSA Prep", "CAD Prep", "Learning Roadmaps", "Project Ideas", "Interview Questions"].map((pill, idx) => (
-              <button key={idx} className="px-4 py-1.5 rounded-full border border-white/10 bg-white/5 text-gray-300 text-[12px] font-bold hover:border-white/30 hover:text-white transition-colors">
-                {pill}
-              </button>
-            ))}
-          </div>
+        {/* Buttons */}
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-10 w-full sm:w-auto z-20">
+          <Link 
+            to="/learn"
+            className="w-full sm:w-auto px-10 py-3.5 bg-gradient-to-r from-[#ff4b2b] to-[#ff416c] hover:scale-[1.02] active:scale-[0.98] text-white font-bold rounded-lg transition-all shadow-[0_0_30px_rgba(255,65,108,0.35)] text-[15px] min-w-[200px]"
+          >
+            Get Started
+          </Link>
+          <a 
+            href="https://docs.servicenow.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-10 py-3.5 bg-[#121217] border border-gray-600 text-white hover:bg-white/5 font-bold rounded-lg transition-colors text-[15px] min-w-[200px]"
+          >
+            Documentation <ArrowRight className="w-4 h-4 ml-1" />
+          </a>
         </div>
 
-        {/* Right Content - Code Editor */}
-        <div className="relative w-full max-w-[600px] mx-auto lg:ml-auto">
-          <div className="absolute -inset-1 bg-gradient-to-r from-[#ff4b2b] to-[#ff416c] rounded-2xl blur opacity-20"></div>
-          <div className="relative bg-[#121217] border border-white/10 rounded-2xl overflow-hidden shadow-2xl h-[380px] flex flex-col">
-            <div className="h-12 border-b border-white/5 flex items-center px-4 justify-between bg-[#1a1a24]">
-              <div className="font-bold text-white tracking-tight flex items-center gap-1 text-lg">now<span className="text-[#ff4b2b]">.</span></div>
-              <div className="flex gap-2">
-                <div className="w-3 h-3 rounded-full bg-red-500/80"></div>
-                <div className="w-3 h-3 rounded-full bg-yellow-500/80"></div>
-                <div className="w-3 h-3 rounded-full bg-green-500/80"></div>
-              </div>
-            </div>
-            <div className="p-6 font-mono text-[13px] md:text-[14px] leading-relaxed overflow-hidden relative flex-1">
-              <div className="text-gray-500 mb-2">// ServiceNow Server Script</div>
-              <div className="text-purple-400">var <span className="text-white">gr</span> <span className="text-pink-500">=</span> <span className="text-blue-400">new</span> <span className="text-yellow-200">GlideRecord</span>(<span className="text-green-300">'incident'</span>);</div>
-              <div className="text-white">gr.<span className="text-yellow-200">addQuery</span>(<span className="text-green-300">'active'</span>, <span className="text-orange-400">true</span>);</div>
-              <div className="text-white">gr.<span className="text-yellow-200">query</span>();</div>
-              <div className="text-pink-500 mt-2">while <span className="text-white">(gr.<span className="text-yellow-200">next</span>()) {'{'}</span></div>
-              <div className="text-white ml-4">gs.<span className="text-yellow-200">info</span>(gr.number);</div>
-              <div className="text-white">{'}'}</div>
-
-              <div className="absolute right-4 top-4 flex flex-col gap-2">
-                <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
-              </div>
-
-              <div className="absolute bottom-6 right-6 bg-[#09090b]/80 backdrop-blur-md border border-white/10 rounded-xl p-3 flex items-center gap-3 shadow-xl">
-                <div className="w-10 h-10 rounded-full bg-gradient-to-r from-[#ff4b2b] to-[#ff416c] flex items-center justify-center">
-                  <Brain className="w-5 h-5 text-white" />
-                </div>
-                <div>
-                  <div className="text-white font-bold text-[13px]">AI Powered</div>
-                  <div className="text-gray-400 text-[11px]">Learning</div>
-                </div>
-              </div>
+        {/* AI Assistant Bar */}
+        <div 
+          onClick={() => window.dispatchEvent(new CustomEvent('open-copilot'))}
+          className="w-full max-w-[700px] mx-auto bg-[#1a1a24] border border-gray-800 rounded-xl px-5 py-4 shadow-2xl relative overflow-hidden transition-all hover:border-gray-600 cursor-text flex items-center justify-between group z-20"
+        >
+          <div className="flex items-center">
+            <Sparkles className="w-5 h-5 text-[#ff416c] mr-4 flex-shrink-0" />
+            <div className="text-left text-gray-400 text-[14px] md:text-[16px] font-semibold">
+              Ask NowScripts Assistant
             </div>
           </div>
+          <button 
+            type="button"
+            className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-gray-400 group-hover:text-white group-hover:bg-white/10 transition-colors flex-shrink-0"
+          >
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="mt-8 text-[12px] text-gray-500 font-medium tracking-wide z-20">
+          Review answers for accuracy. <a href="#" className="text-[#ff4b2b] hover:underline">See our AI and data usage FAQ</a>
         </div>
         
       </div>

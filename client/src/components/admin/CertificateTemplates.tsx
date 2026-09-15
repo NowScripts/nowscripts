@@ -23,7 +23,7 @@ export interface CertificateData {
 export const CertificateTemplate = React.forwardRef<HTMLDivElement, { data: CertificateData }>(({ data }, ref) => {
   // Format dates cleanly (e.g., "08, June, 2026")
   const formatDate = (dateStr: string) => {
-    if (!dateStr) return "N/A";
+    if (!dateStr) return "";
     try {
       const d = new Date(dateStr);
       const day = d.getDate().toString().padStart(2, '0');
@@ -36,7 +36,7 @@ export const CertificateTemplate = React.forwardRef<HTMLDivElement, { data: Cert
   };
 
   const formatShortDate = (dateStr: string) => {
-    if (!dateStr) return "N/A";
+    if (!dateStr) return "";
     try {
       const d = new Date(dateStr);
       const day = d.getDate().toString().padStart(2, '0');
@@ -67,27 +67,27 @@ export const CertificateTemplate = React.forwardRef<HTMLDivElement, { data: Cert
       {/* Header Block exactly like the reference */}
       <div className="flex justify-between items-start mb-[80px]">
         {/* Left Side: Logo and Company Link */}
-        <div className="flex items-center gap-4">
-          <div className="w-[50px] h-[50px] flex items-center justify-center">
-             <img src="/icon-512.png" alt="NowScripts" className="w-full h-full object-contain rounded-xl" />
+        <div className="flex items-center gap-3">
+          <div className="w-[45px] h-[45px] flex items-center justify-center">
+             <img src="/n-logo.png" alt="nowscripts" className="w-full h-full object-contain rounded-lg" />
           </div>
           <div className="flex flex-col">
-            <span className="font-bold text-[14px]">NowScripts</span>
-            <span className="text-[12px] text-gray-600">www.nowscripts.in</span>
+            <span className="font-bold text-[11px]">nowscripts</span>
+            <span className="text-[9px] text-gray-600">www.nowscripts.in</span>
           </div>
         </div>
         
         {/* Middle Address */}
         <div className="flex flex-col text-[10px] text-gray-700 max-w-[280px] leading-relaxed">
-          <span>NowScripts Software Development India Pvt. Ltd.</span>
+          <span>NowScripts Software Development</span>
           <span>Remote-First Team</span>
-          <span>Gurugram, Haryana</span>
+          <span>Arvind Nagar, Hyderabad, Telangana - 500080</span>
         </div>
 
         {/* Right Side Info */}
         <div className="flex flex-col text-[10px] text-gray-700 text-right">
           <span>Tel +91 (40) 6629 4700</span>
-          <span>CIN {data.certificateId || "[Auto-Generated]"}</span>
+          <span>Certificate No: {data.certificateId || "NS/2026/[SDE/001]"}</span>
         </div>
       </div>
 
@@ -106,22 +106,22 @@ export const CertificateTemplate = React.forwardRef<HTMLDivElement, { data: Cert
       {/* Body Paragraph */}
       <div className="text-black flex flex-col gap-[24px] text-[13px] leading-[1.8] text-justify mb-[32px]">
         <p>
-          This is to certify that <strong>{data.candidateName || "[Name]"}{data.certificateId ? ` (${data.certificateId})` : ""}</strong> have completed the internship with us from <strong>{formatShortDate(data.startDate)}</strong> to <strong>{formatShortDate(data.endDate)}</strong>. <strong>{data.candidateName || "[Name]"}</strong>'s role at the time of leaving NowScripts was <strong>{data.internshipTitle || "[Track/Role Name]"}</strong>.
+          This is to certify that {data.candidateName || "[Full Name]"} has successfully completed a {data.projectUndertaken || "[3-month internship]"} with NowScripts Software Development as a {data.internshipTitle || "[ServiceNow Developer Intern]"} from {formatShortDate(data.startDate) || "[Start Date]"} to {formatShortDate(data.endDate) || "[End Date]"}.
         </p>
 
         <p>
-          We wish you all the very best for your future endeavors.
+          During the internship, {data.candidateName ? data.candidateName.split(' ')[0] : "[first Name]"} contributed to the development of NowScripts, including {data.rolesAndResponsibilities || "[ServiceNow learning content, practical scenarios, scripting challenges, and hands-on development activities]"}.
         </p>
 
         <p>
-          For any queries concerning the above information, please verify at <span className="text-blue-600 underline">nowscripts.in/verify/{data.certificateId || "[Certificate ID]"}</span> or contact <span className="text-blue-600 underline">support@nowscripts.in</span>.
+          We appreciate their dedication, contribution, and commitment throughout the internship and wish them success in their future endeavors.
         </p>
       </div>
 
       {/* Sign Off */}
       <div>
         <p className="text-[13px] leading-relaxed mb-1">Yours sincerely,</p>
-        <p className="text-[13px] leading-relaxed mb-[32px]">For and on behalf of <strong>NowScripts Software Development LLC</strong></p>
+        <p className="text-[13px] leading-relaxed mb-[32px]">For and on behalf of <strong>Nowscripts Software Development.</strong></p>
         
         {/* Signature Placeholder - Using a cursive font to simulate a real signature */}
         <div className="mb-[16px] ml-[-10px]">

@@ -1,5 +1,4 @@
 import { tracks, TrackItemType } from "../data/sharedModules";
-import matter from 'gray-matter';
 
 // Types for parsed markdown data
 export type Subtopic = {
@@ -117,6 +116,14 @@ export function getCourseData(type: 'learn' | 'interview' = 'learn'): TrackData[
             }
             
             if (!rawMd) {
+               const trackPath = `../content/learn/${track.slug}/${item.id}.md`;
+               const foundTrackKey = Object.keys(modules).find(k => k.toLowerCase() === trackPath.toLowerCase() || k.toLowerCase().endsWith(`/${item.id}.md`.toLowerCase()));
+               if (foundTrackKey) {
+                 rawMd = modules[foundTrackKey] as string;
+               }
+            }
+            
+            if (!rawMd) {
               console.warn(`Missing markdown file for topic: ${mod.id}/${item.id}`);
               rawMd = `# ${item.title}\n\nThe lesson you're looking for is currently being updated. Please select another module from the sidebar.`;
             }
@@ -124,25 +131,18 @@ export function getCourseData(type: 'learn' | 'interview' = 'learn'): TrackData[
             rawMd = typeof rawMd === 'string' ? rawMd : (rawMd as any).default;
             
             if (rawMd) {
-              // Fallback regex extraction in case gray-matter fails in production (Node polyfill issues)
-              const videoMatch = rawMd.match(/videoUrl:\s*["']([^"']+)["']/);
+              const videoMatch = rawMd.match(/^videoUrl:\s*["']?([^"'\n]+)["']?/m);
               if (videoMatch) {
                 parsedVideoUrl = videoMatch[1];
               }
 
-              try {
-                const parsed = matter(rawMd);
-                rawMd = parsed.content;
-                if (parsed.data.videoUrl) {
-                  parsedVideoUrl = parsed.data.videoUrl;
-                }
-                if (parsed.data.lastUpdated) {
-                  parsedLastUpdated = parsed.data.lastUpdated;
-                }
-              } catch (e) {
-                // Ignore matter parsing errors and manually strip frontmatter
-                rawMd = rawMd.replace(/^---[\s\S]+?---\n/, '');
+              const lastUpdatedMatch = rawMd.match(/^lastUpdated:\s*["']?([^"'\n]+)["']?/m);
+              if (lastUpdatedMatch) {
+                parsedLastUpdated = lastUpdatedMatch[1];
               }
+
+              // Strip frontmatter very fast
+              rawMd = rawMd.replace(/^---[\s\S]+?---\n/, '');
             }
             
             subtopics = extractSubtopics(rawMd);
@@ -208,18 +208,33 @@ export function getCourseData(type: 'learn' | 'interview' = 'learn'): TrackData[
       let frontmatter: any = {};
       let rawMarkdown = content;
       
-      try {
-        const parsed = matter(content);
-        frontmatter = parsed.data || {};
-        rawMarkdown = parsed.content;
-      } catch (e) {
-        // Ignore matter parsing errors in browser (Node polyfill missing) and manually strip frontmatter
-        rawMarkdown = content.replace(/^---[\s\S]+?---\n/, '');
-        
-        // Try to manually extract some basic metadata if needed (e.g., title)
-        const titleMatch = content.match(/title:\s*["']?([^"'\n]+)["']?/);
-        if (titleMatch) frontmatter.title = titleMatch[1];
+      const titleMatch = content.match(/^title:\s*["']?([^"'\n]+)["']?/m);
+      if (titleMatch) frontmatter.title = titleMatch[1];
+      
+      const difficultyMatch = content.match(/^difficulty:\s*["']?([^"'\n]+)["']?/m);
+      if (difficultyMatch) frontmatter.difficulty = difficultyMatch[1];
+
+      const orderMatch = content.match(/^order:\s*["']?([^"'\n]+)["']?/m);
+      if (orderMatch) frontmatter.order = parseInt(orderMatch[1]);
+
+      const tagsMatch = content.match(/^tags:\s*\[([^\]]+)\]/m);
+      if (tagsMatch) {
+        frontmatter.tags = tagsMatch[1].split(',').map((t: string) => t.trim().replace(/['"]/g, ''));
       }
+
+      const descMatch = content.match(/^description:\s*["']?([^"'\n]+)["']?/m);
+      if (descMatch) frontmatter.description = descMatch[1];
+
+      const authorMatch = content.match(/^author:\s*["']?([^"'\n]+)["']?/m);
+      if (authorMatch) frontmatter.author = authorMatch[1];
+
+      const videoMatch = content.match(/^videoUrl:\s*["']?([^"'\n]+)["']?/m);
+      if (videoMatch) frontmatter.videoUrl = videoMatch[1];
+
+      const dateMatch = content.match(/^lastUpdated:\s*["']?([^"'\n]+)["']?/m);
+      if (dateMatch) frontmatter.lastUpdated = dateMatch[1];
+
+      rawMarkdown = content.replace(/^---[\s\S]+?---\n/, '');
 
       const subtopics = extractSubtopics(rawMarkdown);
 

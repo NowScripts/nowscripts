@@ -15,6 +15,7 @@ import { getModuleTheme } from "../utils/themeUtils";
 import { CertificationPath } from "../components/learn/CertificationPath";
 import { PracticeViewer } from "../components/learn/PracticeViewer";
 import FloatingAIBotButton from "../components/FloatingAIBotButton";
+import { BrandLogo } from "../components/BrandLogo";
 
 const REDIRECT_MAP: Record<string, { categorySlug: string, lessonSlug: string }> = {
   'administration/user-interface': { categorySlug: 'fundamentals', lessonSlug: 'navigation-user-interface' },
@@ -300,46 +301,45 @@ export default function LearnDashboard() {
     </div>
   )}
 
-  <div className="sticky top-0 z-20 border-b border-gray-200 bg-[#fdfcf9] flex-shrink-0 shadow-sm h-[60px] flex flex-col justify-end">
-    <div className="flex w-full items-center justify-between h-full">
-      
-      {/* Left side: Home + Course Name */}
-      <div className="flex items-center h-full">
-        <Link to="/learn" className="h-full w-[60px] flex items-center justify-center bg-gray-50 hover:bg-gray-100 border-r border-gray-200 transition-colors shrink-0">
-          <Home size={18} className="text-gray-500" />
+    <div className="sticky top-0 z-20 border-b border-gray-200 bg-[#fdfcf9] flex-shrink-0 shadow-sm h-[48px] flex flex-col justify-end">
+      <div className="flex w-full items-center justify-between h-full">
+        
+        {/* Left side: Home + Course Name */}
+        <div className="flex items-center h-full">
+          <Link to="/learn" className="h-full w-[48px] flex items-center justify-center bg-gray-50 hover:bg-gray-100 border-r border-gray-200 transition-colors shrink-0">
+            <Home size={16} className="text-gray-500" />
+          </Link>
+          <div className="px-5 text-[15px] font-bold text-now-primary whitespace-nowrap hidden md:block tracking-tight">
+            {activeTrack.title}
+          </div>
+        </div>
+  
+        {/* Middle: Tabs Container */}
+        <div className="flex gap-2 lg:gap-8 flex-1 overflow-x-auto hide-scrollbar justify-center h-full items-end px-4">
+          {[
+            { id: "tutorial", label: "Tutorial" },
+            { id: "exercise", label: "Exercise" },
+            { id: "practice", label: "Practice" }
+          ].map(tab => (
+            <button 
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`text-[12px] lg:text-[14px] pb-2 px-2 lg:px-4 whitespace-nowrap transition-colors border-b-[3px] font-medium shrink-0 ${
+                activeTab === tab.id 
+                  ? 'border-now-primary text-gray-900' 
+                  : 'border-transparent text-gray-500 hover:text-gray-800 hover:border-gray-300'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+        
+        {/* Right side: Logo */}
+        <div className="hidden lg:flex pr-6 shrink-0 items-center mb-1">
+          <Link to="/" className="scale-[0.85] origin-right">
+          <BrandLogo textColor="text-gray-900" dotColor="bg-[#FF5A5F]" />
         </Link>
-        <div className="px-5 text-[18px] font-bold text-now-primary whitespace-nowrap hidden md:block tracking-tight">
-          {activeTrack.title}
-        </div>
-      </div>
-
-      {/* Middle: Tabs Container */}
-      <div className="flex gap-2 lg:gap-8 flex-1 overflow-x-auto hide-scrollbar justify-center h-full items-end px-4">
-        {[
-          { id: "tutorial", label: "Tutorial" },
-          { id: "exercise", label: "Exercise" },
-          { id: "practice", label: "Practice" }
-        ].map(tab => (
-          <button 
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            className={`text-[13px] lg:text-[15px] pb-3 px-2 lg:px-4 whitespace-nowrap transition-colors border-b-[3px] font-medium shrink-0 ${
-              activeTab === tab.id 
-                ? 'border-now-primary text-gray-900' 
-                : 'border-transparent text-gray-500 hover:text-gray-800 hover:border-gray-300'
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
-      
-      {/* Right side: Logo Placeholder */}
-      <div className="hidden lg:flex pr-6 shrink-0 items-center gap-2">
-        <div className="w-5 h-5 bg-now-primary rounded-sm flex items-center justify-center">
-          <span className="text-white font-bold text-[11px]">N</span>
-        </div>
-        <span className="font-bold text-gray-800 text-[15px] tracking-tight">NowScripts</span>
       </div>
     </div>
   </div>
@@ -359,7 +359,7 @@ export default function LearnDashboard() {
   />
   )}
 
-  <div className={`fixed lg:sticky lg:top-[60px] flex-shrink-0 border-r border-gray-200 bg-white flex flex-col z-50 lg:z-10 h-[100dvh] lg:h-[calc(100vh-60px)] transition-all duration-300 ${
+  <div className={`fixed lg:sticky lg:top-[48px] flex-shrink-0 border-r border-gray-200 bg-white flex flex-col z-50 lg:z-10 h-[100dvh] lg:h-[calc(100vh-48px)] transition-all duration-300 ${
   sidebarHidden ? "w-0 lg:w-0 overflow-hidden border-r-0" : "w-72"
   } ${mobileMenuOpen ? "translate-x-0 w-72" : sidebarHidden ? "-translate-x-full lg:translate-x-0" : "-translate-x-full lg:translate-x-0"}`}>
   

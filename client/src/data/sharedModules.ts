@@ -186,53 +186,88 @@ const csaModules: Module[] = [
 
 const itomModules: Module[] = [
   {
-    id: "cmdb-discovery-fundamentals",
-    title: "CMDB & Discovery Fundamentals",
+    id: "itom-module-1-cmdb",
+    title: "Configuration Management Database (CMDB)",
     level: "Beginner",
-    description: "Learn the foundational concepts of CMDB, CI Relationships, and basic Discovery setups.",
-    keyTakeaway: "Understand the building blocks of ServiceNow ITOM.",
+    description: "Master CMDB Fundamentals, CI Class Manager, and the Identification and Reconciliation Engine (IRE).",
+    keyTakeaway: "Understand the core building blocks of ServiceNow ITOM.",
     color: "from-cyan-600 to-cyan-900",
     icon: "Database",
     items: [
-      { type: "topic", id: "cmdb-introduction", title: "CMDB Introduction" },
-      { type: "topic", id: "ci-relationships", title: "CI Relationships" },
-      { type: "topic", id: "cmdb-tools", title: "CMDB Tools" },
-      { type: "topic", id: "mid-server-setup", title: "MID Server Setup" },
-      { type: "topic", id: "discovery-fundamentals", title: "Discovery Fundamentals" },
-      { type: "project", id: "project-1", title: "Project 1", description: "Apply CMDB and CI relationship concepts by building and validating a small CMDB structure in your developer instance." },
-      { type: "mock-interview", id: "mock-interview-1", title: "Mock Interview 1", description: "Practice foundational CMDB & Discovery interview questions to lock in core concepts." }
+      { type: "topic", id: "cmdb-fundamentals", title: "CMDB Fundamentals" },
+      { type: "topic", id: "ci-class-manager", title: "CI Class Manager" },
+      { type: "topic", id: "ire-rules", title: "Identification and Reconciliation Engine (IRE) Rules" },
+      { type: "topic", id: "cmdb-health-dashboard", title: "CMDB Health Dashboard" },
+      { type: "topic", id: "cmdb-query-builder", title: "CMDB Query Builder" },
+      { type: "topic", id: "csdm-overall", title: "CSDM Overall – Fundamentals, Business Applications & Application Services" }
     ]
   },
   {
-    id: "advanced-discovery",
-    title: "Advanced Discovery",
+    id: "itom-module-2-discovery",
+    title: "ServiceNow ITOM – Discovery",
     level: "Intermediate",
-    description: "Dive deep into Discovery processes, custom patterns, and Cloud Discovery integrations.",
-    keyTakeaway: "Automate complex infrastructure discovery across on-prem and cloud.",
-    color: "from-emerald-600 to-emerald-900",
+    description: "Configure MID Servers, set up Discovery, and troubleshoot with ECC Queues and Patterns.",
+    keyTakeaway: "Automate CI population using ServiceNow Discovery.",
+    color: "from-blue-600 to-blue-900",
     icon: "Server",
     items: [
-      { type: "topic", id: "discovery-basics", title: "Discovery Basics" },
-      { type: "topic", id: "advanced-discovery", title: "Advanced Discovery" },
-      { type: "topic", id: "cloud-discovery", title: "Cloud Discovery" },
-      { type: "project", id: "project-2", title: "Project 2", description: "Configure Discovery schedules and build a custom pattern for a proprietary application." },
-      { type: "mock-interview", id: "mock-interview-2", title: "Mock Interview 2", description: "Tackle advanced technical scenarios and pattern-building questions." }
+      { type: "topic", id: "mid-server-installation", title: "MID Server Installation" },
+      { type: "topic", id: "mid-server-configuration", title: "MID Server Configuration" },
+      { type: "topic", id: "discovery-setup", title: "Discovery Setup" },
+      { type: "topic", id: "types-of-discovery", title: "Types of Discovery" },
+      { type: "topic", id: "discovery-troubleshooting", title: "Discovery Troubleshooting" },
+      { type: "topic", id: "discovery-communication-ecc", title: "Discovery Communication & ECC Queue" },
+      { type: "topic", id: "probes-sensors-patterns", title: "Probes, Sensors & Patterns" }
     ]
   },
   {
-    id: "final-project-career-prep",
-    title: "Final Project & Career Prep",
+    id: "itom-module-3-service-mapping",
+    title: "ServiceNow ITOM – Service Mapping",
     level: "Advanced",
-    description: "Master Service Mapping, complete a comprehensive capstone, and prepare for the job market.",
-    keyTakeaway: "Map complex business services and polish your career profile.",
+    description: "Learn Top-Down Discovery and Map Application Services automatically.",
+    keyTakeaway: "Map complex business services using manual, traffic-based, and tag-based mapping.",
     color: "from-indigo-600 to-indigo-900",
-    icon: "Target",
+    icon: "Workflow",
     items: [
-      { type: "topic", id: "service-mapping", title: "Service Mapping" },
-      { type: "project", id: "final-project-3", title: "Final Project 3", description: "Capstone project: Architect and deploy a complete top-down Service Map for a multi-tier business application." },
-      { type: "milestone", id: "one-to-one-mock", title: "One-2-One Mock", description: "A simulated real-world technical interview covering the full ITOM suite." },
-      { type: "milestone", id: "resume-prep", title: "Resume Prep", description: "Get guided help structuring your resume to highlight ServiceNow ITOM skills for real job applications." },
-      { type: "milestone", id: "linkedin-prep", title: "LinkedIn Prep", description: "Optimize your LinkedIn profile to attract ServiceNow recruiters and hiring managers." }
+      { type: "topic", id: "service-mapping-fundamentals", title: "Service Mapping Fundamentals" },
+      { type: "topic", id: "sm-mid-server-configuration", title: "MID Server Configuration" },
+      { type: "topic", id: "application-service-mapping", title: "Application Service Mapping" },
+      { type: "topic", id: "top-down-discovery", title: "Top-Down Discovery" },
+      { type: "topic", id: "service-mapping-patterns", title: "Service Mapping Patterns" },
+      { type: "topic", id: "service-mapping-types", title: "Service Mapping Types – Manual, Traffic-Based & Tag-Based Mapping" }
+    ]
+  },
+  {
+    id: "itom-module-4-event-management",
+    title: "ServiceNow ITOM – Event Management",
+    level: "Advanced",
+    description: "Process events, configure rules, and manage alerts from external monitoring tools.",
+    keyTakeaway: "Consolidate monitoring tools into actionable ServiceNow Alerts.",
+    color: "from-purple-600 to-purple-900",
+    icon: "Activity",
+    items: [
+      { type: "topic", id: "event-management-fundamentals", title: "Event Management Fundamentals" },
+      { type: "topic", id: "event-sources", title: "Event Sources" },
+      { type: "topic", id: "event-rules-mappings", title: "Event Rules, Field Mappings & Normalization" },
+      { type: "topic", id: "alert-creation-management", title: "Alert Creation & Alert Management" },
+      { type: "topic", id: "alert-correlation", title: "Alert Correlation" },
+      { type: "topic", id: "monitoring-tool-integration", title: "Monitoring Tool Integration – SolarWinds & PRTG" }
+    ]
+  },
+  {
+    id: "itom-module-5-aws-cloud",
+    title: "ServiceNow ITOM – AWS Cloud Discovery",
+    level: "Expert",
+    description: "Discover and map AWS Cloud infrastructure into your CMDB.",
+    keyTakeaway: "Extend Discovery to AWS Cloud environments.",
+    color: "from-orange-500 to-orange-800",
+    icon: "Cloud",
+    items: [
+      { type: "topic", id: "aws-cloud-discovery-fundamentals", title: "AWS Cloud Discovery Fundamentals" },
+      { type: "topic", id: "aws-cloud-account-credential", title: "AWS Cloud Account & Credential Configuration" },
+      { type: "topic", id: "aws-mid-server-configuration", title: "MID Server Configuration for Cloud Discovery" },
+      { type: "topic", id: "aws-cloud-discovery-schedule", title: "AWS Cloud Discovery Schedule & Setup" },
+      { type: "topic", id: "running-aws-cloud-discovery", title: "Running AWS Cloud Discovery" }
     ]
   }
 ];
@@ -917,7 +952,8 @@ const cadCertificationModules: Module[] = [
       { type: "topic", id: "topic-2-glide-form", title: "Glide Form" },
       { type: "topic", id: "topic-3-glide-user", title: "Glide User" },
       { type: "topic", id: "topic-4-glide-system", title: "Glide System" },
-      { type: "topic", id: "topic-5-glide-session", title: "Glide Session" }
+      { type: "topic", id: "topic-5-glide-session", title: "Glide Session" },
+      { type: "project", id: "lab-cad-glide-apis-1", title: "Lab: Real-World Scenarios", description: "Practice writing robust GlideRecord queries and managing user sessions." }
     ]
   },
   {
@@ -931,7 +967,8 @@ const cadCertificationModules: Module[] = [
     items: [
       { type: "topic", id: "topic-6-glide-date", title: "Glide Date" },
       { type: "topic", id: "topic-7-glide-date-time", title: "Glide Date and Time" },
-      { type: "topic", id: "topic-8-glide-aggregation", title: "Glide Aggregation" }
+      { type: "topic", id: "topic-8-glide-aggregation", title: "Glide Aggregation" },
+      { type: "project", id: "lab-cad-glide-apis-2", title: "Lab: Real-World Scenarios", description: "Practice complex aggregations and calculating SLA timelines." }
     ]
   },
   {
@@ -945,7 +982,8 @@ const cadCertificationModules: Module[] = [
     items: [
       { type: "topic", id: "topic-9-client-scripts", title: "Client Scripts" },
       { type: "topic", id: "topic-10-ui-actions", title: "UI Actions" },
-      { type: "topic", id: "topic-11-scheduled-jobs", title: "Scheduled Jobs" }
+      { type: "topic", id: "topic-11-scheduled-jobs", title: "Scheduled Jobs" },
+      { type: "project", id: "lab-cad-client-scripts-ui", title: "Lab: Real-World Scenarios", description: "Practice building rich interactive UI components and client validations." }
     ]
   },
   {
@@ -959,7 +997,8 @@ const cadCertificationModules: Module[] = [
     items: [
       { type: "topic", id: "topic-12-business-rules", title: "Business Rules" },
       { type: "topic", id: "topic-13-before-business-rules", title: "Before Business Rules" },
-      { type: "topic", id: "topic-14-after-business-rules", title: "After Business Rules" }
+      { type: "topic", id: "topic-14-after-business-rules", title: "After Business Rules" },
+      { type: "project", id: "lab-cad-business-rules-1", title: "Lab: Real-World Scenarios", description: "Practice intercepting database operations and enforcing strict backend logic." }
     ]
   },
   {
@@ -973,7 +1012,8 @@ const cadCertificationModules: Module[] = [
     items: [
       { type: "topic", id: "topic-15-async-business-rules", title: "Async Business Rules" },
       { type: "topic", id: "topic-16-display-business-rules", title: "Display Business Rules" },
-      { type: "topic", id: "topic-17-data-transferring", title: "Data Transferring Server to Client" }
+      { type: "topic", id: "topic-17-data-transferring", title: "Data Transferring Server to Client" },
+      { type: "project", id: "lab-cad-business-rules-2", title: "Lab: Real-World Scenarios", description: "Practice writing complex async automations and scratchpad injections." }
     ]
   },
   {
@@ -987,7 +1027,8 @@ const cadCertificationModules: Module[] = [
     items: [
       { type: "topic", id: "topic-18-script-include", title: "Script Include" },
       { type: "topic", id: "topic-19-glide-ajax", title: "Glide Ajax" },
-      { type: "topic", id: "topic-20-interview-questions-br", title: "Interview Questions on BR" }
+      { type: "topic", id: "topic-20-interview-questions-br", title: "Interview Questions on BR" },
+      { type: "project", id: "lab-cad-script-include-ajax", title: "Lab: Real-World Scenarios", description: "Practice designing enterprise-grade Script Includes and fast AJAX calls." }
     ]
   },
   {
@@ -1001,7 +1042,8 @@ const cadCertificationModules: Module[] = [
     items: [
       { type: "topic", id: "topic-21-flow-designer", title: "Flow Designer" },
       { type: "topic", id: "topic-22-interview-questions-flow", title: "Interview Questions on Flow Designer" },
-      { type: "topic", id: "topic-23-knowledge-management", title: "Knowledge Management" }
+      { type: "topic", id: "topic-23-knowledge-management", title: "Knowledge Management" },
+      { type: "project", id: "lab-cad-flow-designer-knowledge", title: "Lab: Real-World Scenarios", description: "Practice building complex Flows with multiple branches and loops." }
     ]
   }
 ];
@@ -1142,12 +1184,44 @@ const csFundamentalsModules: Module[] = [
   }
 ];
 
+
+const itsmModules: Module[] = [
+  {
+    id: "itsm-incident-problem",
+    title: "Incident & Problem Management",
+    level: "Beginner",
+    description: "Learn the core processes of restoring service and finding root causes.",
+    keyTakeaway: "Master Incident and Problem workflows in ServiceNow.",
+    color: "from-blue-600 to-blue-900",
+    icon: "Activity",
+    items: [
+      { type: "topic", id: "incident-management", title: "Incident Management" },
+      { type: "topic", id: "problem-management", title: "Problem Management" },
+      { type: "project", id: "lab-itsm-1", title: "Lab: Incident & Problem", description: "Hands-on practice with ITSM workflows." }
+    ]
+  },
+  {
+    id: "itsm-change-release",
+    title: "Change & Release Management",
+    level: "Intermediate",
+    description: "Manage IT changes and deployment pipelines safely.",
+    keyTakeaway: "Control the lifecycle of IT infrastructure changes.",
+    color: "from-teal-600 to-teal-900",
+    icon: "GitPullRequest",
+    items: [
+      { type: "topic", id: "change-management", title: "Change Management" },
+      { type: "topic", id: "release-management", title: "Release Management" },
+      { type: "project", id: "lab-itsm-2", title: "Lab: Change Management", description: "Practice building change request models." }
+    ]
+  }
+];
+
 export const tracks: Track[] = [
   {
     id: "itsm-track",
     slug: "it-basics",
-    title: "ITSM Foundations",
-    modules: csaModules
+    title: "IT Service Management",
+    modules: itsmModules
   },
   {
     id: "csa-certification-track",
@@ -1158,7 +1232,7 @@ export const tracks: Track[] = [
   {
     id: "javascript-track",
     slug: "javascript",
-    title: "Javascript Developer",
+    title: "Javascript for ServiceNow",
     modules: javascriptModules
   },
   {
@@ -1182,7 +1256,7 @@ export const tracks: Track[] = [
   {
     id: "itom-track",
     slug: "itom",
-    title: "ITOM Specialist",
+    title: "IT Operations Management",
     modules: itomModules
   },
   {
