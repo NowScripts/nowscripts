@@ -41,6 +41,7 @@ const RoadmapDashboard = lazy(() => import("./pages/RoadmapDashboard"));
 const RoadmapViewer = lazy(() => import("./pages/RoadmapViewer"));
 const CertificationCenter = lazy(() => import("./pages/CertificationCenter"));
 const Newsletter = lazy(() => import("./pages/Newsletter"));
+const NowDevCard = lazy(() => import("./pages/NowDevCard"));
 const SearchResults = lazy(() => import("./pages/SearchResults"));
 const GlobalSearchResults = lazy(() => import("./pages/GlobalSearchResults"));
 const Suggestions = lazy(() => import("./pages/Suggestions"));
@@ -219,6 +220,7 @@ export default function App() {
               <Route path="/certifications" element={<CertificationCenter />} />
               <Route path="/newsletter" element={<Newsletter />} />
               <Route path="/resources" element={<Resources />} />
+              <Route path="/nowdev-card" element={<NowDevCard />} />
               <Route path="/blogs" element={<Blogs />} />
               <Route path="/blogs/:slug" element={<BlogView />} />
               <Route path="certification-center" element={<CertificationCenter />} />

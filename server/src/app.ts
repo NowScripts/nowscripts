@@ -30,6 +30,13 @@ import { createServer } from "http";
 import { Server } from "socket.io";
 import User from "./models/user";
 const server = createServer(app);
+// Keep capture credentials out of shared body sanitizers and request logging.
+// This feature uses the existing listener and is restricted to local development.
+const nowDevCardCapture = require("../nowdev-card/router.cjs").createCapture({
+  enabled: env.DEV && process.env.NODE_ENV !== "production",
+});
+app.use("/api/nowdev-card", nowDevCardCapture.handler);
+server.once("close", () => { void nowDevCardCapture.close(); });
 
 const isProd = !env.DEV;
 if (isProd) {
