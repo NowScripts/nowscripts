@@ -38,7 +38,7 @@ export default function NowDevCard() {
     return () => { window.removeEventListener('resize', measureNavbar); observer?.disconnect(); };
   }, []);
   const local = ['localhost', '127.0.0.1'].includes(window.location.hostname);
-  const result = capture.job && ['complete', 'partial'].includes(capture.job.state) ? capture.job : null;
+  const result = capture.job?.data && ['complete', 'partial'].includes(capture.job.state) ? capture.job : null;
   useEffect(() => {
     if (!result) return;
     setGeneratedNotice(true);
@@ -80,7 +80,7 @@ export default function NowDevCard() {
       className="min-h-screen bg-now-background text-now-text font-sans lg:mt-[var(--nowdev-navbar-offset)] lg:h-[calc(100dvh-var(--nowdev-navbar-height))] lg:min-h-0"
       style={{ '--nowdev-navbar-height': `${navbarMetrics.height}px`, '--nowdev-navbar-offset': `${navbarMetrics.offset}px` } as CSSProperties}
     >
-      <SEO title="NowDev Card | NowScripts" description="Capture your ServiceNow University learning achievements locally, preview your card, and download a PNG." canonicalUrl="https://www.nowscripts.in/nowdev-card" />
+      <SEO title="NowDev Card | NowScripts" description="Capture your ServiceNow University achievements in a temporary browser, preview your card, and download a PNG." canonicalUrl="https://www.nowscripts.in/nowdev-card" />
       {generatedNotice && result && (
         <div className="fixed right-4 top-24 z-50 w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-emerald-200 bg-white p-4 shadow-xl sm:right-6" role="status" aria-live="assertive">
           <div className="flex items-start gap-3">
@@ -103,7 +103,7 @@ export default function NowDevCard() {
           </div>
           <span className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2 text-xs font-semibold text-gray-600"><Monitor size={15} /> Local browser capture</span>
         </div>
-        {!local && <div role="status" className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm leading-relaxed text-amber-900">Capture requires NowScripts running on your desktop. Open <strong>http://localhost:5173/nowdev-card</strong> with the normal backend running. This hosted page cannot start a ServiceNow login on your computer.</div>}
+        {!local && <div role="status" className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm leading-relaxed text-amber-900">This hosted page cannot start a ServiceNow login yet. This form currently works only with the local development backend.</div>}
         <div className="grid items-start gap-7 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(290px,360px)_minmax(0,1fr)] lg:gap-6">
           <section className="min-w-0 rounded-2xl border border-gray-200 bg-white p-5 shadow-card sm:p-6 lg:h-full lg:overflow-y-auto" aria-label="Capture controls">
             <h2 className="text-lg font-bold">Connect your learning account</h2>
@@ -136,7 +136,7 @@ export default function NowDevCard() {
             </div>}
             {capture.interrupted && <div className="mt-3 space-y-2">
               <button type="button" className={`${buttonClass} w-full border border-gray-200`} onClick={capture.retryStatus}>Retry status</button>
-              <button type="button" className="w-full rounded-lg p-2 text-xs font-semibold text-gray-600 underline focus-visible:ring-2 focus-visible:ring-now-primary" onClick={() => { formRef.current?.reset(); capture.releaseSession(); }}>I closed the ServiceNow window — release session</button>
+              <button type="button" className="w-full rounded-lg p-2 text-xs font-semibold text-gray-600 underline focus-visible:ring-2 focus-visible:ring-now-primary" onClick={() => { formRef.current?.reset(); capture.releaseSession(); }}>I closed the ServiceNow window - release session</button>
             </div>}
             <div className="mt-6 flex gap-3 border-t border-gray-100 pt-5 text-xs leading-relaxed text-gray-500">
               <ShieldCheck size={19} className="mt-0.5 shrink-0 text-now-primary" />

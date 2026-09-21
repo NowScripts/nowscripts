@@ -113,7 +113,11 @@ function classifyFailure(error) {
 
 async function runCapture(job, credentials, update, {
   loadChromium = async () => (await import('playwright')).chromium,
-  sleep = delay
+  sleep = delay,
+  manualLogin = false,
+  launchOptions = {},
+  prepareContext = async () => {},
+  selectPage = current => current
 } = {}) {
   let browser;
   let page;
@@ -153,7 +157,7 @@ async function runCapture(job, credentials, update, {
 
     if (job.cancelled) return;
 
-    browser = await chromium.launch({ headless: false });
+    browser = await chromium.launch({ headless: false, ...launchOptions });
 
     job.closeBrowser = () => browser.close().catch(() => {});
 
@@ -161,10 +165,12 @@ async function runCapture(job, credentials, update, {
 
     const context = await browser.newContext({
       viewport: { width: 1280, height: 850 },
-      acceptDownloads: false
+      acceptDownloads: false,
+      serviceWorkers: 'block'
     });
 
     page = await context.newPage();
+    await prepareContext(context, page);
 
     context.on('response', response => {
       if (
@@ -214,7 +220,7 @@ async function runCapture(job, credentials, update, {
 
     publish(
       'opening',
-      'Opening ServiceNow University in a separate browser window…'
+      manualLogin ? 'Opening ServiceNow in your temporary hosted browser. Complete login and verification there.' : 'Opening ServiceNow University in a separate browser window…'
     );
 
     await page
@@ -229,7 +235,8 @@ async function runCapture(job, credentials, update, {
     let lastNavigation = 0;
     let lastAttention = '';
 
-    while (Date.now() < deadline && !job.cancelled) {
+    while (Date.now() < deadline && !job.cancelled && !job.stopRequested) {
+      page = selectPage(page);
       if (!browser.isConnected() || page.isClosed()) break;
 
       const current = page.url();
@@ -251,7 +258,7 @@ async function runCapture(job, credentials, update, {
           .catch(() => {});
       }
 
-      if (canFillCredentials(current)) {
+      if (!manualLogin && canFillCredentials(current)) {
         try {
           if (credentials.email && !emailAttempted) {
             const field = await firstVisible([

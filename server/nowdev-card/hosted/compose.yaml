@@ -1,0 +1,43 @@
+# Preview template, not a deployment to the existing production services.
+# Run from the repository root with: docker compose -f server/nowdev-card/hosted/compose.yaml up --build -d
+services:
+  capture:
+    build:
+      context: ../..
+      dockerfile: nowdev-card/hosted/Dockerfile
+    init: true
+    read_only: true
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+      - seccomp=${NOWDEV_SECCOMP_PROFILE:?Supply a reviewed Docker seccomp profile allowing sandbox user namespaces}
+    tmpfs:
+      - /sessions:rw,nosuid,nodev,noexec,size=1g,uid=1000,gid=1000,mode=0700
+      - /tmp:rw,nosuid,nodev,size=128m,mode=1777
+    shm_size: 256m
+    mem_limit: 2g
+    memswap_limit: 2g
+    pids_limit: 512
+    cpus: 2
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      PORT: "8080"
+      NOWDEV_CAPTURE_SECRET: ${NOWDEV_CAPTURE_SECRET:?Supply a separate random capture signing secret}
+      NOWDEV_CAPTURE_ORIGINS: ${NOWDEV_CAPTURE_ORIGINS:?Supply exact HTTPS preview frontend origins}
+      NOWDEV_EGRESS_PROXY: ${NOWDEV_EGRESS_PROXY:?Supply a private CONNECT proxy with public-only HTTPS egress}
+      NOWDEV_MAX_SESSIONS: "2"
+    networks: [capture-egress]
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: none
+networks:
+  capture-egress:
+    external: true
+    name: ${NOWDEV_EGRESS_NETWORK:?Supply an isolated network allowing outbound traffic only to the proxy}

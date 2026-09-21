@@ -30,7 +30,7 @@ export const STATE_LABELS: Record<JobState, string> = {
 export function readJob(input: unknown): CaptureJob {
   const value = input as Partial<CaptureJob> | null;
   if (!value || typeof value.id !== 'string' || !/^[A-Za-z0-9_-]{32}$/.test(value.id) || !value.state || !Object.prototype.hasOwnProperty.call(STATE_LABELS, value.state)) {
-    throw new Error('The local companion returned an invalid capture response.');
+    throw new Error('The capture service returned an invalid response.');
   }
   let data: CardData | null = null;
   if (value.data && typeof value.data === 'object') {

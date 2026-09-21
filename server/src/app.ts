@@ -37,9 +37,15 @@ import { cacheService } from "./utils/cache";
 import { createServer } from "http";
 import { Server } from "socket.io";
 import User from "./models/user";
+import isAuthenticated from "./middlewares/auth";
 
 const app = express();
 const server = createServer(app);
+
+// Feature-specific tickets bypass request logging and never contain ServiceNow credentials.
+app.use("/api/nowdev-card/hosted", require("../nowdev-card/hosted/tickets.cjs").createTicketHandler({
+  authenticate: isAuthenticated,
+}));
 
 // Keep capture credentials out of shared body sanitizers and request logging.
 // This feature uses the existing listener and is restricted to local development.

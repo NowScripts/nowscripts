@@ -10,6 +10,7 @@ RUN npm run build
 FROM node:20-alpine
 WORKDIR /app
 COPY --from=build /app/dist ./dist
+COPY --from=build /app/nowdev-card ./nowdev-card
 COPY --from=build /app/package*.json ./
 RUN npm install --only=production
 EXPOSE 5000

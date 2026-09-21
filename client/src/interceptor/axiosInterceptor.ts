@@ -166,4 +166,4 @@ axiosInstance.interceptors.response.use(
   }
 );
 
-export const httpRequest = axiosInstance;
+export const httpRequest = axiosInstance; 
