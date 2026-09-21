@@ -1,7 +1,7 @@
 import express from "express";
-const app = express();
 import env from "./utils/envalid";
 import logger from "./middlewares/logger";
+
 import postRouter from "./routers/post";
 import authRouter from "./routers/auth";
 import userRouter from "./routers/user";
@@ -24,12 +24,23 @@ import compression from "compression";
 import mongoSanitize from "express-mongo-sanitize";
 import xss from "xss-clean";
 import morgan from "morgan";
-import { performanceMonitor, getAverageResponseTime } from "./middlewares/performanceMonitor";
+import os from "os";
+import mongoose from "mongoose";
+
+import {
+  performanceMonitor,
+  getAverageResponseTime,
+} from "./middlewares/performanceMonitor";
 import { errorHandler } from "./middlewares/errorHandler";
+import { cacheService } from "./utils/cache";
+
 import { createServer } from "http";
 import { Server } from "socket.io";
 import User from "./models/user";
+
+const app = express();
 const server = createServer(app);
+
 // Keep capture credentials out of shared body sanitizers and request logging.
 // This feature uses the existing listener and is restricted to local development.
 const nowDevCardCapture = require("../nowdev-card/router.cjs").createCapture({
@@ -38,20 +49,27 @@ const nowDevCardCapture = require("../nowdev-card/router.cjs").createCapture({
 app.use("/api/nowdev-card", nowDevCardCapture.handler);
 server.once("close", () => { void nowDevCardCapture.close(); });
 
+const allowedOrigins = [
+  "https://nowscripts.in",
+  "https://www.nowscripts.in",
+  "https://nowscripts.vercel.app",
+  env.CLIENT_URL,
+  "http://localhost:5173",
+];
+
 const isProd = !env.DEV;
+
 if (isProd) {
   app.use(logger);
 }
-app.use(cors({
-  origin: [
-    "https://nowscripts.in",
-    "https://www.nowscripts.in",
-    "https://nowscripts.vercel.app",
-    env.CLIENT_URL,
-    "http://localhost:5173"
-  ],
-  credentials: true
-}));
+
+app.use(
+  cors({
+    origin: allowedOrigins,
+    credentials: true,
+  })
+);
+
 app.use(helmet());
 app.use(compression());
 app.use(performanceMonitor);
@@ -59,11 +77,7 @@ app.use(express.json({ limit: "50mb" }));
 app.use(express.urlencoded({ limit: "50mb", extended: true }));
 app.use(mongoSanitize());
 app.use(xss());
-if (isProd) {
-  app.use(morgan('combined'));
-} else {
-  app.use(morgan('dev'));
-}
+app.use(morgan(isProd ? "combined" : "dev"));
 
 declare global {
   namespace Express {
@@ -88,66 +102,101 @@ export interface LiveUserData {
   loginTime: Date;
   lastActivity: Date;
 }
+
 export const LIVE_USERS_MAP = new Map<string, LiveUserData>();
 
 const io = new Server(server, {
   cors: {
-    origin: [
-      "https://nowscripts.in",
-      "https://www.nowscripts.in",
-      "https://nowscripts.vercel.app",
-      env.CLIENT_URL,
-      "http://localhost:5173"
-    ],
+    origin: allowedOrigins,
     credentials: true,
-    methods: ["GET", "POST"]
+    methods: ["GET", "POST"],
   },
 });
 
+// Validate the ID format before passing it to MongoDB.
+// This validation does not replace authentication.
+function isDatabaseUserId(value: unknown): value is string {
+  return typeof value === "string" && /^[a-fA-F0-9]{24}$/.test(value);
+}
+
 io.on("connection", (socket) => {
-  console.log("a user connected with id : ", socket.id);
-  
-  // Broadcast current online users count to everyone
-  io.emit("onlineUsersCount", (io.engine as any).clientsCount);
-  socket.on("start", async ({ userId, userDetails }) => {
-    ONLINE_USER_TO_SOCKET_ID_MAP.set(userId, socket.id);
-    if (userDetails) {
+  console.log("a user connected with id:", socket.id);
+
+  io.emit("onlineUsersCount", io.of("/").sockets.size);
+
+  socket.on("start", async (payload) => {
+    const { userId, userDetails } = payload ?? {};
+
+    if (!isDatabaseUserId(userId)) {
+      socket.emit("userSessionError", {
+        message: "Invalid user session. Please sign in again.",
+      });
+      return;
+    }
+
+    try {
+      const user = await User.findById(userId);
+
+      if (!socket.connected) return;
+
+      if (!user) {
+        socket.emit("userSessionError", {
+          message: "User not found. Please sign in again.",
+        });
+        return;
+      }
+
+      // Remove any previous user mapping for this socket.
+      for (const [mappedUserId, socketId] of Array.from(
+        ONLINE_USER_TO_SOCKET_ID_MAP.entries()
+      )) {
+        if (socketId === socket.id && mappedUserId !== userId) {
+          ONLINE_USER_TO_SOCKET_ID_MAP.delete(mappedUserId);
+        }
+      }
+
+      ONLINE_USER_TO_SOCKET_ID_MAP.set(userId, socket.id);
+
       LIVE_USERS_MAP.set(socket.id, {
         socketId: socket.id,
         userId,
-        name: userDetails.name,
-        email: userDetails.email,
-        avatar: userDetails.avatar,
-        role: userDetails.role,
-        currentPage: userDetails.currentPage || "/",
-        browser: userDetails.browser || "Unknown",
-        device: userDetails.device || "Desktop",
+        name: user.name,
+        email: user.email,
+        avatar:
+          user.avatar ||
+          "https://api.dicebear.com/7.x/adventurer/svg?seed=NowScripts",
+        role: user.role,
+        currentPage:
+          typeof userDetails?.currentPage === "string"
+            ? userDetails.currentPage
+            : "/",
+        browser:
+          typeof userDetails?.browser === "string"
+            ? userDetails.browser
+            : "Unknown",
+        device:
+          typeof userDetails?.device === "string"
+            ? userDetails.device
+            : "Desktop",
         loginTime: new Date(),
         lastActivity: new Date(),
       });
-    } else {
-      // Fallback
-      const user = await User.findById(userId);
-      if (user) {
-        LIVE_USERS_MAP.set(socket.id, {
-          socketId: socket.id,
-          userId,
-          name: user.name,
-          email: user.email,
-          avatar: user.avatar || "https://api.dicebear.com/7.x/adventurer/svg?seed=NowScripts",
-          role: user.role,
-          currentPage: "/",
-          browser: "Unknown",
-          device: "Desktop",
-          loginTime: new Date(),
-          lastActivity: new Date(),
-        });
-      }
+    } catch {
+      console.error("[socket:start] User lookup failed.");
+
+      socket.emit("userSessionError", {
+        message: "Could not load your user session.",
+      });
     }
   });
 
-  socket.on("page_change", ({ page }) => {
+  socket.on("page_change", (payload) => {
+    const page = payload?.page;
+
+    if (typeof page !== "string") return;
+
     const liveUser = LIVE_USERS_MAP.get(socket.id);
+
     if (liveUser) {
       liveUser.currentPage = page;
       liveUser.lastActivity = new Date();
@@ -157,56 +206,116 @@ io.on("connection", (socket) => {
 
   socket.on("activity", () => {
     const liveUser = LIVE_USERS_MAP.get(socket.id);
+
     if (liveUser) {
       liveUser.lastActivity = new Date();
       LIVE_USERS_MAP.set(socket.id, liveUser);
     }
   });
 
-  socket.on("notify", ({ userId }) => {
+  socket.on("notify", (payload) => {
+    const userId = payload?.userId;
+
+    if (!isDatabaseUserId(userId)) return;
+
     const room = ONLINE_USER_TO_SOCKET_ID_MAP.get(userId);
-    socket.to(room!).emit("haveNotifications", true);
+
+    if (room) {
+      socket.to(room).emit("haveNotifications", true);
+    }
   });
-  socket.on("checkNotifications", async ({ userId }) => {
-    const test = await User.findOne({
-      _id: userId,
-    });
-    let count = 0;
-    test?.notifications.forEach((item) => {
-      if (!item.read) count++;
-    });
-    socket.emit("notificationsCount", { count });
+
+  socket.on("checkNotifications", async (payload) => {
+    const userId = payload?.userId;
+
+    if (!isDatabaseUserId(userId)) {
+      socket.emit("userSessionError", {
+        message: "Invalid user session. Please sign in again.",
+      });
+      return;
+    }
+
+    try {
+      const user = await User.findById(userId).select("notifications");
+
+      if (!socket.connected) return;
+
+      if (!user) {
+        socket.emit("userSessionError", {
+          message: "User not found. Please sign in again.",
+        });
+        return;
+      }
+
+      const count = (user.notifications ?? []).filter(
+        (item) => !item.read
+      ).length;
+
+      socket.emit("notificationsCount", { count });
+    } catch {
+      console.error("[socket:checkNotifications] User lookup failed.");
+
+      socket.emit("userSessionError", {
+        message: "Could not load notifications.",
+      });
+    }
   });
-  socket.on("readAll", async ({ userId }) => {
-    await User.updateOne(
-      { _id: userId },
-      { $set: { "notifications.$[].read": true } },
-      { multi: true }
-    );
+
+  socket.on("readAll", async (payload) => {
+    const userId = payload?.userId;
+
+    if (!isDatabaseUserId(userId)) {
+      socket.emit("userSessionError", {
+        message: "Invalid user session. Please sign in again.",
+      });
+      return;
+    }
+
+    try {
+      const result = await User.updateOne(
+        { _id: userId },
+        { $set: { "notifications.$[].read": true } }
+      );
+
+      if (!socket.connected) return;
+
+      if (result.matchedCount === 0) {
+        socket.emit("userSessionError", {
+          message: "User not found. Please sign in again.",
+        });
+        return;
+      }
+
+      socket.emit("notificationsCount", { count: 0 });
+    } catch {
+      console.error("[socket:readAll] Notification update failed.");
+
+      socket.emit("userSessionError", {
+        message: "Could not update notifications.",
+      });
+    }
   });
+
   socket.on("disconnect", (reason) => {
     console.log(reason, socket.id);
-    
-    // Find the userId for this socket to remove from ONLINE_USER_TO_SOCKET_ID_MAP
-    let disconnectedUserId = null;
-    for (const [userId, sockId] of Array.from(ONLINE_USER_TO_SOCKET_ID_MAP.entries())) {
-      if (sockId === socket.id) {
-        disconnectedUserId = userId;
-        break;
+
+    for (const [userId, socketId] of Array.from(
+      ONLINE_USER_TO_SOCKET_ID_MAP.entries()
+    )) {
+      if (socketId === socket.id) {
+        ONLINE_USER_TO_SOCKET_ID_MAP.delete(userId);
       }
     }
-    if (disconnectedUserId) {
-      ONLINE_USER_TO_SOCKET_ID_MAP.delete(disconnectedUserId);
-    }
-    
+
     LIVE_USERS_MAP.delete(socket.id);
-    io.emit("onlineUsersCount", (io.engine as any).clientsCount);
+    io.emit("onlineUsersCount", io.of("/").sockets.size);
   });
 });
 
-// Periodic cleanup of inactive live users (5 minutes)
+// Remove inactive live-user entries after five minutes.
 setInterval(() => {
   const fiveMinsAgo = new Date(Date.now() - 5 * 60 * 1000);
+
   for (const [socketId, user] of Array.from(LIVE_USERS_MAP.entries())) {
     if (user.lastActivity < fiveMinsAgo) {
       LIVE_USERS_MAP.delete(socketId);
@@ -214,39 +323,41 @@ setInterval(() => {
   }
 }, 60000);
 
-// Emit Live Metrics every 10 seconds
-import os from "os";
-import mongoose from "mongoose";
-import { cacheService } from "./utils/cache";
-
+// Existing metrics broadcast.
+// Restrict this to authenticated admins before production deployment.
 setInterval(() => {
   const memoryUsage = process.memoryUsage();
-  
+
   io.emit("adminMetrics", {
     liveUsers: LIVE_USERS_MAP.size,
     memoryUsage: `${Math.round(memoryUsage.rss / 1024 / 1024)} MB`,
     cpuUsage: os.loadavg()[0].toFixed(2),
-    socketConnections: (io.engine as any).clientsCount,
+    socketConnections: io.of("/").sockets.size,
     serverUptime: process.uptime(),
     avgResponseTime: getAverageResponseTime().toFixed(2),
     cacheStats: cacheService.getStats(),
-    dbState: mongoose.connection.readyState === 1 ? "Connected" : "Disconnected",
+    dbState:
+      mongoose.connection.readyState === 1
+        ? "Connected"
+        : "Disconnected",
   });
 }, 10000);
 
 app.get("/health", (req, res) => {
   const memoryUsage = process.memoryUsage();
-  res.status(200).json({
-    status: "healthy",
-    mongodb: "connected", // Wait, I should verify this but good enough for now
+  const databaseConnected = mongoose.connection.readyState === 1;
+
+  res.status(databaseConnected ? 200 : 503).json({
+    status: databaseConnected ? "healthy" : "degraded",
+    mongodb: databaseConnected ? "connected" : "disconnected",
     socket: "active",
     uptime: process.uptime(),
     memory: {
       rss: `${Math.round(memoryUsage.rss / 1024 / 1024)} MB`,
       heapTotal: `${Math.round(memoryUsage.heapTotal / 1024 / 1024)} MB`,
-      heapUsed: `${Math.round(memoryUsage.heapUsed / 1024 / 1024)} MB`
+      heapUsed: `${Math.round(memoryUsage.heapUsed / 1024 / 1024)} MB`,
     },
-    version: process.env.npm_package_version || "1.0.0"
+    version: process.env.npm_package_version || "1.0.0",
   });
 });
 

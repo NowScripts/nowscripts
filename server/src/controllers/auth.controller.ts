@@ -246,10 +246,35 @@ export const resetPassword = asyncHandler(async (req, res, next) => {
 });
 
 
-export const me = asyncHandler(async (req: any, res, next) => {
-  const user = await User.findById(req.user.id).select("-password");
-  if (!user) throw new ServerError(404, "User not found");
-  
+export const me = asyncHandler(async (req, res) => {
+  const userId = req.userId;
+
+  if (
+    typeof userId !== "string" ||
+    !/^[a-fA-F0-9]{24}$/.test(userId)
+  ) {
+    res.status(401).json({
+      message: "Invalid user session. Please sign in again.",
+    });
+    return;
+  }
+
+  const user = await User.findById(userId).select("-password");
+
+  if (!user) {
+    res.status(401).json({
+      message: "User no longer exists. Please sign in again.",
+    });
+    return;
+  }
+
+  if (!user.isActive) {
+    res.status(403).json({
+      message: "Your account is inactive.",
+    });
+    return;
+  }
+
   res.json({
     user: {
       _id: user._id,
@@ -259,7 +284,7 @@ export const me = asyncHandler(async (req: any, res, next) => {
       bio: user.bio,
       role: user.role,
       list: user.lists,
-    }
+    },
   });
 });
 

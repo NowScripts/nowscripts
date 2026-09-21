@@ -106,59 +106,52 @@ export function AuthModal() {
 
     try {
       if (view === "login") {
-        if (!email || !password) return;
-        
-        // Local bypass for nowadmin@gmail.com
-        if (email === "nowadmin@gmail.com" && window.location.hostname === "localhost") {
-          setIsLoading(true);
-          await new Promise(resolve => setTimeout(resolve, 800)); // mock delay
-          const mockAdminUser = {
-            _id: "nowadmin",
-            name: "Now Admin",
-            email: "nowadmin@gmail.com",
-            username: "nowadmin",
-            role: "admin",
-            avatar: "https://api.dicebear.com/7.x/adventurer/svg?seed=Admin",
-            bio: "Super Admin of NowScripts platform.",
-            list: []
-          };
-          localStorage.setItem("access_token", JSON.stringify("mock_access_token_123"));
-          localStorage.setItem("refresh_token", JSON.stringify("mock_refresh_token_123"));
-          handleUser(mockAdminUser);
-          closeModal();
-          if (onSuccessCallback) {
-            onSuccessCallback();
-            clearCallback();
-          } else {
-            const isAdminUser = mockAdminUser.role === "admin" || mockAdminUser.role === "Admin" || mockAdminUser.role === "Super Admin";
-            const defaultRedirect = isAdminUser ? '/admin/dashboard' : '/dashboard';
-            const redirectPath = localStorage.getItem("redirect_after_login") || defaultRedirect;
-            localStorage.removeItem("redirect_after_login");
-            if (window.location.pathname !== redirectPath) {
-              navigate(redirectPath);
-            }
-          }
-          setIsLoading(false);
+        if (!email.trim() || !password) {
+          setError("Please enter your email and password.");
           return;
         }
 
         setIsLoading(true);
-        const res = await axios.post(`${url}/auth/login`, { email, password });
-        localStorage.setItem("access_token", JSON.stringify(res.data.access_token));
-        localStorage.setItem("refresh_token", JSON.stringify(res.data.refresh_token));
-        handleUser(res.data);
+        const res = await axios.post(`${url}/auth/login`, {
+          email: email.trim(),
+          password,
+        });
+        const data = res.data;
+
+        if (
+          !data ||
+          typeof data.access_token !== "string" ||
+          !data.access_token.trim() ||
+          typeof data.refresh_token !== "string" ||
+          !data.refresh_token.trim() ||
+          typeof data._id !== "string" ||
+          !/^[a-fA-F0-9]{24}$/.test(data._id)
+        ) {
+          setError("The server returned an incomplete login response.");
+          return;
+        }
+
+        localStorage.setItem("access_token", JSON.stringify(data.access_token));
+        localStorage.setItem("refresh_token", JSON.stringify(data.refresh_token));
+
+        const {
+          access_token: _accessToken,
+          refresh_token: _refreshToken,
+          ...loggedInUser
+        } = data;
+
+        handleUser(loggedInUser);
         closeModal();
+
         if (onSuccessCallback) {
-          onSuccessCallback();
           clearCallback();
+          onSuccessCallback();
         } else {
-          const isAdminUser = res.data.role === "admin" || res.data.role === "Admin" || res.data.role === "Super Admin";
-          const defaultRedirect = isAdminUser ? '/admin/dashboard' : '/dashboard';
+          const isAdminUser = data.role === "admin" || data.role === "Admin" || data.role === "Super Admin";
+          const defaultRedirect = isAdminUser ? "/admin/dashboard" : "/dashboard";
           const redirectPath = localStorage.getItem("redirect_after_login") || defaultRedirect;
           localStorage.removeItem("redirect_after_login");
-          if (window.location.pathname !== redirectPath) {
-            navigate(redirectPath);
-          }
+          navigate(redirectPath, { replace: true });
         }
       } else if (view === "signup") {
         if (!name || !email || !password) return;
