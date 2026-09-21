@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Calendar, Calculator, Mail, ArrowRight, Sparkles, MessageCircle, Globe, ExternalLink, Search, BookOpen } from 'lucide-react';
+import { Calendar, Calculator, Mail, ArrowRight, Sparkles, MessageCircle, Globe, ExternalLink, Search, BookOpen, Award, Download } from 'lucide-react';
 
 export default function Resources() {
   return (
@@ -12,6 +12,9 @@ export default function Resources() {
           <ul className="flex flex-col gap-6 text-[15px] font-medium text-gray-300">
             <li>
               <Link to="/blogs" className="hover:text-white transition-colors">Blogs</Link>
+            </li>
+            <li>
+              <Link to="/nowdev-card" className="hover:text-white transition-colors">NowDev Card</Link>
             </li>
             <li>
               <Link to="#" className="hover:text-white transition-colors">Customer Success Stories</Link>
@@ -113,7 +116,38 @@ export default function Resources() {
               </div>
             </a>
 
-            {/* Card 3: Newsletter */}
+            {/* Card 3: NowDevCard */}
+            <Link to="/nowdev-card" className="bg-gradient-to-br from-[#12343b] via-[#173f46] to-[#0b252b] rounded-lg overflow-hidden flex flex-col relative group cursor-pointer transition-transform hover:-translate-y-1 border border-[#c5f36b]/20 shadow-xl">
+              <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, #c5f36b 1px, transparent 0)', backgroundSize: '22px 22px' }}></div>
+              <div className="p-8 relative z-10 flex h-full flex-col">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-[#c5f36b]/30 bg-[#c5f36b]/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#c5f36b]">
+                    <Award className="h-4 w-4" /> Achievement card
+                  </span>
+                  <span className="text-xl font-black text-white">nowscripts<span className="text-[#ff5a5f]">.</span></span>
+                </div>
+
+                <div className="my-10 flex items-center gap-4">
+                  <div className="flex h-20 w-16 shrink-0 flex-col items-center justify-center rounded-xl rounded-br-3xl bg-[#c5f36b] text-[#12343b] shadow-lg transition-transform duration-500 group-hover:scale-105">
+                    <span className="text-[9px] font-black tracking-widest">LEVEL</span>
+                    <span className="text-3xl font-black">+</span>
+                  </div>
+                  <div>
+                    <h3 className="text-3xl font-bold leading-tight text-white">NowDev Card</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-[#afc4bd]">Turn your ServiceNow learning achievements into a polished card ready to share.</p>
+                  </div>
+                </div>
+
+                <div className="mt-auto flex items-center justify-between border-t border-white/10 pt-5">
+                  <span className="text-sm font-bold text-white">Create your card</span>
+                  <span className="inline-flex items-center gap-2 rounded-full bg-[#c5f36b] px-4 py-2 text-sm font-bold text-[#12343b] transition-colors group-hover:bg-white">
+                    Open <Download className="h-4 w-4" />
+                  </span>
+                </div>
+              </div>
+            </Link>
+
+            {/* Card 4: Newsletter */}
             <div className="bg-[#2e1065] rounded-lg overflow-hidden flex flex-col relative group cursor-pointer transition-transform hover:-translate-y-1">
               <div className="p-8 relative z-10">
                 <h3 className="text-white text-3xl font-bold mb-4 font-sans leading-tight">Subscribe To<br/>Our Newsletter</h3>
