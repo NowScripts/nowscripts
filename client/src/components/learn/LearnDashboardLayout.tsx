@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Search, Play, FileText, CheckCircle, TrendingUp, Sparkles, Layers, Box, Settings, Cpu, ChevronRight, Award, Shield, Users, MessageSquare } from "lucide-react";
+import { Search, Play, FileText, CheckCircle, TrendingUp, Sparkles, Layers, Box, Settings, Cpu, ChevronRight, Award, Shield, Users, MessageSquare, Building } from "lucide-react";
 
 // Placeholder for icons not imported directly
 function Code(props: any) { return <svg {...props} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>; }
 function Layout(props: any) { return <svg {...props} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>; }
 
-const courses = [
+  const courses = [
+  { badge: "MODULE", badgeColor: "bg-blue-100 text-blue-700", icon: Building, iconColor: "text-blue-500", title: "Workplace Service Delivery", desc: "Master WSD, facility management integrations, space planning, and Otto AI.", href: "/learn/wsd-fundamentals/what-is-wsd" },
   { badge: "SKILL", badgeColor: "bg-green-100 text-green-700", icon: Layers, iconColor: "text-red-500", title: "ServiceNow Fundamentals", desc: "Learn the core concepts, platform navigation and basic configuration.", href: "/learn/csa-intro-setup/ch1-servicenow-intro" },
   { badge: "SKILL", badgeColor: "bg-green-100 text-green-700", icon: Code, iconColor: "text-red-500", title: "ServiceNow Development", desc: "Learn to build applications using App Engine Studio and scripting.", href: "/learn/cad-glide-apis-1/topic-1-glide-api-gliderecord" },
   { badge: "SKILL", badgeColor: "bg-green-100 text-green-700", icon: Settings, iconColor: "text-orange-500", title: "Flow Designer", desc: "Automate processes and create workflows with Flow Designer.", href: "/learn/csa-service-catalog-automation/ch18-flow-designer" },
