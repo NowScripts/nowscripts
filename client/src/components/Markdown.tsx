@@ -9,11 +9,31 @@ export default function Markdown({ children }: MarkdownProps) {
     <ReactMarkdown
       remarkPlugins={[remarkGfm]}
       components={{
-        code({ children }) {
+        code(props: any) {
+          const { children, className, node, inline, ...rest } = props;
+          const match = /language-(\w+)/.exec(className || '');
+          if (!inline) {
+            return (
+              <Syntax language={match ? match[1] : "text"}>
+                {String(children).replace(/\n$/, '')}
+              </Syntax>
+            );
+          }
           return (
-            <Syntax>
-              {String(children)}
-            </Syntax>
+            <code 
+              className={className} 
+              style={{ 
+                backgroundColor: 'rgba(255, 65, 108, 0.1)', 
+                color: '#ff416c', 
+                padding: '0.2em 0.4em', 
+                borderRadius: '3px', 
+                fontFamily: "'Fira Code', 'Consolas', monospace",
+                fontSize: "0.9em"
+              }} 
+              {...rest}
+            >
+              {children}
+            </code>
           );
         },
         table({ children }) {
