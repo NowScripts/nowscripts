@@ -1,11 +1,12 @@
-import { createContext, useContext, useState, ReactNode } from "react";
-import toast from "react-hot-toast";
+import { createContext, useContext, useState, useRef, useEffect, useCallback, ReactNode } from "react";
 import { url } from "../baseUrl";
 
 type AuthView = "login" | "signup" | "forgot_password" | "verify_otp" | "reset_password";
 
 type AuthModalContextType = {
   isOpen: boolean;
+  settingsStatus: "loading" | "ready" | "disabled" | "error";
+  retrySettings: () => void;
   view: AuthView;
   guestMessage?: string;
   openModal: (view?: AuthView, onSuccess?: () => void, message?: string) => void;
@@ -23,31 +24,38 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
   const [view, setView] = useState<AuthView>("login");
   const [onSuccessCallback, setOnSuccessCallback] = useState<(() => void) | null>(null);
   const [guestMessage, setGuestMessage] = useState<string | undefined>(undefined);
-  
-  const openModal = async (initialView: AuthView = "login", onSuccess?: () => void, message?: string) => {
-    try {
-      const res = await fetch(`${url}/api/settings/public`);
-      if (res.ok) {
-        const data = await res.json();
-        if (data.login_enabled === false) {
-          toast.error("we have low storage sorry");
-          return;
-        }
-      }
-    } catch (err) {
-      // Ignore errors and proceed
-    }
 
+  const [settingsStatus, setSettingsStatus] = useState<"loading" | "ready" | "disabled" | "error">("loading");
+  const settingsRequest = useRef<AbortController | null>(null);
+  useEffect(() => () => settingsRequest.current?.abort(), []);
+
+  const retrySettings = async () => {
+    settingsRequest.current?.abort();
+    const controller = new AbortController();
+    settingsRequest.current = controller;
+    setSettingsStatus("loading");
+    const timeout = setTimeout(() => controller.abort(), 10000);
+    try {
+      const response = await fetch(`${url}/api/settings/public`, { signal: controller.signal });
+      if (!response.ok) throw new Error("Settings unavailable");
+      const data = await response.json();
+      if (typeof data.login_enabled !== "boolean") throw new Error("Invalid settings");
+      if (settingsRequest.current === controller && !controller.signal.aborted) {
+        setSettingsStatus(data.login_enabled ? "ready" : "disabled");
+      }
+    } catch {
+      if (settingsRequest.current === controller) setSettingsStatus("error");
+    } finally {
+      clearTimeout(timeout);
+    }
+  };
+
+  const openModal = (initialView: AuthView = "login", onSuccess?: () => void, message?: string) => {
     setView(initialView);
-    if (onSuccess) {
-      setOnSuccessCallback(() => onSuccess);
-    }
-    if (message) {
-      setGuestMessage(message);
-    } else {
-      setGuestMessage(undefined);
-    }
+    setOnSuccessCallback(onSuccess ? () => onSuccess : null);
+    setGuestMessage(message);
     setIsOpen(true);
+    void retrySettings();
   };
 
   const clearCallback = () => {
@@ -55,9 +63,12 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
     setGuestMessage(undefined);
   };
 
-  const closeModal = () => {
+  const closeModal = useCallback(() => {
+    const request = settingsRequest.current;
+    settingsRequest.current = null;
+    request?.abort();
     setIsOpen(false);
-  };
+  }, []);
 
   const requireAuth = (action: () => void) => {
     // We will check auth inside the hook where useAuth is available to avoid circular dependencies
@@ -66,8 +77,8 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthModalContext.Provider value={{ 
-      isOpen, view, openModal, closeModal, setView, requireAuth, onSuccessCallback, clearCallback, guestMessage 
+    <AuthModalContext.Provider value={{
+      isOpen, settingsStatus, retrySettings, view, openModal, closeModal, setView, requireAuth, onSuccessCallback, clearCallback, guestMessage
     }}>
       {children}
     </AuthModalContext.Provider>
@@ -79,7 +90,7 @@ export function useAuthModal() {
   if (context === undefined) {
     throw new Error("useAuthModal must be used within an AuthModalProvider");
   }
-  
+
   // Return everything including a robust requireAuth
   return {
     ...context,

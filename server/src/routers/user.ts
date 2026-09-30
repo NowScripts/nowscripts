@@ -9,6 +9,7 @@ import {
   getAllList,
   getNotifications,
   getUser,
+  getAvatar,
   getUserIntrests,
   removeUserIntrests,
   suggestUsers,
@@ -35,6 +36,7 @@ router
 
 router.route("/list").get(isAuthenticated, getAllList);
 
+router.get("/:userId/avatar", getAvatar);
 router.route("/:userId").get(getUser);
 
 router.route("/followers/:userId").get(getAllFollowers);

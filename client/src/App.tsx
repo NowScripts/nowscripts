@@ -50,6 +50,7 @@ const AdminCertificates = lazy(() => import("./pages/admin/AdminCertificates"));
 const CertificateStudio = lazy(() => import("./pages/admin/CertificateStudio"));
 const AdminUsers = lazy(() => import("./pages/admin/AdminUsers"));
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
+const AdminInterviews = lazy(() => import("./pages/admin/AdminInterviews"));
 import AdminLayout from "./components/admin/AdminLayout";
 import AdminPlaceholder from "./pages/admin/AdminPlaceholder";
 const InterviewExperiences = lazy(() => import("./pages/InterviewExperiences"));
@@ -141,28 +142,40 @@ import Blogs from './pages/Blogs';
 import BlogView from './pages/BlogView';
 
 export default function App() {
-  const { user, isLoading, isAuthenticated } = useAuth();
+  const { user, isLoading, isAuthenticated, authError, retryAuth } = useAuth();
   const [notificationsCount, setNotificationsCount] = useState(0);
-  const socket = useMemo(() => io(url), []);
+  const socket = useMemo(() => io(url, { autoConnect: false }), []);
 
   useEffect(() => {
-    socket.on("connect_error", (err) => {
-      console.error("Socket connection failed", err);
-    });
+    const onError = () => console.error("Socket connection failed.");
+    socket.on("connect_error", onError);
+    socket.connect();
+    return () => { socket.off("connect_error", onError); socket.disconnect(); };
+  }, [socket]);
 
-    if (!user) return;
-    socket.emit("start", { userId: user?._id });
-    socket.emit("checkNotifications", { userId: user?._id });
-    socket.on("notificationsCount", ({ count }) => {
-      setNotificationsCount(count);
-    });
-    socket.on("haveNotifications", (have) => {
+  useEffect(() => {
+    if (!user?._id) return;
+    const start = () => {
+      socket.emit("start", { userId: user._id });
+      socket.emit("checkNotifications", { userId: user._id });
+    };
+    const onCount = ({ count }: { count: number }) => setNotificationsCount(count);
+    const onNotification = (have: boolean) => {
       if (have) {
-        setNotificationsCount((prev) => prev + 1);
+        setNotificationsCount(prev => prev + 1);
         handleToast("You have a new notification!");
       }
-    });
-  }, [socket, user]);
+    };
+    socket.on("connect", start);
+    socket.on("notificationsCount", onCount);
+    socket.on("haveNotifications", onNotification);
+    if (socket.connected) start();
+    return () => {
+      socket.off("connect", start);
+      socket.off("notificationsCount", onCount);
+      socket.off("haveNotifications", onNotification);
+    };
+  }, [socket, user?._id, user?.name, user?.avatar]);
 
   function hideNavbar(val: boolean) {
     // Deprecated. We use layouts now. Kept for backwards compatibility if needed by deep components.
@@ -196,6 +209,13 @@ export default function App() {
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-now-primary"></div>
       </div>
     );
+  }
+
+  if (authError) {
+    return <div role="alert" className="flex flex-col items-center justify-center min-h-screen bg-slate-50 gap-4">
+      <p>{authError}</p>
+      <button onClick={retryAuth} className="px-4 py-2 rounded bg-now-primary text-white">Retry session verification</button>
+    </div>;
   }
 
   return (
@@ -279,7 +299,7 @@ export default function App() {
               <Route path="/admin/revenue" element={<AdminPlaceholder title="Revenue" />} />
               <Route path="/admin/learning" element={<AdminPlaceholder title="Learning Paths" />} />
               <Route path="/admin/copilot" element={<CopilotAdmin />} />
-              <Route path="/admin/interviews" element={<AdminPlaceholder title="Interview Prep" />} />
+              <Route path="/admin/interviews" element={<AdminInterviews />} />
               <Route path="/admin/newsletter" element={<AdminPlaceholder title="Newsletter" />} />
               <Route path="/admin/notifications" element={<SystemNotifications />} />
               <Route path="/admin/search" element={<GlobalSearch />} />

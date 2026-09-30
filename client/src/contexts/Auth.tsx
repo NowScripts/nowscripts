@@ -15,6 +15,7 @@ export type User = {
   email: string;
   name: string;
   _id: string;
+  username?: string;
   role?: string;
   list: Array<any>;
   careerProfile?: {
@@ -35,6 +36,9 @@ type ContextType = {
   user: User | undefined;
   isAuthenticated: boolean;
   isLoading: boolean;
+  authError: string | null;
+  retryAuth(): void;
+  updateProfile(profile: Partial<User>): void;
   logout(): void;
   handleUser(user: User): void;
 };
@@ -82,9 +86,21 @@ export default function Auth({ children }: AuthProps) {
   // Verify the session before exposing a cached user as authenticated.
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [verificationAttempt, setVerificationAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
+    const controller = new AbortController();
+    setIsLoading(true);
+    setAuthError(null);
+    const deadline = setTimeout(() => {
+      controller.abort();
+      if (active) {
+        setAuthError("Session verification timed out. Please retry.");
+        setIsLoading(false);
+      }
+    }, 15000);
 
     function clearInvalidSession() {
       setUser(undefined);
@@ -101,9 +117,9 @@ export default function Auth({ children }: AuthProps) {
           return;
         }
 
-        const res = await httpRequest.get(`${url}/auth/me`);
+        const res = await httpRequest.get(`${url}/auth/me`, { signal: controller.signal, timeout: 15000 });
 
-        if (!active) return;
+        if (!active || controller.signal.aborted) return;
 
         const verifiedUser = res.data?.user;
 
@@ -125,9 +141,10 @@ export default function Auth({ children }: AuthProps) {
           // Preserve stored credentials for a later retry,
           // but do not authenticate from cached user data.
           setIsAuthenticated(false);
-          console.error("Unable to verify session. Check the backend.");
+          setAuthError("Unable to verify your session. Please retry.");
         }
       } finally {
+        clearTimeout(deadline);
         if (active) setIsLoading(false);
       }
     }
@@ -136,8 +153,10 @@ export default function Auth({ children }: AuthProps) {
 
     return () => {
       active = false;
+      clearTimeout(deadline);
+      controller.abort();
     };
-  }, []);
+  }, [verificationAttempt]);
 
   async function logout() {
     const refreshToken = readStoredToken("refresh_token");
@@ -163,6 +182,12 @@ export default function Auth({ children }: AuthProps) {
     }
   }
 
+  function updateProfile(profile: Partial<User>) {
+    if (!isAuthenticated || !user || profile._id !== user._id) return;
+    // Profile edits cannot replace the verified identity, role, or tokens.
+    setUser({ ...user, ...profile, _id: user._id, role: user.role });
+  }
+
   function handleUser(nextUser: User) {
     // Reject old mock identities such as "nowadmin".
     if (!nextUser || !isValidUserId(nextUser._id)) {
@@ -177,6 +202,7 @@ export default function Auth({ children }: AuthProps) {
       return;
     }
 
+    setAuthError(null);
     // Call this with the user returned by a successful login request.
     setUser(nextUser);
     setIsAuthenticated(true);
@@ -187,6 +213,9 @@ export default function Auth({ children }: AuthProps) {
     user: isAuthenticated ? user : undefined,
     isAuthenticated,
     isLoading,
+    authError,
+    retryAuth: () => setVerificationAttempt(attempt => attempt + 1),
+    updateProfile,
     logout,
     handleUser,
   };

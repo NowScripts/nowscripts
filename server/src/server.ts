@@ -32,14 +32,20 @@ import { MongoMemoryServer } from 'mongodb-memory-server';
     });
     console.log("MongoDB connected successfully");
 
-    // Initial sync on startup
-    await syncNewsletterArticles();
+    // This opt-out applies only to development; production keeps both syncs.
+    const disableNewsletterSync = env.DEV &&
+      process.env.NODE_ENV !== "production" &&
+      process.env.DEV_DISABLE_NEWSLETTER_SYNC === "true";
 
-    // Schedule sync every 6 hours
-    cron.schedule("0 */6 * * *", () => {
-      console.log("Running scheduled newsletter sync...");
-      syncNewsletterArticles();
-    });
+    if (disableNewsletterSync) {
+      console.log("Newsletter sync disabled for local development.");
+    } else {
+      await syncNewsletterArticles();
+      cron.schedule("0 */6 * * *", () => {
+        console.log("Running scheduled newsletter sync...");
+        syncNewsletterArticles();
+      });
+    }
   } catch (err) {
     console.error("MongoDB connection error:", err);
     // Server stays running even if DB fails - endpoints will return 503

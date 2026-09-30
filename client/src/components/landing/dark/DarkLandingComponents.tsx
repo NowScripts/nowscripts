@@ -1,3 +1,4 @@
+import { interviewCatalog } from '../../../../../server/src/services/ai/interviewCatalog';
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Sparkles, ArrowRight, Zap, BookOpen, Box, FileText, Users, ChevronRight, Book, Laptop, Settings, Code, Cpu, GitBranch, Link as LinkIcon, Target, Check, LayoutGrid, Brain } from "lucide-react";
@@ -173,16 +174,11 @@ export function LearningJourney() {
 
 
 export function LearningAreas() {
-  const areas = [
-    { title: "CSA Preparation", icon: <Book className="w-5 h-5 text-white" /> },
-    { title: "CAD Preparation", icon: <Laptop className="w-5 h-5 text-white" /> },
-    { title: "ITSM Modules", icon: <Settings className="w-5 h-5 text-white" /> },
-    { title: "ServiceNow Development", icon: <Code className="w-5 h-5 text-white" /> },
-    { title: "App Engine Studio", icon: <Cpu className="w-5 h-5 text-white" /> },
-    { title: "Flow Designer", icon: <GitBranch className="w-5 h-5 text-white" /> },
-    { title: "Integrations", icon: <LinkIcon className="w-5 h-5 text-white" /> },
-    { title: "Real-World Scenarios", icon: <Target className="w-5 h-5 text-white" /> },
-  ];
+  const icons = [Book, Laptop, Settings, Code, Cpu, GitBranch, LinkIcon, Target];
+  const areas = interviewCatalog.map((area, index) => {
+    const Icon = icons[index];
+    return { ...area, icon: <Icon className="w-5 h-5 text-white" /> };
+  });
 
   return (
     <section className="py-24 bg-[#0d0d12] border-t border-white/5 relative z-10">

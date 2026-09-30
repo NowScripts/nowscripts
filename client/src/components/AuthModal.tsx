@@ -9,7 +9,7 @@ import { GoogleLogin } from '@react-oauth/google';
 import { url } from "../baseUrl";
 
 export function AuthModal() {
-  const { isOpen, view, closeModal, setView, onSuccessCallback, clearCallback, guestMessage } = useAuthModal();
+  const { isOpen, settingsStatus, retrySettings, view, closeModal, setView, onSuccessCallback, clearCallback, guestMessage } = useAuthModal();
   const { handleUser } = useAuth();
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
@@ -55,6 +55,7 @@ export function AuthModal() {
   }, [isOpen, closeModal, view]);
 
   const handleGoogleAuth = async (credentialResponse: any) => {
+    if (settingsStatus !== "ready") return;
     setError(null);
     setIsLoading(true);
     try {
@@ -100,6 +101,7 @@ export function AuthModal() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (settingsStatus !== "ready") return;
     setSubmitted(true);
     setError(null);
     setSuccessMsg(null);
@@ -214,7 +216,7 @@ export function AuthModal() {
             <p className="text-gray-500 mb-6 text-[14px]">Enter your email address and we'll send you a 6-digit code to reset your password.</p>
             <form onSubmit={handleSubmit} className="space-y-4">
               <input ref={inputRef} type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email address" className="w-full h-[48px] bg-white/50 border border-gray-300 rounded-md px-4 text-[15px] text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-              <button disabled={isLoading} type="submit" className="w-full h-[48px] bg-[#4f46e5] hover:bg-[#4338ca] text-white font-bold rounded-md flex items-center justify-center gap-2 transition-all">
+              <button disabled={isLoading || settingsStatus !== "ready"} type="submit" className="w-full h-[48px] bg-[#4f46e5] hover:bg-[#4338ca] text-white font-bold rounded-md flex items-center justify-center gap-2 transition-all">
                 {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Send Reset Code"}
               </button>
             </form>
@@ -229,7 +231,7 @@ export function AuthModal() {
             <p className="text-gray-500 mb-6 text-[14px] text-center">We've sent a code to <span className="font-semibold text-gray-800">{email}</span></p>
             <form onSubmit={handleSubmit} className="space-y-4">
               <input ref={inputRef} type="text" maxLength={6} value={otp} onChange={(e) => setOtp(e.target.value)} placeholder="6-digit code" className="w-full h-[48px] bg-white/50 border border-gray-300 rounded-md px-4 text-center text-xl tracking-[0.5em] font-semibold text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-              <button disabled={isLoading} type="submit" className="w-full h-[48px] bg-[#4f46e5] hover:bg-[#4338ca] text-white font-bold rounded-md flex items-center justify-center transition-all">
+              <button disabled={isLoading || settingsStatus !== "ready"} type="submit" className="w-full h-[48px] bg-[#4f46e5] hover:bg-[#4338ca] text-white font-bold rounded-md flex items-center justify-center transition-all">
                 {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Verify Code"}
               </button>
             </form>
@@ -247,7 +249,7 @@ export function AuthModal() {
                   {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                 </button>
               </div>
-              <button disabled={isLoading} type="submit" className="w-full h-[48px] bg-[#4f46e5] hover:bg-[#4338ca] text-white font-bold rounded-md flex items-center justify-center transition-all">
+              <button disabled={isLoading || settingsStatus !== "ready"} type="submit" className="w-full h-[48px] bg-[#4f46e5] hover:bg-[#4338ca] text-white font-bold rounded-md flex items-center justify-center transition-all">
                 {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Reset Password"}
               </button>
             </form>
@@ -280,7 +282,7 @@ export function AuthModal() {
                   </div>
                 )}
               </div>
-              <button disabled={isLoading} type="submit" className="w-full h-[48px] bg-[#4f46e5] hover:bg-[#4338ca] text-white text-[16px] font-bold rounded-md flex items-center justify-center transition-all mt-2">
+              <button disabled={isLoading || settingsStatus !== "ready"} type="submit" className="w-full h-[48px] bg-[#4f46e5] hover:bg-[#4338ca] text-white text-[16px] font-bold rounded-md flex items-center justify-center transition-all mt-2">
                 {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : view === "login" ? "Log in" : "Create Account"}
               </button>
             </form>
@@ -290,7 +292,7 @@ export function AuthModal() {
               <div className="h-[1px] bg-gray-200 flex-1"></div>
             </div>
             <div className="w-full flex justify-center mb-4">
-              <GoogleLogin
+              {settingsStatus === "ready" && <GoogleLogin
                 onSuccess={handleGoogleAuth}
                 onError={() => {
                   setError("Google Login Failed");
@@ -301,7 +303,7 @@ export function AuthModal() {
                 size="large"
                 width="100%"
                 text="continue_with"
-              />
+              />}
             </div>
             <div className="text-center mt-8 text-[14px] text-gray-600">
               {view === "login" ? (
@@ -344,6 +346,16 @@ export function AuthModal() {
                     </motion.div>
                   )}
                 </AnimatePresence>
+
+                {settingsStatus !== "ready" && (
+                  <div role="status" aria-live="polite" className="mb-4 text-[13px] text-gray-600">
+                    {settingsStatus === "loading" && "Checking sign-in availability..."}
+                    {settingsStatus === "disabled" && "Sign-in is currently disabled."}
+                    {settingsStatus === "error" && <>
+                      Unable to check sign-in availability. <button type="button" onClick={retrySettings} className="text-indigo-600 hover:underline">Retry</button>
+                    </>}
+                  </div>
+                )}
 
                 <AnimatePresence mode="wait" custom={view}>
                   {renderContent()}

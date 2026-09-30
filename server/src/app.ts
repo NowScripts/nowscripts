@@ -11,6 +11,7 @@ import searchRouter from "./routers/search";
 import learnRouter from "./routers/learn";
 import roadmapRouter from "./routes/roadmapRoutes";
 import aiRoutes from "./routes/aiRoutes";
+import interviewPdfImport from "./routes/interviewPdfImport";
 import newsletterRouter from "./routes/newsletterRoutes";
 import certificateRouter from "./routes/certificateRoutes";
 import interviewPrepProgressRouter from "./routes/interviewPrepProgressRoutes";
@@ -37,6 +38,7 @@ import { cacheService } from "./utils/cache";
 import { createServer } from "http";
 import { Server } from "socket.io";
 import User from "./models/user";
+import { avatarUrl } from "./utils/avatarUrl";
 import isAuthenticated from "./middlewares/auth";
 
 const app = express();
@@ -79,6 +81,9 @@ app.use(
 app.use(helmet());
 app.use(compression());
 app.use(performanceMonitor);
+// Authenticate before reading PDF bytes; never run binary data through JSON sanitizers.
+app.use('/api/ai/interview/bank/import-pdf', interviewPdfImport);
+app.use('/api/ai/interview', express.json({ limit: '180kb' }));
 app.use(express.json({ limit: "50mb" }));
 app.use(express.urlencoded({ limit: "50mb", extended: true }));
 app.use(mongoSanitize());
@@ -141,7 +146,7 @@ io.on("connection", (socket) => {
     }
 
     try {
-      const user = await User.findById(userId);
+      const user = await User.findById(userId).select("name email role updatedAt");
 
       if (!socket.connected) return;
 
@@ -168,9 +173,7 @@ io.on("connection", (socket) => {
         userId,
         name: user.name,
         email: user.email,
-        avatar:
-          user.avatar ||
-          "https://api.dicebear.com/7.x/adventurer/svg?seed=NowScripts",
+        avatar: avatarUrl(socket.handshake.headers.host, user),
         role: user.role,
         currentPage:
           typeof userDetails?.currentPage === "string"

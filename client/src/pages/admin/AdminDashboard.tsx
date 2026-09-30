@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { 
  Users, Activity, UserPlus, Fingerprint, Award, FileText, Layout,
  Server, MonitorPlay, Zap, ArrowUpRight, ArrowDownRight, Clock, ShieldCheck
@@ -10,7 +10,7 @@ import {
 import { format } from "date-fns";
 import { httpRequest } from "../../interceptor/axiosInterceptor";
 import { url } from "../../baseUrl";
-import { useAppContext } from "../../App";
+
 
 // Interfaces
 interface DashboardStats {
@@ -60,15 +60,6 @@ interface LiveUser {
  lastActivity: string;
 }
 
-interface ActivityLog {
- _id: string;
- action: string;
- entityType: string;
- timestamp: string;
- userId?: { name: string; avatar: string; email: string };
- details?: string;
-}
-
 interface RecentUser {
  _id: string;
  name: string;
@@ -81,75 +72,83 @@ interface RecentUser {
 }
 
 export default function AdminDashboard() {
- const { socket } = useAppContext();
+
  
  const [stats, setStats] = useState<DashboardStats | null>(null);
  const [growth, setGrowth] = useState<UserGrowth[]>([]);
  const [content, setContent] = useState<ContentStats | null>(null);
  const [health, setHealth] = useState<SystemHealth | null>(null);
  const [liveUsers, setLiveUsers] = useState<LiveUser[]>([]);
- const [activities, setActivities] = useState<ActivityLog[]>([]);
  const [recentUsers, setRecentUsers] = useState<RecentUser[]>([]);
- const [loading, setLoading] = useState(true);
+ type Section = 'stats' | 'growth' | 'content' | 'recent' | 'live' | 'health';
+ type Status = 'loading' | 'ready' | 'error';
+ const [statuses, setStatuses] = useState<Record<Section, Status>>({
+   stats: 'loading', growth: 'loading', content: 'loading', recent: 'loading', live: 'loading', health: 'loading',
+ });
+ const retry = useRef<(section: Section) => void>(() => {});
 
  useEffect(() => {
- fetchDashboardData();
- const interval = setInterval(fetchLiveData, 10000); // refresh health and live users every 10s
- return () => clearInterval(interval);
+   let active = true;
+   let pollTimer: ReturnType<typeof setTimeout>;
+   const inFlight = new Map<Section, Promise<void>>();
+   const controllers = new Set<AbortController>();
+   const paths: Record<Section, string> = { stats: 'dashboard', growth: 'user-growth', content: 'content-analytics',
+     recent: 'recent-users?limit=5', live: 'live-users', health: 'system-health' };
+   const load = (section: Section): Promise<void> => {
+     const pending = inFlight.get(section);
+     if (pending) return pending;
+     const controller = new AbortController();
+     controllers.add(controller);
+     setStatuses(previous => ({ ...previous, [section]: 'loading' }));
+     let deadline: ReturnType<typeof setTimeout>;
+     const expiry = new Promise<never>((_resolve, reject) => {
+       deadline = setTimeout(() => { controller.abort(); reject(new Error("Request timed out")); }, 15000);
+     });
+     const request = Promise.race([httpRequest.get(`${url}/admin/${paths[section]}`, { signal: controller.signal, timeout: 15000 }), expiry])
+       .then(({ data }) => {
+         if (!active || controller.signal.aborted) return;
+         if (section === 'stats') setStats(data);
+         if (section === 'growth') setGrowth(data.dailyRegistrations);
+         if (section === 'content') setContent(data);
+         if (section === 'recent') setRecentUsers(data.users);
+         if (section === 'health') setHealth(data);
+         if (section === 'live') {
+           setLiveUsers(data.users);
+           setStats(previous => previous ? { ...previous, usersOnlineNow: data.users.length } : previous);
+         }
+         setStatuses(previous => ({ ...previous, [section]: 'ready' }));
+       }).catch(() => {
+         if (active) setStatuses(previous => ({ ...previous, [section]: 'error' }));
+       }).finally(() => {
+         clearTimeout(deadline);
+         controllers.delete(controller);
+         inFlight.delete(section);
+       });
+     inFlight.set(section, request);
+     return request;
+   };
+   retry.current = section => { if (active) void load(section); };
+   for (const section of ['stats', 'growth', 'content', 'recent'] as const) void load(section);
+   const poll = async () => {
+     await Promise.all([load('live'), load('health')]);
+     if (active) pollTimer = setTimeout(poll, 10000);
+   };
+   void poll();
+   return () => {
+     active = false;
+     retry.current = () => {};
+     clearTimeout(pollTimer);
+     controllers.forEach(controller => controller.abort());
+   };
  }, []);
 
- const fetchDashboardData = async () => {
- try {
- const [
- { data: statsData },
- { data: growthData },
- { data: contentData },
- { data: activityData },
- { data: recentUsersData }
- ] = await Promise.all([
- httpRequest.get(`${url}/admin/dashboard`),
- httpRequest.get(`${url}/admin/user-growth`),
- httpRequest.get(`${url}/admin/content-analytics`),
- httpRequest.get(`${url}/admin/activity?limit=5`),
- httpRequest.get(`${url}/admin/recent-users?limit=5`)
- ]);
-
- setStats(statsData);
- setGrowth(growthData.dailyRegistrations);
- setContent(contentData);
- setActivities(activityData.activities);
- setRecentUsers(recentUsersData.users);
- setLoading(false);
- fetchLiveData();
- } catch (error) {
- console.error("Failed to fetch dashboard data", error);
- setLoading(false);
- }
- };
-
- const fetchLiveData = async () => {
- try {
- const [{ data: liveData }, { data: healthData }] = await Promise.all([
- httpRequest.get(`${url}/admin/live-users`),
- httpRequest.get(`${url}/admin/system-health`)
- ]);
- setLiveUsers(liveData.users);
- setHealth(healthData);
- if (stats) {
- setStats(prev => prev ? { ...prev, usersOnlineNow: liveData.users.length } : null);
- }
- } catch (error) {
- console.error("Failed to fetch live data", error);
- }
- };
-
- if (loading) {
- return (
- <div className="flex items-center justify-center h-full">
- <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-now-primary"></div>
- </div>
+ const sectionStatus = (section: Section, label: string) => statuses[section] === 'ready' ? null : (
+   <div role="status" className="text-sm text-gray-500 py-2">
+     {statuses[section] === 'loading' ? `Loading ${label}...` : <>
+       Unable to load {label}. <button onClick={() => retry.current(section)} className="text-now-primary hover:underline">Retry {label}</button>
+     </>}
+   </div>
  );
- }
 
  return (
  <div className="space-y-6 pb-20">
@@ -164,32 +163,34 @@ export default function AdminDashboard() {
         </div>
       </div>
 
+ {sectionStatus("stats", "statistics")}
+ {sectionStatus("content", "content totals")}
  {/* Stats Grid */}
  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
  <StatsCard 
  title="Total Users" 
- value={stats?.totalUsers || 0} 
+ value={stats ? stats.totalUsers : "--"}
  icon={<Users className="w-5 h-5 text-blue-500" />} 
  trend={`+${stats?.newUsersToday || 0} today`}
  trendUp={true}
  />
  <StatsCard 
  title="Users Online Now" 
- value={stats?.usersOnlineNow || 0} 
+ value={stats ? stats.usersOnlineNow : "--"}
  icon={<Activity className="w-5 h-5 text-emerald-500" />} 
  trend="Real-time"
  trendUp={true}
  />
  <StatsCard 
  title="Active Users Today" 
- value={stats?.activeUsersToday || 0} 
+ value={stats ? stats.activeUsersToday : "--"}
  icon={<Fingerprint className="w-5 h-5 text-purple-500" />} 
  trend={`vs ${stats?.newUsersThisWeek || 0} this week`}
  trendUp={true}
  />
  <StatsCard 
  title="Total Courses" 
- value={content?.learning.totalCourses || 0} 
+ value={content ? content.learning.totalCourses : "--"}
  icon={<Layout className="w-5 h-5 text-orange-500" />} 
  trend={`${content?.learning.totalLessons || 0} lessons total`}
  trendUp={true}
@@ -200,6 +201,7 @@ export default function AdminDashboard() {
       {/* Growth Chart */}
       <div className="col-span-1 lg:col-span-2 bg-white backdrop-blur-md p-6 rounded-xl border border-gray-200 shadow-sm">
         <h2 className="text-lg font-semibold text-slate-900 mb-6">User Growth (Last 30 Days)</h2>
+        {sectionStatus("growth", "user growth")}
         <div className="h-[300px] w-full">
  <ResponsiveContainer width="100%" height="100%">
  <BarChart data={growth}>
@@ -236,6 +238,7 @@ export default function AdminDashboard() {
           System Health
         </h2>
  
+ {sectionStatus("health", "system health")}
  <div className="space-y-6">
  <HealthMetric 
  label="Backend API" 
@@ -287,6 +290,7 @@ export default function AdminDashboard() {
             Live Users ({liveUsers.length})
           </h2>
         </div>
+ {sectionStatus("live", "live users")}
  <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="bg-white text-gray-500">
@@ -298,7 +302,7 @@ export default function AdminDashboard() {
               </tr>
             </thead>
             <tbody className="divide-y divide-white/10 text-gray-300">
- {liveUsers.length === 0 ? (
+ {liveUsers.length === 0 && statuses.live === "ready" ? (
  <tr>
  <td colSpan={4} className="px-6 py-8 text-center text-gray-500">No users currently online.</td>
  </tr>
@@ -333,6 +337,7 @@ export default function AdminDashboard() {
             Recent Registrations
           </h2>
         </div>
+        {sectionStatus("recent", "recent registrations")}
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="bg-white text-gray-500">

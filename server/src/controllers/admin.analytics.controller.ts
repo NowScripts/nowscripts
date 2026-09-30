@@ -9,6 +9,7 @@ import Certificate from "../models/certificate";
 import ActivityLog from "../models/activity_log";
 import Newsletter from "../models/newsletter";
 import os from "os";
+import { avatarUrl } from "../utils/avatarUrl";
 import { LIVE_USERS_MAP } from "../app";
 import { cacheService } from "../utils/cache";
 
@@ -43,7 +44,7 @@ export const getDashboardStats = asyncHandler(async (req, res, next) => {
       User.countDocuments({ authProviders: "google" }),
       User.countDocuments({ authProviders: "password" }),
       ActivityLog.aggregate([
-        { $match: { timestamp: { $gte: startOfToday } } },
+        { $match: { createdAt: { $gte: startOfToday } } },
         { $group: { _id: "$userId" } },
         { $count: "activeUsers" }
       ])
@@ -159,11 +160,13 @@ export const getSystemHealth = asyncHandler(async (req, res, next) => {
 export const getActivity = asyncHandler(async (req, res, next) => {
   const limit = parseInt(req.query.limit as string) || 20;
   const activities = await ActivityLog.find()
-    .sort({ timestamp: -1 })
+    .sort({ createdAt: -1 })
     .limit(limit)
-    .populate("userId", "name avatar email");
+    .populate("userId", "name email updatedAt").lean();
     
-  res.json({ activities });
+  res.json({ activities: activities.map(item => ({ ...item, timestamp: item.createdAt,
+    userId: item.userId ? { ...item.userId, avatar: avatarUrl(req.get("host"), item.userId as any) } : null,
+  })) });
 });
 
 // GET /api/admin/revenue
@@ -183,9 +186,9 @@ export const getRevenue = asyncHandler(async (req, res, next) => {
 export const getRecentUsers = asyncHandler(async (req, res, next) => {
   const limit = parseInt(req.query.limit as string) || 10;
   const users = await User.find()
-    .select("-password")
+    .select("name username email role isActive createdAt updatedAt")
     .sort({ createdAt: -1 })
-    .limit(limit);
+    .limit(limit).lean();
 
-  res.json({ users });
+  res.json({ users: users.map(user => ({ ...user, avatar: avatarUrl(req.get("host"), user) })) });
 });

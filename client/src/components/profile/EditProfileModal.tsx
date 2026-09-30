@@ -1,17 +1,23 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Upload, Check } from "lucide-react";
 import { httpRequest } from "../../interceptor/axiosInterceptor";
 import { url } from "../../baseUrl";
+import { useAuth } from "../../contexts/Auth";
+import { useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-hot-toast";
 
 interface EditProfileModalProps {
   profile: any;
   onClose: () => void;
-  refetch: () => void;
+
 }
 
-export default function EditProfileModal({ profile, onClose, refetch }: EditProfileModalProps) {
+export default function EditProfileModal({ profile, onClose }: EditProfileModalProps) {
+  const { user, updateProfile } = useAuth();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [formData, setFormData] = useState({
     name: profile.name || "",
     username: profile.username || "",
@@ -48,6 +54,9 @@ export default function EditProfileModal({ profile, onClose, refetch }: EditProf
   const [isLoading, setIsLoading] = useState(false);
   const [avatarPreview, setAvatarPreview] = useState(profile.avatar || "");
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  useEffect(() => () => {
+    if (avatarPreview.startsWith("blob:")) URL.revokeObjectURL(avatarPreview);
+  }, [avatarPreview]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -77,6 +86,7 @@ export default function EditProfileModal({ profile, onClose, refetch }: EditProf
   };
 
   const handleSave = async () => {
+    if (isLoading) return;
     setIsLoading(true);
     try {
       let avatarUrl = avatarPreview;
@@ -93,14 +103,25 @@ export default function EditProfileModal({ profile, onClose, refetch }: EditProf
 
       const payload = {
         ...formData,
-        avatar: avatarUrl,
+        avatar: avatarFile || avatarPreview !== profile.avatar ? avatarUrl : undefined,
         skills: formData.skills.split(',').map((s: string) => s.trim()).filter((s: string) => s)
       };
 
-      await httpRequest.put(`${url}/user/myprofile`, payload);
+      const response = await httpRequest.put(`${url}/user/myprofile`, payload, { timeout: 30000 });
+      const saved = response.data?.user;
+      if (!response.data?.success || !saved || saved._id !== user?._id) {
+        throw new Error("Unexpected profile response");
+      }
+      updateProfile(saved);
+      const identifier = saved.username || saved._id;
+      queryClient.setQueryData(["userProfile", identifier], { data: saved });
+      queryClient.setQueryData(["userProfile", saved._id], { data: saved });
+      if (profile.username && profile.username !== identifier) {
+        queryClient.removeQueries({ queryKey: ["userProfile", profile.username], exact: true });
+      }
       toast.success("Profile updated successfully!");
-      refetch();
       onClose();
+      navigate(`/profile/${encodeURIComponent(identifier)}`, { replace: true });
     } catch (error: any) {
       toast.error(error.response?.data?.message || "Failed to update profile");
     } finally {

@@ -1,296 +1,133 @@
-import React, { useEffect, useRef, useState } from "react";
-import { Users, Volume2, MoreHorizontal, Loader2, AlertCircle } from "lucide-react";
-import { httpRequest } from "../../interceptor/axiosInterceptor";
+import { useEffect, useRef, useState } from 'react';
+import { api, button, primary, Session, errorMessage } from './interviewApi';
+import { InterviewMedia } from './useInterviewMedia';
+import { CameraPreview, elapsedInterviewSeconds } from './CameraPreview';
 
-interface LiveInterviewProps {
-  config: any;
-  onEnd: (results: any) => void;
-}
-
-export function LiveInterview({ config, onEnd }: LiveInterviewProps) {
-  const userVideoRef = useRef<HTMLVideoElement>(null);
-  const [stream, setStream] = useState<MediaStream | null>(null);
-  const [isMuted, setIsMuted] = useState(false);
-  const [isVideoOff, setIsVideoOff] = useState(false);
-  
-  const [timer, setTimer] = useState(0);
-  
-  const [aiMessage, setAiMessage] = useState("");
-  const [userTranscript, setUserTranscript] = useState("");
-  const [conversation, setConversation] = useState<{sender: 'ai'|'user', text: string}[]>([]);
-  const [isAiSpeaking, setIsAiSpeaking] = useState(false);
-  const [isListening, setIsListening] = useState(false);
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [isAnalyzingInterview, setIsAnalyzingInterview] = useState(false);
-  const [evaluationError, setEvaluationError] = useState(false);
-
-  // The conversation flow logic
-  const [stepIndex, setStepIndex] = useState(0);
-  
-  const script = [
-    { text: `Hello! Welcome to your ServiceNow interview. I'm Motu, your AI interviewer today. Since you applied for the ${config?.targetRole || 'Developer'} role, let's dive into a scenario. A customer reports duplicate incidents being created through a REST API integration. How would you debug this problem?` },
-    { text: "I analyzed your answer. While you correctly suggested checking the logs, you missed checking the coalesce fields on the transform map. Coalesce fields are critical to preventing duplicates. Always verify them first! Now, let's move on. What if the issue is occurring at the database level?" },
-    { text: "Good explanation! Exploring the business rules and database constraints is the right track. That wraps up our technical scenario. Thank you for your time." }
-  ];
-
-  // Setup user camera
+export function LiveInterview({ session, media, onUpdate }: { session: Session; media: InterviewMedia; onUpdate: (s: Session) => void }) {
+  const question = session.questions.find(q => !session.answers.some(a => a.questionId === q.questionId));
+  const [answer, setAnswer] = useState(session.draft && session.draft.questionId === question?.questionId ? session.draft.text : '');
+  const answerRef = useRef(answer), sessionRef = useRef(session);
+  const [error, setError] = useState(''), [busy, setBusy] = useState(false), [saveState, setSaveState] = useState('Saved');
+  const [confirmEnd, setConfirmEnd] = useState(false), [expired, setExpired] = useState(false);
+  const offset = useRef(Date.parse(session.serverNow) - Date.now());
+  const remaining = () => Math.max(0, Math.ceil((Date.parse(session.deadline!) - Date.now() - offset.current) / 1000));
+  const [seconds, setSeconds] = useState(remaining);
+  const timerClass = seconds <= 60 ? 'text-red-600' : seconds <= 180 ? 'text-amber-600' : 'text-gray-900';
+  const pending = useRef(false), expiryStarted = useRef(false), mounted = useRef(true);
+  const reconnectButton = useRef<HTMLButtonElement>(null);
+  const cameraBlocked = !media.camera && !expired && session.status === 'in_progress';
   useEffect(() => {
-    const setupMedia = async () => {
-      try {
-        const activeStream = await navigator.mediaDevices.getUserMedia({ 
-          video: true, 
-          audio: true 
-        });
-        setStream(activeStream);
-        if (userVideoRef.current) {
-          userVideoRef.current.srcObject = activeStream;
-        }
-      } catch (err) {
-        console.error("Camera access denied in live view");
-      }
-    };
-    setupMedia();
-    return () => {
-      if (stream) stream.getTracks().forEach(t => t.stop());
-      window.speechSynthesis.cancel(); // Stop speaking on unmount
-    };
-  }, []);
-
-  // Timer (Auto end at 15 minutes = 900 seconds)
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setTimer(prev => {
-        if (prev >= 900) {
-          clearInterval(interval);
-          return 900;
-        }
-        return prev + 1;
-      });
-    }, 1000);
-    return () => clearInterval(interval);
-  }, []);
-
-  useEffect(() => {
-    if (timer >= 900) {
-      handleEndCall();
-    }
-  }, [timer]);
-
-  const formatTime = (seconds: number) => {
-    const m = Math.floor(seconds / 60).toString().padStart(2, '0');
-    const s = (seconds % 60).toString().padStart(2, '0');
-    return `${m}:${s}`;
+    if (!cameraBlocked) return;
+    media.stopListening(); media.stopPlayback();
+    reconnectButton.current?.focus();
+  }, [cameraBlocked]);
+  const draftChain = useRef<Promise<any>>(Promise.resolve());
+  sessionRef.current = session; answerRef.current = answer;
+  const saveDraft = (questionId: string, text: string) => {
+    const task = draftChain.current.catch(() => {}).then(() => api.draft(session.id, questionId, text));
+    draftChain.current = task; return task;
   };
-
-  // Speak function
-  const speak = (text: string) => {
-    setIsAiSpeaking(true);
-    setAiMessage(text);
-    setConversation(prev => [...prev, { sender: 'ai', text }]);
-    
-    window.speechSynthesis.cancel();
-    
-    const utterance = new SpeechSynthesisUtterance(text);
-    const voices = window.speechSynthesis.getVoices();
-    const preferredVoice = voices.find(v => v.name.includes("Google UK English Male") || v.name.includes("Microsoft Mark")) || voices[0];
-    if (preferredVoice) utterance.voice = preferredVoice;
-    
-    utterance.onend = () => {
-      setIsAiSpeaking(false);
-      if (stepIndex < script.length - 1) {
-        startListening();
-      } else {
-        setTimeout(() => handleEndCall(), 3000);
-      }
-    };
-    
-    window.speechSynthesis.speak(utterance);
+  const finish = async (atExpiry = false) => {
+    if (pending.current) return;
+    pending.current = true; setBusy(true); setError(''); media.stop();
+    try {
+      const currentQuestion = sessionRef.current.questions.find(q => !sessionRef.current.answers.some(a => a.questionId === q.questionId));
+      if (!atExpiry && currentQuestion) await saveDraft(currentQuestion.questionId, answerRef.current);
+      const result = await api.post<Session>(`/sessions/${session.id}/finish`, { questionId: currentQuestion?.questionId, text: answerRef.current });
+      if (mounted.current) onUpdate(result);
+    } catch (e) { if (mounted.current) setError(errorMessage(e)); }
+    finally { pending.current = false; if (mounted.current) setBusy(false); }
   };
-
-  // Start interview when ready
   useEffect(() => {
-    const timer = setTimeout(() => {
-      speak(script[0].text);
-    }, 1500);
+    mounted.current = true;
+    return () => { mounted.current = false; media.stop(); };
+  }, []);
+  useEffect(() => {
+    media.stopListening(); media.stopPlayback();
+    const draft = session.draft && session.draft.questionId === question?.questionId ? session.draft.text : '';
+    setAnswer(draft); answerRef.current = draft;
+  }, [question?.questionId]);
+  useEffect(() => {
+    if (!question || expired) return;
+    setSaveState('Saving…');
+    const timer = window.setTimeout(() => {
+      saveDraft(question.questionId, answer).then(() => { if (mounted.current) setSaveState('Saved'); }).catch(() => { if (mounted.current) setSaveState('Not saved — reconnect to save your text'); });
+    }, 400);
     return () => clearTimeout(timer);
+  }, [answer, question?.questionId, expired]);
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      const left = remaining(); setSeconds(left);
+      if (left === 0 && !expiryStarted.current && !pending.current) {
+        expiryStarted.current = true; setExpired(true); finish(true);
+      }
+    }, 250);
+    return () => clearInterval(timer);
   }, []);
-
-  // Listen function
-  const startListening = () => {
-    if (isMuted) {
-      setTimeout(() => processUserAnswer(""), 4000);
-      return;
-    }
-
-    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-      setTimeout(() => processUserAnswer("I would check the system logs and API payload."), 4000);
-      return;
-    }
-
-    const recognition = new SpeechRecognition();
-    recognition.continuous = false;
-    recognition.interimResults = true;
-    
-    let localTranscript = '';
-    
-    recognition.onstart = () => {
-      setIsListening(true);
-      setUserTranscript("");
+  useEffect(() => {
+    const reconnect = async () => {
+      if (pending.current) return;
+      try {
+        const current = await api.get<Session>(`/sessions/${session.id}`);
+        if (!mounted.current) return;
+        offset.current = Date.parse(current.serverNow) - Date.now();
+        if (current.status !== 'in_progress' || current.answers.length > sessionRef.current.answers.length) onUpdate(current);
+        else if (question && answerRef.current) await saveDraft(question.questionId, answerRef.current);
+        setError('');
+      } catch { if (mounted.current) setError('Reconnecting — the timer continues. Keep this page open to retain unsaved text.'); }
     };
-
-    recognition.onresult = (event: any) => {
-      let finalTranscript = '';
-      for (let i = event.resultIndex; i < event.results.length; ++i) {
-        if (event.results[i].isFinal) {
-          finalTranscript += event.results[i][0].transcript;
-          localTranscript += event.results[i][0].transcript;
-        } else {
-          setUserTranscript(localTranscript + event.results[i][0].transcript); 
-        }
-      }
-      if (finalTranscript) {
-        setUserTranscript(finalTranscript);
-      }
-    };
-
-    recognition.onerror = (event: any) => {
-      console.error("Speech recognition error", event.error);
-      setIsListening(false);
-      processUserAnswer(localTranscript || "Could not hear clearly.");
-    };
-
-    recognition.onend = () => {
-      setIsListening(false);
-      processUserAnswer(localTranscript);
-    };
-
+    window.addEventListener('online', reconnect);
+    const timer = window.setInterval(reconnect, 12000);
+    return () => { clearInterval(timer); window.removeEventListener('online', reconnect); };
+  }, [question?.questionId]);
+  const submit = async (skipped: boolean) => {
+    if (!question || pending.current || remaining() === 0 || !media.isCameraUsable()) return;
+    pending.current = true; setBusy(true); setError(''); media.stopListening(); media.stopPlayback();
     try {
-      recognition.start();
-    } catch (e) {
-      setIsListening(false);
-      processUserAnswer("I would check the logs."); 
-    }
+      await draftChain.current.catch(() => {});
+      if (!media.isCameraUsable() || remaining() === 0) return;
+      const current = await api.post<Session>(`/sessions/${session.id}/answers`, { questionId: question.questionId, text: skipped ? '' : answerRef.current, skipped });
+      onUpdate(current);
+    } catch (e) { setError(errorMessage(e)); }
+    finally { pending.current = false; setBusy(false); }
   };
-
-  const processUserAnswer = (answer: string) => {
-    setIsAnalyzing(true);
-    setConversation(prev => [...prev, { sender: 'user', text: answer || "(No answer detected)" }]);
-    
-    setTimeout(() => {
-      setIsAnalyzing(false);
-      setUserTranscript("");
-      const nextStep = stepIndex + 1;
-      setStepIndex(nextStep);
-      speak(script[nextStep].text);
-    }, 2000);
-  };
-
-  const handleEndCall = async () => {
-    if (stream) stream.getTracks().forEach(t => t.stop());
-    window.speechSynthesis.cancel();
-    
-    setIsAnalyzingInterview(true);
-    setEvaluationError(false);
-    
-    try {
-      const res = await httpRequest.post(`/api/ai/interview/evaluate`, {
-        transcript: conversation,
-        duration: formatTime(timer)
-      });
-      
-      setIsAnalyzingInterview(false);
-      onEnd({
-        duration: formatTime(timer),
-        ...res.data.evaluation
-      });
-    } catch (error) {
-      console.error("Failed to evaluate interview:", error);
-      setIsAnalyzingInterview(false);
-      setEvaluationError(true);
-    }
-  };
-
-  if (isAnalyzingInterview) {
-    return (
-      <div className="w-full min-h-screen bg-now-background flex flex-col items-center justify-center p-4 relative font-sans">
-        <div className="w-full max-w-[340px] bg-white rounded-[16px] p-8 shadow-[0_4px_24px_rgba(0,0,0,0.04)] border border-[#f0f0f0] flex flex-col items-center justify-center text-center mx-auto space-y-4">
-          <Loader2 className="w-10 h-10 text-now-primary animate-spin" />
-          <h2 className="text-xl font-bold text-[#191b1f]">Analyzing your interview...</h2>
-          <p className="text-sm text-gray-500">Motu is reviewing your responses.</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (evaluationError) {
-    return (
-      <div className="w-full min-h-screen bg-now-background flex flex-col items-center justify-center p-4 relative font-sans">
-        <div className="w-full max-w-[340px] bg-white rounded-[16px] p-8 shadow-[0_4px_24px_rgba(0,0,0,0.04)] border border-[#f0f0f0] flex flex-col items-center justify-center text-center mx-auto space-y-4">
-          <AlertCircle className="w-10 h-10 text-red-500" />
-          <h2 className="text-xl font-bold text-[#191b1f]">Evaluation Failed</h2>
-          <p className="text-sm text-gray-500">There was a problem analyzing your interview. Please try again.</p>
-          <button 
-            onClick={handleEndCall}
-            className="mt-4 w-full bg-now-primary hover:bg-now-accent text-white font-bold py-3 rounded-full transition-all text-[15px]"
-          >
-            Retry Analysis
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="w-full min-h-screen bg-now-background flex flex-col items-center justify-center py-4 px-4 sm:p-8 relative font-sans overflow-y-auto">
-      <div className="w-full max-w-[340px] bg-white rounded-[24px] p-4 shadow-[0_4px_24px_rgba(0,0,0,0.04)] border border-[#f0f0f0] flex flex-col gap-3 mx-auto">
-        
-        {/* Top: AI Avatar */}
-        <div className="w-full aspect-square max-h-[220px] bg-[#f8f9fe] border-[1.5px] border-[#e0e7ff] rounded-[20px] relative flex items-center justify-center overflow-hidden">
-          {/* Generic blob/avatar shape for AI */}
-          <div className="w-24 h-24 bg-gray-200 rounded-[40%_60%_70%_30%/40%_50%_60%_50%] transform -rotate-12"></div>
-          
-          {/* Audio Indicator */}
-          <div className={`absolute bottom-3 left-3 w-10 h-10 rounded-full bg-[#6366f1] text-white flex items-center justify-center shadow-md ${isAiSpeaking ? 'animate-pulse' : ''}`}>
-             <Volume2 className="w-5 h-5" />
+  return <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+    <section className="space-y-4 rounded-2xl border border-gray-200 bg-white p-4 sm:p-5">
+      <div className="flex items-center justify-between gap-4"><p className="text-sm text-gray-600">{session.moduleTitle} · {session.difficulty}</p><div className="flex items-center gap-2"><span aria-live="polite" className="text-xs font-semibold text-red-600">{seconds > 0 && seconds <= 10 ? 'Submitting soon' : ''}</span><time className={`text-xl font-bold tabular-nums ${timerClass}`} aria-label={`Time remaining${seconds <= 180 ? ', ending soon' : ''}`}>{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}</time></div></div>
+      <p className="text-sm font-semibold text-now-primary">{question ? `Question ${session.answers.length + 1} of ${session.questions.length}` : 'All questions submitted'}</p>
+      <progress className="w-full accent-now-primary" value={session.answers.length} max={session.questions.length} aria-label="Questions submitted" />
+      {error && <p role="alert" className="p-3 bg-amber-50 text-amber-900 rounded-xl">{error}</p>}
+      <div className={cameraBlocked ? 'relative min-h-[440px]' : 'relative'}>
+      <fieldset disabled={cameraBlocked} className="min-w-0 space-y-5">
+      {expired ? <div className="space-y-3"><h2 className="text-xl font-bold">Time is up</h2><p>The latest saved answer text is preserved. Unsaved text below is kept here for you to copy; late answers cannot be submitted.</p><textarea aria-label="Unsaved answer text" readOnly value={answer} className="w-full rounded-md border border-gray-300 p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-now-primary focus-visible:ring-offset-2" /><button className={primary} aria-busy={busy} disabled={busy} onClick={() => finish(true)}>{busy ? 'Finalizing…' : 'Retry finalizing'}</button></div> : question ? <>
+        <h2 className="text-2xl font-semibold leading-relaxed">{question.question}</h2>
+        <div className="flex flex-wrap gap-2"><button className={button} aria-busy={media.speaking} disabled={busy || cameraBlocked || media.speaking} onClick={() => media.readAloud(question.question)}>{media.speaking ? 'Reading question…' : 'Read question aloud'}</button><button className={button} aria-busy={media.speechState === 'Connecting'} aria-pressed={media.speechState === 'Listening'} disabled={busy || cameraBlocked || media.speaking || media.speechState === 'Listening' || !media.supported} onClick={() => media.listen(answerRef.current, setAnswer)}>{media.speechState === 'Connecting' ? 'Connecting microphone…' : media.speechState === 'Listening' ? 'Listening…' : 'Listen'}</button><button className={button} aria-pressed={false} disabled={busy || media.speechState !== 'Listening'} onClick={media.stopListening}>Stop listening</button></div>
+        <p role="status" className="text-sm text-gray-600">{media.speaking ? 'Reading question — listening is paused. Select Listen when ready.' : media.speechState}</p>
+        <p className="text-xs text-gray-500">Please use headphones or speakers so you can hear the questions clearly.</p>
+        <label className="block font-semibold" htmlFor="interview-answer">Your answer <span className="font-normal text-gray-500">— review and correct before submitting</span></label>
+        <textarea id="interview-answer" value={answer} maxLength={12000} disabled={busy || cameraBlocked} onFocus={media.stopListening} onChange={e => { if (media.isCameraUsable()) setAnswer(e.target.value); }} rows={5} className="h-36 w-full resize-y rounded-md border border-gray-300 p-3 leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-now-primary focus-visible:ring-offset-2 lg:h-28" placeholder="Type here or select Listen to speak…" />
+        {media.interim && <div className="border-l-2 border-now-primary pl-3 text-gray-500 italic"><span className="text-xs block not-italic">Interim speech — not yet saved</span>{media.interim}</div>}
+        <p className="text-xs text-gray-600">{saveState} · {answer.length}/12000 characters</p>
+        <div className="flex flex-wrap gap-3"><button className={primary} aria-busy={busy} disabled={busy || !answer.trim()} onClick={() => submit(false)}>{busy ? 'Submitting answer…' : 'Submit answer & Next'}</button><button className={button} aria-busy={busy} disabled={busy} onClick={() => submit(true)}>{busy ? 'Saving…' : 'Skip'}</button></div>
+      </> : <div className="space-y-4"><p>You have reached the end of your question set.</p><button className={primary} disabled={busy} onClick={() => finish()}>Finish and view report</button></div>}
+      </fieldset>
+      {cameraBlocked && <div role="region" aria-labelledby="camera-reconnect-title" className="absolute inset-0 z-10 flex items-center justify-center rounded-xl bg-white/95 p-3">
+        <div className="w-full max-w-md space-y-3 rounded-lg border border-gray-300 bg-white p-4">
+          <h2 id="camera-reconnect-title" className="text-lg font-semibold">Reconnect your camera to continue</h2>
+          <p className="text-sm text-gray-700">Your answer is preserved. The interview timer continues while your camera is unavailable.</p>
+          {media.cameraError && <p role="status" className="text-sm text-gray-700">{media.cameraError}</p>}
+          <div className="flex flex-wrap gap-2">
+            <button ref={reconnectButton} className={primary} disabled={busy || media.cameraState === 'starting'} onClick={media.toggleCamera}>{media.cameraState === 'starting' ? 'Connecting camera…' : 'Enable camera'}</button>
+            <button className={button} disabled={busy} onClick={() => setConfirmEnd(true)}>End interview</button>
           </div>
         </div>
-
-        {/* Bottom: User Video */}
-        <div className="w-full aspect-square max-h-[220px] bg-gray-200 rounded-[20px] overflow-hidden relative shadow-inner">
-          <video 
-            ref={userVideoRef}
-            autoPlay 
-            playsInline 
-            muted
-            className="w-full h-full object-cover transform scale-x-[-1]"
-          />
-          {isListening && (
-            <div className="absolute top-4 right-4 bg-now-primary rounded-full w-3 h-3 animate-pulse border-2 border-white shadow-sm" />
-          )}
-        </div>
-
-        {/* Controls */}
-        <div className="pt-2">
-          <div className="flex justify-between items-center mb-4">
-            <button className="w-12 h-12 rounded-full bg-[#191b1f] flex items-center justify-center hover:bg-gray-800 transition-colors shadow-sm">
-              <MoreHorizontal className="w-6 h-6 text-white" />
-            </button>
-            <div className="px-4 py-2 bg-now-primary/10 text-now-primary font-bold text-sm rounded-full flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-now-primary animate-pulse"></div>
-              {formatTime(timer)}
-            </div>
-          </div>
-          
-          <button 
-            onClick={handleEndCall}
-            className="w-full bg-[#ef233c] hover:bg-[#d90429] text-white font-bold py-3.5 rounded-full transition-all shadow-[0_4px_14px_0_rgba(239,35,60,0.39)] hover:shadow-[0_6px_20px_rgba(239,35,60,0.23)] text-[16px]"
-          >
-            End call
-          </button>
-        </div>
-
+      </div>}
       </div>
-    </div>
-  );
+    </section>
+    <aside className="min-w-0 space-y-3"><div className="space-y-3 rounded-xl border border-gray-200 bg-white p-3"><CameraPreview media={media} inProgress={session.status === 'in_progress' && !expired && remaining() > 0} elapsed={elapsedInterviewSeconds(session.deadline, session.duration, Date.now() + offset.current)} />{media.cameraError && !cameraBlocked && <p className="text-sm">{media.cameraError}</p>}</div>
+      <p className="text-sm text-gray-600">The timer continues if you disconnect or leave. Submitted answers and saved drafts are restored when you return.</p>
+      {!cameraBlocked && <button className={button + ' w-full'} disabled={busy || expired} onClick={() => setConfirmEnd(true)}>End interview</button>}
+      {confirmEnd && <section role="alertdialog" aria-labelledby="end-title" className="space-y-3 rounded-md border border-amber-300 bg-white p-4"><h2 id="end-title" className="font-bold">End this interview early?</h2><p className="text-sm">Your current answer will be saved. Remaining questions will be marked Not answered.</p><button className={primary} aria-busy={busy} disabled={busy} onClick={() => finish()}>{busy ? 'Saving interview…' : 'End and save'}</button><button className={button} disabled={busy} onClick={() => setConfirmEnd(false)}>Keep practicing</button></section>}
+    </aside>
+  </div>;
 }

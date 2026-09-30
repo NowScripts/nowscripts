@@ -1,116 +1,93 @@
-import React, { useState } from "react";
-import { InterviewSetup } from "./InterviewSetup";
-import { HardwareCheck } from "./HardwareCheck";
-import { DeviceSetup } from "./DeviceSetup";
-import { LiveInterview } from "./LiveInterview";
-import { InterviewReport } from "./InterviewReport";
-import { motion, AnimatePresence } from "framer-motion";
-import { BookOpen, Target, Menu, X, ChevronRight, ArrowLeft, ArrowRight, Sparkles } from "lucide-react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../contexts/Auth';
+import { InterviewSetup } from './InterviewSetup';
+import { DeviceSetup } from './DeviceSetup';
+import { LiveInterview } from './LiveInterview';
+import { InterviewReport } from './InterviewReport';
+import { useInterviewMedia } from './useInterviewMedia';
+import { api, button, primary, Config, Module, Session, errorMessage, useAuthenticatedInterview, cancelInterviewAccessCheck } from './interviewApi';
+import { leaveInterview } from './interviewNavigation';
+
+const localReportDate = (value?: string) => {
+  const date = value ? new Date(value) : null;
+  return date && !Number.isNaN(date.getTime())
+    ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(date)
+    : 'Date unavailable';
+};
+const reportScore = (session: Session) => {
+  const feedback = session.feedback.find(item => item.text.match(/\bScore:\s*(\d+)\s*\/\s*100\b/i));
+  const score = feedback?.text.match(/\bScore:\s*(\d+)\s*\/\s*100\b/i)?.[1];
+  return score ? `Score: ${score}/100` : 'Score pending';
+};
 
 export function AIInterviewWizard() {
-  const [step, setStep] = useState<0 | 1 | 2 | 3 | 4 | 5>(0);
   const navigate = useNavigate();
-  const [config, setConfig] = useState<any>({
-    targetRole: "Developer",
-    experience: "Intermediate",
-    module: "ITSM",
-    difficulty: "Medium",
-    duration: "30 mins",
-    language: "English"
-  });
-  const [results, setResults] = useState<any>(null);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const location = useLocation();
-
-  const handleSetupComplete = (setupConfig: any) => {
-    setConfig(setupConfig);
-    setStep(2);
+  const { isAuthenticated, isLoading } = useAuth();
+  const [access, setAccess] = useState<'checking' | 'authenticated' | 'login' | 'error'>('checking');
+  const [accessRetry, setAccessRetry] = useState(0);
+  const [modules, setModules] = useState<Module[]>([]), [evaluatorReady, setEvaluatorReady] = useState(false);
+  const [session, setSession] = useState<Session | null>(null), [history, setHistory] = useState<Session[]>([]);
+  const [loading, setLoading] = useState(true), [busy, setBusy] = useState(false), [error, setError] = useState('');
+  const media = useInterviewMedia();
+  const pending = useRef(false), requestId = useRef(crypto.randomUUID());
+  const load = async (isCurrent: () => boolean = () => true) => {
+    setLoading(true); setError('');
+    try {
+      const [catalog, saved] = await Promise.all([api.get<{ modules: Module[]; evaluatorReady: boolean }>('/catalog'), api.get<{ sessions: Session[] }>('/sessions')]);
+      if (!isCurrent()) return;
+      setModules(catalog.modules); setEvaluatorReady(catalog.evaluatorReady); setHistory(saved.sessions);
+      const active = saved.sessions.find(s => ['ready', 'in_progress', 'finalizing'].includes(s.status));
+      if (active) {
+        const restored = await api.get<Session>(`/sessions/${active.id}`);
+        if (isCurrent()) setSession(restored);
+      }
+    } catch (e) { if (isCurrent()) setError(errorMessage(e)); }
+    finally { if (isCurrent()) setLoading(false); }
   };
-
-  const handleHardwareComplete = () => {
-    setStep(5);
+  useEffect(() => {
+    if (isLoading) return;
+    let active = true;
+    setAccess('checking'); setSession(null); setHistory([]); setError('');
+    useAuthenticatedInterview();
+    const check = async () => {
+      try {
+        if (!active) return;
+        setAccess(isAuthenticated ? 'authenticated' : 'login');
+        if (isAuthenticated) await load(() => active);
+      } catch (e) { if (active) { setError(errorMessage(e)); setAccess('error'); } }
+    };
+    void check();
+    return () => { active = false; cancelInterviewAccessCheck(); };
+  }, [isAuthenticated, isLoading, accessRetry]);
+  const start = async (config?: Config) => {
+    if (pending.current || !media.isCameraUsable()) return;
+    pending.current = true; setBusy(true); setError('');
+    try {
+      const ready = config ? await api.post<Session>('/sessions', { ...config, requestId: requestId.current }) : session!;
+      setSession(ready);
+      if (ready.status === 'ready' && media.isCameraUsable()) setSession(await api.post<Session>(`/sessions/${ready.id}/start`));
+    } catch (e) { setError(errorMessage(e)); }
+    finally { pending.current = false; setBusy(false); }
   };
-
-  const handleInterviewComplete = (interviewResults: any) => {
-    setResults(interviewResults);
-    setStep(4);
+  const cancel = async () => {
+    setBusy(true);
+    try { await api.post(`/sessions/${session!.id}/cancel`); media.stop(); setSession(null); requestId.current = crypto.randomUUID(); }
+    catch (e) { setError(errorMessage(e)); }
+    finally { setBusy(false); }
   };
-
-  const variants = {
-    initial: { opacity: 0, x: 20 },
-    animate: { opacity: 1, x: 0 },
-    exit: { opacity: 0, x: -20 }
+  const backFromInterview = () => {
+    leaveInterview(session?.status, () => {
+      media.stop(); setSession(null); setError(''); requestId.current = crypto.randomUUID(); void load();
+    }, navigate, window.history.length);
   };
-
-  return (
-    <div className="flex flex-1 h-full min-h-screen overflow-hidden relative bg-now-background text-now-text">
-      
-      {/* Main Content Area */}
-      <div className="flex-1 overflow-y-auto h-screen relative custom-scrollbar flex flex-col">
-
-      <AnimatePresence mode="wait">
-        {step === 0 && (
-          <motion.div key="step0" variants={variants} initial="initial" animate="animate" exit="exit" className="w-full h-full flex items-center justify-center p-6 bg-white overflow-hidden relative">
-            {/* Background Accents based on user screenshot */}
-            <div className="absolute top-0 left-0 w-[400px] h-[400px] bg-now-primary/20 blur-[100px] rounded-full -translate-x-1/2 -translate-y-1/2"></div>
-
-            <div className="max-w-4xl text-center space-y-8 relative z-10">
-              <p className="text-now-primary text-sm md:text-base font-bold tracking-widest uppercase">
-                SAVE TIME AND LET AI SCREEN YOUR PRACTICE
-              </p>
-              
-              <h1 className="text-5xl md:text-6xl lg:text-7xl font-extrabold text-[#111827] tracking-tight leading-tight">
-                AI Interviews for Practice
-              </h1>
-              
-              <p className="text-lg md:text-xl text-gray-500 max-w-2xl mx-auto leading-relaxed">
-                Upgrade your learning experience with AI interviews. Save time. Find hidden gems. Skip the scheduling back-and-forth.
-              </p>
-              
-              <div className="pt-8">
-                <button 
-                  onClick={() => setStep(2)}
-                  className="inline-flex items-center justify-center gap-3 px-10 py-4 text-lg font-bold text-white bg-now-primary hover:bg-now-accent rounded-2xl transition-all duration-300 shadow-[0_4px_14px_0_rgba(255,90,95,0.39)] hover:shadow-[0_6px_20px_rgba(255,90,95,0.23)] hover:-translate-y-0.5"
-                >
-                  Let's Start
-                </button>
-              </div>
-            </div>
-          </motion.div>
-        )}
-
-        {step === 1 && (
-          <motion.div key="step1" variants={variants} initial="initial" animate="animate" exit="exit" className="w-full">
-            <InterviewSetup onNext={handleSetupComplete} />
-          </motion.div>
-        )}
-        
-        {step === 2 && (
-          <motion.div key="step2" variants={variants} initial="initial" animate="animate" exit="exit" className="w-full">
-            <HardwareCheck config={config} onNext={handleHardwareComplete} onBack={() => setStep(0)} />
-          </motion.div>
-        )}
-        
-        {step === 5 && (
-          <motion.div key="step5" variants={variants} initial="initial" animate="animate" exit="exit" className="w-full">
-            <DeviceSetup onNext={() => setStep(3)} onBack={() => setStep(2)} />
-          </motion.div>
-        )}
-        
-        {step === 3 && (
-          <motion.div key="step3" variants={variants} initial="initial" animate="animate" exit="exit" className="w-full absolute inset-0 z-50">
-            <LiveInterview config={config} onEnd={handleInterviewComplete} />
-          </motion.div>
-        )}
-        
-        {step === 4 && (
-          <motion.div key="step4" variants={variants} initial="initial" animate="animate" exit="exit" className="w-full">
-            <InterviewReport results={results} config={config} />
-          </motion.div>
-        )}
-      </AnimatePresence>
-      </div>
-    </div>
-  );
+  return <main className={`min-h-screen bg-now-background px-4 pb-6 text-gray-900 ${isAuthenticated ? 'pt-5' : 'pt-20'}`}><div className="mx-auto max-w-6xl">
+    <header className="mb-5"><button type="button" className="rounded-sm text-sm text-gray-600 transition-colors duration-150 hover:text-gray-950 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-now-primary focus-visible:ring-offset-2 motion-reduce:transition-none" onClick={backFromInterview}>← Back</button><h1 className="mt-3 text-2xl font-semibold tracking-tight">ServiceNow AI Interview</h1><p className="mt-1 text-sm text-gray-600">Choose your practice session. Speak or type your answers.</p></header>
+    {access === 'error' && <div role="alert" className="mb-5 rounded-xl border p-4">{error}<button className={button + ' ml-3'} onClick={() => setAccessRetry(value => value + 1)}>Retry access check</button></div>}
+    {isLoading || access === 'checking' ? <p>Checking sign-in…</p> : (access === 'login' || access === 'error') ? <div className="bg-white border rounded-2xl p-6"><p className="mb-4">Sign in to save your interview and return to your report.</p><Link className={primary} to="/signin/in">Sign in</Link></div> : <>
+      {error && <div role="alert" className="mb-5 rounded-md border border-amber-200 bg-amber-50 p-4">{error} {!session && <button className={button + ' ml-3'} onClick={() => load()}>Retry connection</button>}</div>}
+      {loading ? <p role="status">Loading saved interviews… A cold server may take a moment.</p> : session?.status === 'in_progress' ? <LiveInterview key={session.id} session={session} media={media} onUpdate={setSession} /> : session && ['finalizing', 'completed'].includes(session.status) ? <InterviewReport session={session} onUpdate={setSession} onNew={() => { setSession(null); requestId.current = crypto.randomUUID(); load(); }} /> : session?.status === 'ready' ? <section className="space-y-4 rounded-xl border border-gray-200 bg-white p-5 sm:p-6"><h2 className="text-xl font-bold">Your questions are ready</h2><p>{session.moduleTitle} · {session.difficulty} · {session.duration} minutes. Your timer has not started.</p><DeviceSetup media={media} /><div className="flex flex-col gap-3 sm:flex-row"><button className={primary} aria-busy={busy} disabled={busy || !media.camera} onClick={() => start()}>{busy ? 'Starting interview…' : 'Start prepared interview'}</button><button className={button} disabled={busy} onClick={cancel}>{busy ? 'Cancelling…' : 'Cancel setup'}</button></div></section> : <section className="rounded-xl border border-gray-200 bg-white p-4 sm:p-5"><InterviewSetup modules={modules} evaluatorReady={evaluatorReady} media={media} onNext={start} busy={busy} /></section>}
+      {!session && history.some(s => s.status === 'completed') && <section className="mt-8" aria-labelledby="recent-reports-title"><h2 id="recent-reports-title" className="mb-3">Recent reports</h2><div className="space-y-3">{history.filter(s => s.status === 'completed').map(s => <button key={s.id} className={button + ' w-full justify-between gap-3 text-left'} onClick={() => { media.stop(); setSession(s); }}><span className="min-w-0"><span className="block truncate text-gray-950">{s.moduleTitle}</span><span className="mt-1 block text-sm text-gray-600">{s.duration} minutes · {s.difficulty}</span></span><span className="shrink-0 text-right text-xs text-gray-500"><span className="block text-gray-700">{reportScore(s)}</span><span className="block capitalize">{s.status}</span><time className="block" dateTime={s.updatedAt}>{localReportDate(s.updatedAt)}</time></span></button>)}</div></section>}
+    </>}
+  </div></main>;
 }

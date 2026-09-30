@@ -1,172 +1,85 @@
-import React, { useState } from "react";
-import { 
-  Briefcase, 
-  Settings, 
-  BarChart, 
-  Clock, 
-  Globe, 
-  ChevronRight,
-  Shield,
-} from "lucide-react";
+import { useState } from 'react';
+import { Config, Difficulty, Module } from './interviewApi';
+import { HardwareCheck } from './HardwareCheck';
+import { InterviewMedia } from './useInterviewMedia';
+import { setupControl, selectedControl, setupPrimary } from './setupStyles';
 
-interface InterviewSetupProps {
-  onNext: (config: any) => void;
-}
+export function InterviewSetup({ modules, media, onNext, busy, evaluatorReady }: {
+  modules: Module[]; media: InterviewMedia; onNext: (config: Config) => void; busy: boolean; evaluatorReady: boolean;
+}) {
+  const [moduleId, setModuleId] = useState('');
+  const [duration, setDuration] = useState(10);
+  const [difficulty, setDifficulty] = useState<Difficulty | ''>('Beginner');
+  const selected = modules.find(m => m.id === moduleId);
+  const available = difficulty && selected?.difficulties.includes(difficulty);
+  const disabledReason = busy ? 'Preparing your questions.'
+    : !selected ? 'Choose an available module to continue.'
+    : !difficulty ? 'Select Medium or Hard to continue.'
+    : !available ? `No published ${difficulty.toLowerCase()} questions for this module. Choose another difficulty or module.`
+    : !media.camera ? 'Enable your camera to start the interview.'
+    : '';
 
-export function InterviewSetup({ onNext }: InterviewSetupProps) {
-  const [targetRole, setTargetRole] = useState("Developer");
-  const [experience, setExperience] = useState("Intermediate");
-  const [module, setModule] = useState("ITSM");
-  const [difficulty, setDifficulty] = useState("Medium");
-  const [duration, setDuration] = useState("30 mins");
-  const [language, setLanguage] = useState("English");
-
-  const roles = ["Administrator", "Developer", "Architect", "Business Analyst"];
-  const modules = ["ITSM", "HRSD", "CSM", "ITOM", "SecOps", "App Engine", "CMDB"];
-
-  const handleStart = () => {
-    onNext({
-      targetRole,
-      experience,
-      module,
-      difficulty,
-      duration,
-      language
-    });
+  const changeDuration = (value: number) => {
+    setDuration(value);
+    setDifficulty(current => value === 10 ? 'Beginner' : current === 'Beginner' ? '' : current);
   };
 
-  return (
-    <div className="w-full min-h-[calc(100vh-80px)] bg-white flex flex-col items-center justify-start pt-12 px-6 font-sans">
-      <div className="text-center mb-10 max-w-2xl">
-        <h1 className="text-[32px] font-bold mb-4 text-[#191b1f]">AI Interview Setup</h1>
-        <p className="text-[#5b5e63] text-[16px] leading-relaxed">
-          Configure your mock ServiceNow technical interview. Our AI will dynamically generate a scenario-based interview tailored exactly to your selections.
-        </p>
-      </div>
-
-      <div className="w-full max-w-[500px] bg-white border border-[#f0f0f0] rounded-[16px] p-8 md:p-10 mb-8 shadow-[0_4px_24px_rgba(0,0,0,0.04)]">
-        <h2 className="text-[20px] font-bold text-[#191b1f] mb-8 pb-4">Interview Configuration</h2>
-        
-        <div className="grid grid-cols-1 gap-y-6">
-          {/* Target Role */}
-          <div className="space-y-2">
-            <label className="flex items-center text-[14px] font-semibold text-[#5b5e63]">
-              <Briefcase className="w-4 h-4 mr-2 text-now-primary" />
-              Target Role
-            </label>
-            <select 
-              value={targetRole}
-              onChange={(e) => setTargetRole(e.target.value)}
-              className="w-full bg-white border border-[#e2e2e2] rounded-[12px] px-4 py-3.5 text-[#191b1f] font-medium text-[15px] hover:border-gray-400 focus:ring-2 focus:ring-now-primary focus:border-transparent outline-none transition-all appearance-none cursor-pointer shadow-sm"
-              style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%235b5e63'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E")`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 1rem center', backgroundSize: '1.2em' }}
-            >
-              {roles.map(r => <option key={r} value={r}>{r}</option>)}
-            </select>
-          </div>
-
-          {/* Module */}
-          <div className="space-y-2">
-            <label className="flex items-center text-[14px] font-semibold text-[#5b5e63]">
-              <Settings className="w-4 h-4 mr-2 text-now-primary" />
-              Primary Module
-            </label>
-            <select 
-              value={module}
-              onChange={(e) => setModule(e.target.value)}
-              className="w-full bg-white border border-[#e2e2e2] rounded-[12px] px-4 py-3.5 text-[#191b1f] font-medium text-[15px] hover:border-gray-400 focus:ring-2 focus:ring-now-primary focus:border-transparent outline-none transition-all appearance-none cursor-pointer shadow-sm"
-              style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%235b5e63'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E")`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 1rem center', backgroundSize: '1.2em' }}
-            >
-              {modules.map(m => <option key={m} value={m}>{m}</option>)}
-            </select>
-          </div>
-
-          {/* Experience */}
-          <div className="space-y-2">
-            <label className="flex items-center text-[14px] font-semibold text-[#5b5e63]">
-              <Shield className="w-4 h-4 mr-2 text-green-500" />
-              Experience Level
-            </label>
-            <select 
-              value={experience}
-              onChange={(e) => setExperience(e.target.value)}
-              className="w-full bg-white border border-[#e2e2e2] rounded-[12px] px-4 py-3.5 text-[#191b1f] font-medium text-[15px] hover:border-gray-400 focus:ring-2 focus:ring-now-primary focus:border-transparent outline-none transition-all appearance-none cursor-pointer shadow-sm"
-              style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%235b5e63'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E")`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 1rem center', backgroundSize: '1.2em' }}
-            >
-              <option value="Beginner">Beginner (0-1 Years)</option>
-              <option value="Intermediate">Intermediate (1-3 Years)</option>
-              <option value="Advanced">Advanced (3-5 Years)</option>
-              <option value="Expert">Expert (5+ Years)</option>
-            </select>
-          </div>
-
-          {/* Difficulty */}
-          <div className="space-y-2">
-            <label className="flex items-center text-[14px] font-semibold text-[#5b5e63]">
-              <BarChart className="w-4 h-4 mr-2 text-red-500" />
-              Difficulty
-            </label>
-            <select 
-              value={difficulty}
-              onChange={(e) => setDifficulty(e.target.value)}
-              className="w-full bg-white border border-[#e2e2e2] rounded-[12px] px-4 py-3.5 text-[#191b1f] font-medium text-[15px] hover:border-gray-400 focus:ring-2 focus:ring-now-primary focus:border-transparent outline-none transition-all appearance-none cursor-pointer shadow-sm"
-              style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%235b5e63'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E")`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 1rem center', backgroundSize: '1.2em' }}
-            >
-              <option value="Easy">Easy (Standard Concepts)</option>
-              <option value="Medium">Medium (Scenario Based)</option>
-              <option value="Hard">Hard (Debugging & Edge Cases)</option>
-              <option value="Extreme">Extreme (Architectural Design)</option>
-            </select>
-          </div>
-
-          {/* Duration */}
-          <div className="space-y-2">
-            <label className="flex items-center text-[14px] font-semibold text-[#5b5e63]">
-              <Clock className="w-4 h-4 mr-2 text-yellow-500" />
-              Duration
-            </label>
-            <select 
-              value={duration}
-              onChange={(e) => setDuration(e.target.value)}
-              className="w-full bg-white border border-[#e2e2e2] rounded-[12px] px-4 py-3.5 text-[#191b1f] font-medium text-[15px] hover:border-gray-400 focus:ring-2 focus:ring-now-primary focus:border-transparent outline-none transition-all appearance-none cursor-pointer shadow-sm"
-              style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%235b5e63'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E")`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 1rem center', backgroundSize: '1.2em' }}
-            >
-              <option value="15 mins">15 mins (Quick Screen)</option>
-              <option value="30 mins">30 mins (Standard)</option>
-              <option value="45 mins">45 mins (Deep Dive)</option>
-              <option value="60 mins">60 mins (Full Round)</option>
-            </select>
-          </div>
-
-          {/* Language */}
-          <div className="space-y-2">
-            <label className="flex items-center text-[14px] font-semibold text-[#5b5e63]">
-              <Globe className="w-4 h-4 mr-2 text-cyan-500" />
-              Voice Language
-            </label>
-            <select 
-              value={language}
-              onChange={(e) => setLanguage(e.target.value)}
-              className="w-full bg-white border border-[#e2e2e2] rounded-[12px] px-4 py-3.5 text-[#191b1f] font-medium text-[15px] hover:border-gray-400 focus:ring-2 focus:ring-now-primary focus:border-transparent outline-none transition-all appearance-none cursor-pointer shadow-sm"
-              style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%235b5e63'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E")`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 1rem center', backgroundSize: '1.2em' }}
-            >
-              <option value="English">English</option>
-              <option value="Spanish">Spanish</option>
-              <option value="French">French</option>
-              <option value="German">German</option>
-            </select>
-          </div>
+  return <div>
+    <div className="grid gap-6 md:grid-cols-2 md:gap-8">
+      <section aria-label="Interview settings" className="min-w-0 space-y-5">
+        <div>
+          <label htmlFor="interview-module" className="mb-2 block text-sm font-semibold">ServiceNow module</label>
+          <select id="interview-module" value={moduleId} disabled={busy}
+            onChange={event => setModuleId(event.target.value)} aria-describedby="module-availability"
+            className={setupControl + ' w-full min-w-0 !font-normal pr-8'}>
+            <option value="" disabled>Choose a ServiceNow module</option>
+            {modules.map(module => <option key={module.id} value={module.id} disabled={!module.difficulties.length}>
+              {module.title}{!module.difficulties.length ? ' — Unavailable' : ''}
+            </option>)}
+          </select>
+          <p id="module-availability" className="mt-2 text-xs leading-relaxed text-gray-600">
+            {modules.some(module => module.difficulties.length)
+              ? 'Modules without published questions are unavailable.'
+              : 'No published question banks are available yet.'}
+          </p>
         </div>
-
-        <div className="flex justify-end mt-10">
-          <button 
-            onClick={handleStart}
-            className="flex items-center justify-center gap-2 bg-now-primary hover:bg-now-accent text-white px-8 h-[48px] rounded-[100px] font-bold text-[16px] transition-all w-full md:w-auto"
-          >
-            Continue to Tech Check
-            <ChevronRight className="w-5 h-5" />
-          </button>
+        <fieldset disabled={busy}>
+          <legend className="mb-2 text-sm font-semibold">Duration</legend>
+          <div className="grid grid-cols-3 gap-2">
+            {[10, 15, 30].map(value => <button key={value} type="button"
+              className={(duration === value ? selectedControl : setupControl) + ' !px-2'}
+              aria-pressed={duration === value} onClick={() => changeDuration(value)}>{value} minutes</button>)}
+          </div>
+        </fieldset>
+        {duration === 10 ? <p className="text-sm font-medium text-gray-700">Quick practice · Beginner</p>
+          : <fieldset disabled={busy}>
+            <legend className="mb-2 text-sm font-semibold">Difficulty</legend>
+            <div className="grid grid-cols-2 gap-2">
+              {(['Medium', 'Hard'] as const).map(value => <button key={value} type="button"
+                className={difficulty === value ? selectedControl : setupControl}
+                aria-pressed={difficulty === value} onClick={() => setDifficulty(value)}>{value}</button>)}
+            </div>
+          </fieldset>}
+      </section>
+      <HardwareCheck media={media} />
+    </div>
+    <div className="mt-5 border-t border-gray-200 pt-4">
+      {!evaluatorReady && <p className="mb-3 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+        AI feedback is not configured. Answers can be saved; feedback will need a retry after configuration.
+      </p>}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0 text-sm leading-relaxed">
+          <p id="interview-start-reason" role="status" className={disabledReason ? 'text-gray-700' : 'text-gray-600'}>
+            {disabledReason || 'Your timer starts after the questions are ready.'}
+          </p>
+          <p className="mt-1 text-xs text-gray-500">Independent practice, not an official ServiceNow assessment.</p>
         </div>
+        <button type="button" disabled={Boolean(disabledReason)} aria-describedby="interview-start-reason"
+          className={setupPrimary + ' w-full shrink-0 sm:w-auto sm:min-w-[160px]'}
+          onClick={() => { if (!disabledReason && difficulty && media.isCameraUsable()) onNext({ moduleId, duration, difficulty }); }}>
+          {busy ? 'Preparing…' : 'Start interview'}
+        </button>
       </div>
     </div>
-  );
+  </div>;
 }

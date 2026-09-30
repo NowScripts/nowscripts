@@ -12,6 +12,7 @@ import ActivityLog from "../models/activity_log";
 import { JWTPayload } from "../middlewares/auth";
 import ServerError from "../utils/ServerError";
 import bcrypt from "bcryptjs";
+import { avatarUrl } from "../utils/avatarUrl";
 import otpGenerator from "otp-generator";
 import { sendOTP } from "../utils/mailer";
 
@@ -259,7 +260,7 @@ export const me = asyncHandler(async (req, res) => {
     return;
   }
 
-  const user = await User.findById(userId).select("-password");
+  const user = await User.findById(userId).select("name username email bio role lists isActive updatedAt");
 
   if (!user) {
     res.status(401).json({
@@ -280,7 +281,8 @@ export const me = asyncHandler(async (req, res) => {
       _id: user._id,
       name: user.name,
       email: user.email,
-      avatar: user.avatar,
+      avatar: avatarUrl(req.get("host"), user),
+      username: user.username,
       bio: user.bio,
       role: user.role,
       list: user.lists,

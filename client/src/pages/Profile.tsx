@@ -21,43 +21,28 @@ export default function Profile() {
 
  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
- const { data, refetch, isLoading } = useQuery(
+ const { data, refetch, isLoading, isError } = useQuery(
  ["userProfile", username],
- () => {
-    if ((username === "nowadmin" || username === "local_admin_123") && window.location.hostname === "localhost") {
-      return Promise.resolve({
-        data: {
-          _id: "nowadmin",
-          name: "Now Admin",
-          username: "nowadmin",
-          avatar: "https://api.dicebear.com/7.x/adventurer/svg?seed=Admin",
-          bio: "Super Admin of NowScripts platform.",
-          email: "nowadmin@gmail.com",
-          location: "Localhost",
-          currentLearningTrack: "Fullstack Development"
-        }
-      } as any);
-    }
-    return httpRequest.get(`${url}/user/${username}`);
- },
+ ({ signal }) => httpRequest.get(`${url}/user/${encodeURIComponent(username || "")}`, { signal, timeout: 15000 }),
  {
-   retry: 1,
+   retry: false,
    onSuccess: (data: any) => {
      document.title = `${data.data.name} (@${data.data.username || username}) - NowScripts`;
      // If user navigated via /user/:id and it has a username, redirect
      if (location.pathname.startsWith('/user/')) {
-       navigate(`/profile/${data.data.username || data.data._id}`, { replace: true });
+       navigate(`/profile/${encodeURIComponent(data.data.username || data.data._id)}`, { replace: true });
      }
    },
-   onError: (error: any) => {
-     navigate('/404', { replace: true });
-   }
+
  }
  );
 
- useEffect(() => {
- refetch();
- }, [username, refetch]);
+ if (isError) {
+   return <div role="alert" className="flex flex-col items-center justify-center min-h-[70vh] gap-4">
+     <p>Unable to load this profile.</p>
+     <button onClick={() => refetch()} className="text-now-primary">Retry profile</button>
+   </div>;
+ }
 
  if (isLoading || !data?.data) {
  return (
@@ -336,7 +321,7 @@ export default function Profile() {
  </div>
 
  {isEditModalOpen && (
- <EditProfileModal profile={profile} onClose={() => setIsEditModalOpen(false)} refetch={refetch} />
+ <EditProfileModal profile={profile} onClose={() => setIsEditModalOpen(false)} />
  )}
  </div>
  );

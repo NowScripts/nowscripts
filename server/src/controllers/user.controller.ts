@@ -1,13 +1,14 @@
 import asyncHandler from "express-async-handler";
 import User from "../models/user";
 import ServerError from "../utils/ServerError";
+import { avatarUrl } from "../utils/avatarUrl";
 
 import env from "../utils/envalid";
 import { v2 as cloudinary } from "cloudinary";
 
 export const editUser = asyncHandler(async (req, res, next) => {
   const { userId } = req;
-  const user = await User.findOne({ _id: userId });
+  const user = await User.findOne({ _id: userId }).select("_id");
   if (!user) throw new ServerError(400, "User doesn't exist");
 
   if (req.body.avatar && req.body.avatar.startsWith("data:image")) {
@@ -22,8 +23,13 @@ export const editUser = asyncHandler(async (req, res, next) => {
     }
   }
 
-  const updatedRef = await User.updateOne({ _id: userId }, req.body);
-  res.send({ success: updatedRef.modifiedCount == 1 });
+  const editable = ['name', 'username', 'avatar', 'bio', 'location', 'college', 'currentRole',
+    'currentLearningTrack', 'aboutMe', 'skills', 'socialLinks', 'servicenow', 'privacy', 'careerProfile'];
+  const changes = Object.fromEntries(editable.filter(key => req.body[key] !== undefined).map(key => [key, req.body[key]]));
+  const updated = await User.findOneAndUpdate({ _id: userId }, { $set: changes }, { new: true, runValidators: true })
+    .select('-password -googleId -avatar');
+  if (!updated) throw new ServerError(404, "User doesn't exist");
+  res.send({ success: true, user: { ...updated.toObject(), avatar: avatarUrl(req.get("host"), updated) } });
 });
 
 export const deleteUser = asyncHandler(async (req, res, next) => {
@@ -135,12 +141,12 @@ export const getUser = asyncHandler(async (req, res, next) => {
   
   let user;
   if (mongoose.Types.ObjectId.isValid(userId)) {
-    user = await User.findOne({ _id: userId });
+    user = await User.findOne({ _id: userId }).select("-password -googleId -avatar");
   }
   
   if (!user) {
     // Fallback to username
-    user = await User.findOne({ username: userId });
+    user = await User.findOne({ username: userId }).select("-password -googleId -avatar");
   }
   
   if (!user) throw new ServerError(400, "User doesn't exist");
@@ -151,7 +157,25 @@ export const getUser = asyncHandler(async (req, res, next) => {
     await user.save();
   }
   
-  res.json(user);
+  res.json({ ...user.toObject(), avatar: avatarUrl(req.get("host"), user) });
+});
+
+// Public like the existing profile endpoint; the response contains only the image.
+export const getAvatar = asyncHandler(async (req, res) => {
+  if (!/^[a-fA-F0-9]{24}$/.test(req.params.userId)) throw new ServerError(404, "Image not found");
+  const user = await User.findById(req.params.userId).select("avatar").lean();
+  if (!user) throw new ServerError(404, "Image not found");
+  const avatar = user.avatar || "";
+  const match = /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=\s]+)$/.exec(avatar);
+  res.setHeader("Cache-Control", "public, max-age=3600");
+  res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+  if (match) {
+    res.type(match[1]).send(Buffer.from(match[2], "base64"));
+  } else if (/^https?:\/\//i.test(avatar)) {
+    res.redirect(avatar);
+  } else {
+    res.type("image/svg+xml").send('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#e2e8f0"/><circle cx="32" cy="24" r="12" fill="#94a3b8"/><path d="M8 64a24 24 0 0 1 48 0" fill="#94a3b8"/></svg>');
+  }
 });
 
 export const getUserIntrests = asyncHandler(async (req, res, next) => {
