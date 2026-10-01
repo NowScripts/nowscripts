@@ -90,7 +90,7 @@ export default function SignInBox({ message, typeOfLogin }: SignInBoxType) {
       <div className="w-[95%] sm:w-full max-w-[420px] mx-auto flex flex-col items-center gap-4 py-12 md:py-16 bg-white rounded-2xl px-6" style={{ boxShadow: "0px 4px 24px rgba(0,0,0,0.06)" }}>
         <BrandIconOnly className="mb-2 h-12 md:h-14" />
         <p className="font-serif text-xl md:text-2xl mb-8 text-center text-red-500 font-medium">
-          we have low storage sorry
+          Sign-in is temporarily unavailable. Please try again later.
         </p>
       </div>
     );

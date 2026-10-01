@@ -12,6 +12,14 @@ export interface Session extends Config {
   feedback: { questionId: string; text: string; status: string }[];
 }
 export interface Module { id: string; title: string; difficulties: Difficulty[] }
+export interface InterviewEligibility {
+  allowed: boolean;
+  isAdmin: boolean;
+  normalUsed: boolean;
+  voucherCredits: number;
+  reason?: 'DAILY_LIMIT_REACHED';
+  nextAvailableAt?: string;
+}
 const base = `${(url || '').replace(/\/$/, '').replace(/\/api$/, '')}/api/ai/interview`;
 // Guest 401s must never invoke the global login refresh/redirect interceptor.
 const localClient = axios.create({ timeout: 25000 });
@@ -50,7 +58,8 @@ export async function prepareLocalGuest() {
   return true;
 }
 const transport = () => guestToken ? localClient : httpRequest;
-const headers = () => guestToken ? { 'X-Interview-Guest': guestToken } : undefined;
+const clientTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+const headers = () => ({ ...(guestToken ? { 'X-Interview-Guest': guestToken } : {}), 'X-Client-Timezone': clientTimezone });
 export const api = {
   get: async <T,>(path: string) => (await transport().get<T>(base + path, { timeout: 25000, headers: headers() })).data,
   post: async <T,>(path: string, body = {}) => (await transport().post<T>(base + path, body, { timeout: 45000, headers: headers() })).data,

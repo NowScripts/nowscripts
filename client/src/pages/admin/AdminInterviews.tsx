@@ -5,16 +5,18 @@ import { url } from '../../baseUrl';
 import { bankFields, bankProblems } from '../../../../server/src/services/ai/interviewBankValidation';
 import { interviewCatalog } from '../../../../server/src/services/ai/interviewCatalog';
 import { importInterviewJson } from './interviewJsonImporter';
+import { button as interviewButton, primary as interviewPrimary } from '../ai-interview/interviewApi';
 
 import styles from './AdminInterviews.module.css';
 
 const base = `${url.replace(/\/$/, '').replace(/\/api$/, '')}/api/ai/interview`;
-const button = styles.button;
+const button = interviewButton;
 function ActionButton({ children, pending, pendingLabel = 'Working...', ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { pending?: boolean; pendingLabel?: string }) {
   return <button {...props} aria-busy={pending || undefined}><span className={styles.labels}><span style={{ visibility: pending ? 'hidden' : 'visible' }}>{children}</span><span aria-hidden={!pending} style={{ visibility: pending ? 'visible' : 'hidden' }}>{pendingLabel}</span></span></button>;
 }
 const input = 'mt-1 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm disabled:bg-slate-50';
 type Question = Record<string, any>;
+type Voucher = { id: string; code: string; status: 'ACTIVE' | 'USED' | 'EXPIRED' | 'REVOKED'; createdAt: string; createdBy: string; usedBy?: string; usedAt?: string; expiresAt?: string; purpose?: string };
 type Entry = { key: string; q: Question; selected: boolean; reviewed: boolean; dirty: boolean; result: string; problem?: boolean };
 const empty = (): Question => ({ ...Object.fromEntries(bankFields.map(k => [k, ''])), requiredPoints: [], optionalPoints: [], misconceptions: [], estimatedSeconds: 120 });
 const entry = (q: Question, dirty = true): Entry => ({ key: crypto.randomUUID(), q, selected: false, reviewed: false, dirty, result: dirty ? 'Imported locally — not saved' : q.status, problem: false });
@@ -32,6 +34,7 @@ export default function AdminInterviews() {
   const [offset, setOffset] = useState(0), [more, setMore] = useState(true);
   const [source, setSource] = useState<any>(null);
   const [feedback, setFeedback] = useState<boolean | null>(null);
+  const [vouchers, setVouchers] = useState<Voucher[]>([]), [voucherBusy, setVoucherBusy] = useState(false), [voucherNotice, setVoucherNotice] = useState('');
   const [confirmPublish, setConfirmPublish] = useState(false);
   const controller = useRef(new AbortController()), running = useRef(false), mounted = useRef(true);
   useEffect(() => {
@@ -55,10 +58,27 @@ export default function AdminInterviews() {
     } catch (e) { if (mounted.current) setLoadError(message(e)); }
     finally { if (mounted.current) setLoading(false); }
   }
+  async function loadVouchers() {
+    try { const { data } = await httpRequest.get<{ vouchers: Voucher[] }>(`${base}/vouchers`, config()); setVouchers(data.vouchers); }
+    catch (e) { setVoucherNotice(message(e)); }
+  }
+  async function generateVoucher() {
+    setVoucherBusy(true); setVoucherNotice('');
+    try { const { data } = await httpRequest.post<Voucher>(`${base}/vouchers`, {}, config()); setVouchers(list => [data, ...list]); setVoucherNotice(`Voucher generated: ${data.code}`); }
+    catch (e) { setVoucherNotice(message(e)); }
+    finally { setVoucherBusy(false); }
+  }
+  async function revokeVoucher(id: string) {
+    setVoucherBusy(true); setVoucherNotice('');
+    try { const { data } = await httpRequest.post<Voucher>(`${base}/vouchers/${id}/revoke`, {}, config()); setVouchers(list => list.map(item => item.id === id ? data : item)); }
+    catch (e) { setVoucherNotice(message(e)); }
+    finally { setVoucherBusy(false); }
+  }
   useEffect(() => {
     if (!allowed) return;
     void load(0);
     httpRequest.get(`${base}/catalog`, config()).then(({ data }) => setFeedback(data.evaluatorReady === true)).catch(() => setFeedback(null));
+    void loadVouchers();
   }, [allowed]);
   function edit(e: Entry, field: string, value: any) {
     update(e.key, { q: { ...e.q, [field]: value }, dirty: true, reviewed: false, result: 'Unsaved changes', problem: false });
@@ -120,6 +140,12 @@ export default function AdminInterviews() {
   const publishable = selected.length > 0 && selected.every(e => !e.dirty && e.reviewed && e.q.status === 'draft' && !bankProblems(e.q).length);
   return <div className={styles.page + " mx-auto w-full max-w-6xl space-y-6 p-4 sm:p-6"}>
     <header><h1 className="text-2xl font-bold text-slate-900">AI Interview question bank</h1><p className="mt-2 text-sm text-slate-600">Import, correct, save, review, then publish selected revisions. Reference answers are restricted to admins and server evaluation.</p></header>
+    <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-6" aria-labelledby="voucher-title">
+      <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 id="voucher-title" className="font-semibold">Second interview vouchers</h2><p className="mt-1 text-sm text-slate-600">Generate a single-use voucher that grants one additional interview for a normal user.</p></div><ActionButton className={button} pending={voucherBusy} pendingLabel="Generating..." disabled={voucherBusy} onClick={() => void generateVoucher()}>Generate voucher</ActionButton></div>
+      {voucherNotice && <p className="text-sm text-slate-700" role="status">{voucherNotice}</p>}
+      <div className="overflow-x-auto"><table className="w-full min-w-[640px] text-left text-sm"><thead className="border-b border-slate-200 text-xs uppercase text-slate-500"><tr><th className="px-2 py-2">Voucher</th><th className="px-2 py-2">Status</th><th className="px-2 py-2">Created</th><th className="px-2 py-2">Used</th><th className="px-2 py-2">Action</th></tr></thead><tbody>{vouchers.map(voucher => <tr key={voucher.id} className="border-b border-slate-100"><td className="px-2 py-3 font-mono font-semibold">{voucher.code}<button className="ml-2 text-xs text-slate-500 underline" onClick={() => void navigator.clipboard?.writeText(voucher.code)}>Copy</button></td><td className="px-2 py-3">{voucher.status}</td><td className="px-2 py-3">{new Date(voucher.createdAt).toLocaleString()}</td><td className="px-2 py-3">{voucher.usedAt ? new Date(voucher.usedAt).toLocaleString() : 'Not used'}</td><td className="px-2 py-3">{voucher.status === 'ACTIVE' && <button className="text-red-700 underline" disabled={voucherBusy} onClick={() => void revokeVoucher(voucher.id)}>Revoke</button>}</td></tr>)}</tbody></table></div>
+      {!vouchers.length && <p className="text-sm text-slate-500">No vouchers generated yet.</p>}
+    </section>
     <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
       <h2 className="font-semibold">Import questions</h2>
       <p className="text-sm text-slate-600">Reviewed JSON or text-based PDF • 20 MB maximum • PDF: 100 pages maximum. Use Q: and A: on separate lines. Scanned and encrypted PDFs are unsupported. Extraction never invents answers.</p>
@@ -133,11 +159,11 @@ export default function AdminInterviews() {
       <div className={styles.actions}>
         <button className={button} disabled={busy} onClick={() => setEntries(list => [entry({ ...empty(), sourceDocument: source?.sourceDocument || '', sourceVersion: source?.sourceVersion || '', version: source?.sourceVersion?.slice(0,12) || '' }), ...list])}>Add draft</button>
         <ActionButton pending={operation === 'save'} pendingLabel="Saving drafts..." className={button} disabled={busy || !selected.length} onClick={() => void batch(false)}>Save selected drafts</ActionButton>
-        <ActionButton pending={operation === 'publish'} pendingLabel="Publishing..." className={button + (confirmPublish ? '' : ' ' + styles.primary)} disabled={busy || !publishable} onClick={() => setConfirmPublish(true)}>Publish selected revisions</ActionButton>
+        <ActionButton pending={operation === 'publish'} pendingLabel="Publishing..." className={confirmPublish ? button : interviewPrimary} disabled={busy || !publishable} onClick={() => setConfirmPublish(true)}>Publish selected revisions</ActionButton>
         <span className="text-sm text-slate-600">{selected.length} selected{busy ? ' • Working…' : ''}</span>
       </div>
       <p className="text-sm text-slate-600" aria-live="polite">{busy ? 'Please wait for this operation to finish.' : !selected.length ? 'Select questions to save. Saved drafts remain private until published.' : !publishable ? 'Save changes and review every selected draft before publishing.' : 'Selected drafts are reviewed and ready to publish.'}</p>
-      {confirmPublish && <div className="rounded-lg border border-amber-300 bg-amber-50 p-4" role="alert"><p>Publish {selected.length} reviewed revisions? They become immutable and available for new interviews at /ai-interview.</p><div className={styles.actions + " mt-3"}><button className={button + ' ' + styles.primary} onClick={() => void batch(true)}>Confirm publication</button><button className={button} onClick={() => setConfirmPublish(false)}>Cancel</button></div></div>}
+      {confirmPublish && <div className="rounded-lg border border-amber-300 bg-amber-50 p-4" role="alert"><p>Publish {selected.length} reviewed revisions? They become immutable and available for new interviews at /ai-interview.</p><div className={styles.actions + " mt-3"}><button className={interviewPrimary} onClick={() => void batch(true)}>Confirm publication</button><button className={button} onClick={() => setConfirmPublish(false)}>Cancel</button></div></div>}
       {notice && <p role="status" className="rounded-lg bg-slate-100 p-3 text-sm">{notice}</p>}
       {loadError && <div role="alert" className="text-sm text-red-700">{loadError} <ActionButton pending={loading} pendingLabel="Loading..." className={button} disabled={loading} onClick={() => void load(offset)}>Retry loading bank</ActionButton></div>}
     </section>

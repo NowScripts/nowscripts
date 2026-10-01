@@ -1,6 +1,4 @@
 import React from 'react';
-import toast from 'react-hot-toast';
-import { url } from '../baseUrl';
 import { Link } from 'react-router-dom';
 import { Shield, FileText, HelpCircle, Search, Mail, BookOpen, AlertCircle, ChevronRight, User, Settings, CreditCard, Rocket, MessageSquare, MapPin, Phone, Send, Zap, Target } from 'lucide-react';
 import { DarkFooterSimple } from '../components/landing/dark/DarkFooterSimple';
@@ -136,22 +134,22 @@ export function HelpCenter() {
   );
 }
 
-const LegalContent = ({ children }: { children: React.ReactNode }) => (
+const LegalContent = ({ children, navigation }: { children: React.ReactNode, navigation?: string[] }) => (
   <div className="flex flex-col lg:flex-row gap-12 relative">
     <div className="w-full lg:w-64 flex-shrink-0">
-      <div className="sticky top-28 bg-white p-6 rounded-2xl border border-gray-100 shadow-sm hidden lg:block">
+      <div className="lg:sticky lg:top-28 bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
         <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">Quick Navigation</h4>
-        <nav className="space-y-3 text-sm font-medium">
-          <a href="#1" className="block text-black hover:text-[#C557F8] transition-colors">1. Introduction</a>
-          <a href="#2" className="block text-gray-500 hover:text-[#C557F8] transition-colors">2. User Accounts</a>
-          <a href="#3" className="block text-gray-500 hover:text-[#C557F8] transition-colors">3. Use of Service</a>
-          <a href="#4" className="block text-gray-500 hover:text-[#C557F8] transition-colors">4. Data & Privacy</a>
-          <a href="#5" className="block text-gray-500 hover:text-[#C557F8] transition-colors">5. Contact Us</a>
+        <nav className="flex gap-4 overflow-x-auto text-sm font-medium lg:block lg:space-y-3" aria-label="Page sections">
+          {(navigation ?? ["Introduction", "User Accounts", "Use of Service", "Data & Privacy", "Contact Us"]).map((label, index) => (
+            <a key={label} href={`#${index + 1}`} className={`block shrink-0 whitespace-nowrap transition-colors ${index === 0 ? "text-black" : "text-gray-500"} hover:text-[#C557F8]`}>
+              {index + 1}. {label}
+            </a>
+          ))}
         </nav>
       </div>
     </div>
     
-    <div className="flex-1 bg-white p-10 md:p-14 rounded-3xl border border-gray-100 shadow-sm prose prose-lg max-w-none prose-headings:font-serif prose-headings:text-black prose-p:text-gray-600 prose-p:leading-relaxed prose-li:text-gray-600">
+    <div className="flex-1 bg-white p-6 sm:p-10 md:p-14 rounded-3xl border border-gray-100 shadow-sm max-w-none [&>h2]:mt-10 [&>h2]:mb-4 [&>h2]:scroll-mt-28 [&>h2]:text-2xl [&>h2]:font-semibold [&>h2]:font-serif [&>h2:first-child]:mt-0 [&>p]:mb-5 [&>p]:leading-8 [&>p]:text-gray-600 [&>ul]:mb-6 [&>ul]:list-disc [&>ul]:space-y-2 [&>ul]:pl-6 [&>li]:text-gray-600">
       {children}
     </div>
   </div>
@@ -191,21 +189,6 @@ export function Terms() {
 }
 
 export function Privacy() {
-  const handleToggleLogin = async () => {
-    try {
-      const res = await fetch(`${url}/api/settings/toggle-login`, { method: 'POST' });
-      if (res.ok) {
-        const data = await res.json();
-        toast.success(data.login_enabled ? "Login Enabled" : "Login Disabled");
-      } else {
-        toast.error("Failed to toggle");
-      }
-    } catch (error) {
-      console.error(error);
-      toast.error("Network error");
-    }
-  };
-
   return (
     <PageLayout 
       title="Privacy Policy" 
@@ -213,7 +196,7 @@ export function Privacy() {
       icon={<Shield size={28} strokeWidth={2} />} 
       lastUpdated="July 10, 2026"
     >
-      <LegalContent>
+      <LegalContent navigation={["Introduction", "Information We Collect", "How We Use Your Information", "Data Security", "Contact Us"]}>
         <h2 id="1">1. Introduction</h2>
         <p>At NowScripts, we take your privacy seriously. This Privacy Policy explains how we collect, use, and protect your personal information when you use our platform. We are committed to ensuring that your information is secure.</p>
         
@@ -239,13 +222,6 @@ export function Privacy() {
         <h2 id="5">5. Contact Us</h2>
         <p>
           If you have any questions or concerns about our privacy practices, please contact our Data Protection Officer at privacy@nowscripts.com.
-          <span 
-            onClick={handleToggleLogin} 
-            className="inline-block ml-2 opacity-20 hover:opacity-100 transition-opacity cursor-pointer text-gray-400"
-            title="Toggle Settings"
-          >
-            <Shield size={14} />
-          </span>
         </p>
       </LegalContent>
     </PageLayout>

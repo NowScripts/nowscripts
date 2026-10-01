@@ -8,12 +8,15 @@ import { bankFields, bankProblems } from '../services/ai/interviewBankValidation
 import { validSetup, selectQuestions, publicSession } from '../services/ai/interviewLogic';
 import { evaluateAnswer, evaluatorConfigured } from '../services/ai/interviewEvaluator';
 import { createInterviewGuest, interviewAccess, localGuestAllowed } from '../middlewares/aiInterviewAccess';
+import { AIInterviewVoucher } from '../models/AIInterviewAccess';
+import { createVoucher, getInterviewEligibility, claimInterviewAccess, redeemVoucher, serializeVoucher } from '../services/ai/interviewAccess';
 
 const router = express.Router();
 const fail = (message: string, status = 400): never => { throw Object.assign(new Error(message), { status }); };
 const wrap = (fn: (req: Request, res: Response) => Promise<any>) => (req: Request, res: Response, next: NextFunction) => {
   fn(req, res).catch(next);
 };
+const requestTimezone = (req: Request) => typeof req.headers['x-client-timezone'] === 'string' ? req.headers['x-client-timezone'] : undefined;
 router.use((req, res, next) => {
   res.setHeader('Cache-Control', 'no-store');
   if (Buffer.byteLength(JSON.stringify(req.body || {})) > 180000) return res.status(413).json({ message: 'Interview payload too large.' });
@@ -39,6 +42,9 @@ router.get('/catalog', wrap(async (_req, res) => {
   const counts = await InterviewBank.aggregate([{ $match: { status: 'published' } },
     { $group: { _id: { moduleId: '$moduleId', difficulty: '$difficulty' }, count: { $sum: 1 } } }]);
   res.json({ modules: interviewCatalog.map(m => ({ ...m, difficulties: counts.filter(c => c._id.moduleId === m.id).map(c => c._id.difficulty) })), evaluatorReady: evaluatorConfigured() });
+}));
+router.get('/eligibility', wrap(async (req, res) => {
+  res.json(await getInterviewEligibility(req.userId, requestTimezone(req)));
 }));
 router.get('/sessions', wrap(async (req, res) => {
   const sessions = await InterviewSession.find({ userId: req.userId }).sort({ updatedAt: -1 }).limit(10);
@@ -76,8 +82,23 @@ router.post('/sessions', wrap(async (req, res) => {
 router.get('/sessions/:id', wrap(async (req, res) => res.json(publicSession(await expire(await owned(req))))));
 router.post('/sessions/:id/start', wrap(async (req, res) => {
   const s = await owned(req);
-  await InterviewSession.updateOne({ _id: s._id, status: 'ready' }, { $set: { status: 'in_progress', deadline: new Date(Date.now() + s.duration! * 60000) } });
+  const started = await InterviewSession.findOneAndUpdate(
+    { _id: s._id, status: 'ready' },
+    { $set: { status: 'in_progress', deadline: new Date(Date.now() + s.duration! * 60000) } },
+    { new: true },
+  );
+  if (!started) return res.json(publicSession(await expire(await owned(req))));
+  const claim = await claimInterviewAccess(req.userId, requestTimezone(req));
+  if (claim.kind === 'blocked') {
+    await InterviewSession.updateOne({ _id: s._id, status: 'in_progress', answers: { $size: 0 } }, { $set: { status: 'ready' }, $unset: { deadline: 1 } });
+    const eligibility = await getInterviewEligibility(req.userId, requestTimezone(req));
+    return res.status(429).json({ message: "You've already used today's interview. Try again tomorrow or redeem a voucher.", ...eligibility });
+  }
   res.json(publicSession(await expire(await owned(req))));
+}));
+router.post('/vouchers/redeem', wrap(async (req, res) => {
+  await redeemVoucher(req.userId, req.body?.code, requestTimezone(req));
+  res.json({ message: 'Voucher redeemed successfully. You can start one additional interview today.' });
 }));
 router.post('/sessions/:id/cancel', wrap(async (req, res) => {
   const s = await owned(req);
@@ -178,6 +199,19 @@ router.post('/bank/:id/publish', adminGuard, wrap(async (req, res) => {
   const q = await InterviewBank.findOneAndUpdate({ _id: req.params.id, status: 'draft', updatedAt: draft!.updatedAt }, { $set: { status: 'published', reviewedBy: req.userId, reviewedAt: new Date() } }, { new: true });
   if (!q && !(await InterviewBank.exists({ _id: req.params.id, status: 'published' }))) fail('Draft changed. Reload and review it again.', 409);
   res.json({ published: true });
+}));
+router.post('/vouchers', adminGuard, wrap(async (req, res) => {
+  res.status(201).json(serializeVoucher(await createVoucher(req.userId)));
+}));
+router.get('/vouchers', adminGuard, wrap(async (_req, res) => {
+  const vouchers = await AIInterviewVoucher.find().sort({ createdAt: -1 }).limit(200).lean();
+  res.json({ vouchers: vouchers.map(serializeVoucher) });
+}));
+router.post('/vouchers/:id/revoke', adminGuard, wrap(async (req, res) => {
+  if (!isValidObjectId(req.params.id)) fail('Voucher not found.', 404);
+  const voucher = await AIInterviewVoucher.findOneAndUpdate({ _id: req.params.id, status: 'ACTIVE' }, { $set: { status: 'REVOKED' } }, { new: true });
+  if (!voucher) fail('Voucher not found or already used.', 404);
+  res.json(serializeVoucher(voucher));
 }));
 router.use((error: any, _req: Request, res: Response, _next: NextFunction) => {
   res.status(error.status || (error.code === 11000 ? 409 : 503)).json({ message: error.status ? error.message : 'Interview service unavailable. Retry shortly; saved progress is retained.' });
