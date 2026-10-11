@@ -9,8 +9,10 @@ import {
   logout,
   resetPassword,
   me,
+  verifyEmail,
+  resendVerification,
 } from "../controllers/auth.controller";
-import { loginLimiter, forgotPasswordLimiter, otpVerifyLimiter } from "../middlewares/rateLimiter";
+import { loginLimiter, forgotPasswordLimiter, otpVerifyLimiter, resendVerificationLimiter } from "../middlewares/rateLimiter";
 import isAuthenticated from "../middlewares/auth";
 
 const router = express.Router();
@@ -18,6 +20,8 @@ const router = express.Router();
 router.get("/me", isAuthenticated, me);
 
 router.post("/register", register);
+router.post("/verify-email", verifyEmail);
+router.post("/resend-verification", resendVerificationLimiter, resendVerification);
 router.post("/login", loginLimiter, login);
 router.post("/forgot-password", forgotPasswordLimiter, forgotPassword);
 router.post("/verify-otp", otpVerifyLimiter, verifyOTP);

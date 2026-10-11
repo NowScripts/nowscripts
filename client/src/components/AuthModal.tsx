@@ -18,12 +18,14 @@ export function AuthModal() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [otp, setOtp] = useState("");
   
   const [submitted, setSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [showResendVerification, setShowResendVerification] = useState(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -42,11 +44,13 @@ export function AuthModal() {
       setName("");
       setEmail("");
       setPassword("");
+      setConfirmPassword("");
       setOtp("");
       setShowPassword(false);
       setSubmitted(false);
       setError(null);
       setSuccessMsg(null);
+      setShowResendVerification(false);
     }
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
@@ -105,6 +109,7 @@ export function AuthModal() {
     setSubmitted(true);
     setError(null);
     setSuccessMsg(null);
+    setShowResendVerification(false);
 
     try {
       if (view === "login") {
@@ -156,32 +161,27 @@ export function AuthModal() {
           navigate(redirectPath, { replace: true });
         }
       } else if (view === "signup") {
-        if (!name || !email || !password) return;
+        if (!name || !email || !password || !confirmPassword) {
+          setError("Please complete all fields.");
+          return;
+        }
+        if (password !== confirmPassword) {
+          setError("Passwords do not match.");
+          return;
+        }
         if (!validatePassword(password)) {
           setError("Password must be at least 8 characters and contain uppercase, lowercase, number, and special character.");
           return;
         }
         setIsLoading(true);
-        const res = await axios.post(`${url}/auth/register`, { name, email, password });
-        localStorage.setItem("access_token", JSON.stringify(res.data.access_token));
-        localStorage.setItem("refresh_token", JSON.stringify(res.data.refresh_token));
-        handleUser(res.data);
-        closeModal();
-        if (onSuccessCallback) {
-          onSuccessCallback();
-          clearCallback();
-        } else {
-          const redirectPath = localStorage.getItem("redirect_after_login") || "/dashboard";
-          localStorage.removeItem("redirect_after_login");
-          if (window.location.pathname !== redirectPath) {
-            navigate(redirectPath);
-          }
-        }
+        await axios.post(`${url}/auth/register`, { name, email: email.trim().toLowerCase(), password, confirmPassword });
+        setSuccessMsg("Confirmation code sent. Check your email.");
+        setView("verify_email");
       } else if (view === "forgot_password") {
         if (!email) return;
         setIsLoading(true);
         await axios.post(`${url}/auth/forgot-password`, { email });
-        setSuccessMsg("OTP sent to your email!");
+        setSuccessMsg("Password reset code sent. Check your email.");
         setTimeout(() => setView("verify_otp"), 2000);
       } else if (view === "verify_otp") {
         if (!email || !otp) return;
@@ -189,6 +189,28 @@ export function AuthModal() {
         const res = await axios.post(`${url}/auth/verify-otp`, { email, otp });
         setSuccessMsg("OTP Verified!");
         setTimeout(() => setView("reset_password"), 1500);
+      } else if (view === "verify_email") {
+        if (!email || !/^\d{6}$/.test(otp)) {
+          setError("Enter the 6-digit confirmation code.");
+          return;
+        }
+        setIsLoading(true);
+        const res = await axios.post(`${url}/auth/verify-email`, { email: email.trim().toLowerCase(), otp });
+        localStorage.setItem("access_token", JSON.stringify(res.data.access_token));
+        localStorage.setItem("refresh_token", JSON.stringify(res.data.refresh_token));
+        const { access_token: _accessToken, refresh_token: _refreshToken, ...loggedInUser } = res.data;
+        handleUser(loggedInUser);
+        setSuccessMsg("Email confirmed successfully.");
+        setTimeout(() => {
+          closeModal();
+          if (onSuccessCallback) {
+            clearCallback();
+            onSuccessCallback();
+          } else {
+            navigate(localStorage.getItem("redirect_after_login") || "/dashboard", { replace: true });
+            localStorage.removeItem("redirect_after_login");
+          }
+        }, 700);
       } else if (view === "reset_password") {
         if (!password) return;
         if (!validatePassword(password)) {
@@ -201,7 +223,30 @@ export function AuthModal() {
         setTimeout(() => setView("login"), 2000);
       }
     } catch (err: any) {
-      setError(err.response?.data?.message || "An error occurred. Please try again.");
+      const message = err.response?.data?.message || "An error occurred. Please try again.";
+      setError(message);
+      setShowResendVerification(view === "login" && message === "Please confirm your email before logging in.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleResendVerification = async () => {
+    if (!email.trim()) {
+      setError("Enter your email address first.");
+      return;
+    }
+
+    setIsLoading(true);
+    setError(null);
+    setShowResendVerification(false);
+    try {
+      await axios.post(`${url}/auth/resend-verification`, { email: email.trim().toLowerCase() });
+      setOtp("");
+      setSuccessMsg("A new confirmation code was sent. Check your email.");
+      setView("verify_email");
+    } catch (err: any) {
+      setError(err.response?.data?.message || "Unable to resend the confirmation code.");
     } finally {
       setIsLoading(false);
     }
@@ -235,6 +280,21 @@ export function AuthModal() {
                 {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Verify Code"}
               </button>
             </form>
+          </motion.div>
+        );
+      case "verify_email":
+        return (
+          <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
+            <div className="flex justify-center mb-4"><MailCheck className="w-12 h-12 text-indigo-500" /></div>
+            <h2 className="text-[24px] font-bold text-gray-900 mb-2 text-center">Confirm your email</h2>
+            <p className="text-gray-500 mb-6 text-[14px] text-center">Enter the code sent to <span className="font-semibold text-gray-800">{email}</span></p>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <input ref={inputRef} type="text" inputMode="numeric" maxLength={6} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))} placeholder="6-digit code" className="w-full h-[48px] bg-white/50 border border-gray-300 rounded-md px-4 text-center text-xl tracking-[0.5em] font-semibold text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button disabled={isLoading || settingsStatus !== "ready"} type="submit" className="w-full h-[48px] bg-[#4f46e5] hover:bg-[#4338ca] text-white font-bold rounded-md flex items-center justify-center transition-all">
+                {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Confirm Email"}
+              </button>
+            </form>
+            <button onClick={() => setView("login")} className="mt-6 text-sm text-gray-600 hover:text-gray-900 mx-auto block">Back to Login</button>
           </motion.div>
         );
       case "reset_password":
@@ -276,6 +336,9 @@ export function AuthModal() {
                     {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                   </button>
                 </div>
+                {view === "signup" && (
+                  <input type={showPassword ? "text" : "password"} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Confirm Password" className="w-full h-[48px] mt-4 bg-white/50 border border-gray-300 rounded-md pl-4 pr-12 text-[15px] text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                )}
                 {view === "login" && (
                   <div className="flex justify-end mt-2">
                     <button type="button" onClick={() => setView("forgot_password")} className="text-[13px] text-indigo-600 font-medium hover:underline">Forgot password?</button>
@@ -338,6 +401,11 @@ export function AuthModal() {
                   {error && (
                     <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="mb-4 p-3 bg-red-50 border border-red-100 text-red-600 text-[13px] rounded-lg">
                       {error}
+                      {showResendVerification && (
+                        <button type="button" onClick={handleResendVerification} className="block mt-2 text-indigo-600 font-semibold hover:underline">
+                          Resend confirmation code
+                        </button>
+                      )}
                     </motion.div>
                   )}
                   {successMsg && (

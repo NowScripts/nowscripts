@@ -15,6 +15,7 @@ const env = cleanEnv(process.env, {
   SMTP_PORT: port({ default: 0 }),
   SMTP_USER: str({ default: "" }),
   SMTP_PASS: str({ default: "" }),
+  SMTP_FROM: str({ default: "NowScripts <onboarding@resend.dev>" }),
   CLOUDINARY_CLOUD_NAME: str({ default: "" }),
   CLOUDINARY_API_KEY: str({ default: "" }),
   CLOUDINARY_API_SECRET: str({ default: "" }),

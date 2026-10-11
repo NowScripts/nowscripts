@@ -9,6 +9,7 @@ import { useInterviewMedia } from './useInterviewMedia';
 import { api, button, primary, Config, Module, Session, InterviewEligibility, errorMessage, useAuthenticatedInterview, cancelInterviewAccessCheck } from './interviewApi';
 import { leaveInterview } from './interviewNavigation';
 import { DailyInterviewLimit } from './DailyInterviewLimit';
+import { AnimatePresence, motion } from 'framer-motion';
 
 const localReportDate = (value?: string) => {
   const date = value ? new Date(value) : null;
@@ -30,6 +31,7 @@ export function AIInterviewWizard() {
   const [modules, setModules] = useState<Module[]>([]), [evaluatorReady, setEvaluatorReady] = useState(false), [eligibility, setEligibility] = useState<InterviewEligibility | null>(null);
   const [session, setSession] = useState<Session | null>(null), [history, setHistory] = useState<Session[]>([]);
   const [loading, setLoading] = useState(true), [busy, setBusy] = useState(false), [error, setError] = useState(''), [voucherNotice, setVoucherNotice] = useState('');
+  const [starting, setStarting] = useState(false);
   const media = useInterviewMedia();
   const pending = useRef(false), requestId = useRef(crypto.randomUUID());
   const load = async (isCurrent: () => boolean = () => true) => {
@@ -63,16 +65,17 @@ export function AIInterviewWizard() {
   }, [isAuthenticated, isLoading, accessRetry]);
   const start = async (config?: Config) => {
     if (pending.current || !media.isCameraUsable()) return;
-    pending.current = true; setBusy(true); setError('');
+    pending.current = true; setBusy(true); setStarting(true); setError('');
     try {
       const ready = config ? await api.post<Session>('/sessions', { ...config, requestId: requestId.current }) : session!;
       setSession(ready);
       if (ready.status === 'ready' && media.isCameraUsable()) setSession(await api.post<Session>(`/sessions/${ready.id}/start`));
     } catch (e: any) {
+      setStarting(false);
       if (e?.response?.status === 429) { setSession(null); setEligibility(e.response.data); setError(''); }
       else setError(errorMessage(e));
     }
-    finally { pending.current = false; setBusy(false); }
+    finally { pending.current = false; setBusy(false); setStarting(false); }
   };
   const cancel = async () => {
     setBusy(true);
@@ -85,13 +88,27 @@ export function AIInterviewWizard() {
       media.stop(); setSession(null); setError(''); requestId.current = crypto.randomUUID(); void load();
     }, navigate, window.history.length);
   };
-  return <main className={`min-h-screen bg-now-background px-4 pb-6 text-gray-900 ${isAuthenticated ? 'pt-5' : 'pt-20'}`}><div className="mx-auto max-w-6xl">
-    <header className="mb-5"><button type="button" className="rounded-sm text-sm text-gray-600 transition-colors duration-150 hover:text-gray-950 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-now-primary focus-visible:ring-offset-2 motion-reduce:transition-none" onClick={backFromInterview}>← Back</button><h1 className="mt-3 text-2xl font-semibold tracking-tight">ServiceNow AI Interview</h1><p className="mt-1 text-sm text-gray-600">Choose your practice session. Speak or type your answers.</p></header>
+  return <main className={`min-h-screen overflow-x-hidden bg-now-background px-3 pb-8 text-gray-900 sm:px-4 ${isAuthenticated ? 'pt-4 sm:pt-5' : 'pt-16 sm:pt-20'}`}><div className="mx-auto min-w-0 max-w-6xl">
+    <header className="mb-5 sm:mb-6"><button type="button" className="rounded-sm text-sm text-gray-600 transition-colors duration-150 hover:text-gray-950 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-now-primary focus-visible:ring-offset-2 motion-reduce:transition-none" onClick={backFromInterview}>← Back</button><h1 className="mt-3 text-xl font-semibold tracking-tight sm:text-2xl">ServiceNow AI Interview</h1><p className="mt-1 max-w-2xl text-sm leading-relaxed text-gray-600">Choose your practice session. Speak or type your answers.</p></header>
     {access === 'error' && <div role="alert" className="mb-5 rounded-xl border p-4">{error}<button className={button + ' ml-3'} onClick={() => setAccessRetry(value => value + 1)}>Retry access check</button></div>}
     {isLoading || access === 'checking' ? <p>Checking sign-in…</p> : (access === 'login' || access === 'error') ? <div className="bg-white border rounded-2xl p-6"><p className="mb-4">Sign in to save your interview and return to your report.</p><Link className={primary} to="/signin/in">Sign in</Link></div> : <>
       {voucherNotice && <div role="status" className="mb-5 rounded-md border border-emerald-200 bg-emerald-50 p-4 text-emerald-900">{voucherNotice}</div>}
       {error && <div role="alert" className="mb-5 rounded-md border border-amber-200 bg-amber-50 p-4">{error} {!session && <button className={button + ' ml-3'} onClick={() => load()}>Retry connection</button>}</div>}
-      {loading ? <p role="status">Loading saved interviews… A cold server may take a moment.</p> : session?.status === 'in_progress' ? <LiveInterview key={session.id} session={session} media={media} onUpdate={setSession} /> : session && ['finalizing', 'completed'].includes(session.status) ? <InterviewReport session={session} onUpdate={setSession} onNew={() => { setSession(null); requestId.current = crypto.randomUUID(); load(); }} /> : session?.status === 'ready' ? <section className="space-y-4 rounded-xl border border-gray-200 bg-white p-5 sm:p-6"><h2 className="text-xl font-bold">Your questions are ready</h2><p>{session.moduleTitle} · {session.difficulty} · {session.duration} minutes. Your timer has not started.</p><p className="rounded-md border border-sky-100 bg-sky-50 p-3 text-sm font-medium text-sky-900">All the best! Take a breath, think clearly, and show what you know.</p><DeviceSetup media={media} /><div className="flex flex-col gap-3 sm:flex-row"><button className={primary} aria-busy={busy} disabled={busy || !media.camera} onClick={() => start()}>{busy ? 'Starting interview…' : 'Start prepared interview'}</button><button className={button} disabled={busy} onClick={cancel}>{busy ? 'Cancelling…' : 'Cancel setup'}</button></div></section> : eligibility && !eligibility.allowed ? <DailyInterviewLimit eligibility={eligibility} user={user} onChanged={() => void load()} onRedeemed={() => setVoucherNotice('Voucher redeemed successfully. Your additional interview is ready. All the best!')} /> : <section className="rounded-xl border border-gray-200 bg-white p-4 sm:p-5"><p className="mb-4 rounded-md border border-sky-100 bg-sky-50 p-3 text-sm font-medium text-sky-900">All the best! Take a breath, think clearly, and show what you know.</p><InterviewSetup modules={modules} evaluatorReady={evaluatorReady} media={media} onNext={start} busy={busy} /></section>}
+      <AnimatePresence>
+        {starting && <motion.div
+          role="status"
+          aria-live="polite"
+          initial={{ opacity: 0, y: -8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.25 }}
+          className="mb-4 flex items-center gap-3 rounded-xl border border-now-primary/20 bg-white p-4 text-sm font-semibold text-gray-700 shadow-sm motion-reduce:transition-none"
+        >
+          <span aria-hidden="true" className="h-5 w-5 animate-spin rounded-full border-2 border-now-primary/20 border-t-now-primary motion-reduce:animate-none" />
+          <span>Preparing your interview… Your timer starts when the first question is ready.</span>
+        </motion.div>}
+      </AnimatePresence>
+      {loading ? <p role="status">Loading saved interviews… A cold server may take a moment.</p> : session?.status === 'in_progress' ? <LiveInterview key={session.id} session={session} media={media} onUpdate={setSession} /> : session && ['finalizing', 'completed'].includes(session.status) ? <InterviewReport session={session} onUpdate={setSession} onNew={() => { setSession(null); requestId.current = crypto.randomUUID(); load(); }} /> : session?.status === 'ready' ? <section className="min-w-0 space-y-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6"><h2 className="text-xl font-bold">Your questions are ready</h2><p className="leading-relaxed text-gray-700">{session.moduleTitle} · {session.difficulty} · {session.duration} minutes. Your timer has not started.</p><div className="pt-1"><DeviceSetup media={media} /></div><div className="sticky bottom-3 z-10 -mx-1 flex flex-col gap-3 border-t border-gray-200 bg-white/95 px-1 pt-4 backdrop-blur sm:static sm:mx-0 sm:flex-row sm:border-0 sm:bg-transparent sm:px-0 sm:pt-0 sm:backdrop-blur-0"><button className={primary + ' w-full sm:w-auto'} aria-busy={busy} disabled={busy || !media.camera} onClick={() => start()}>{busy ? 'Starting interview…' : 'Start prepared interview'}</button><button className={button + ' w-full sm:w-auto'} disabled={busy} onClick={cancel}>{busy ? 'Cancelling…' : 'Cancel setup'}</button></div></section> : eligibility && !eligibility.allowed ? <DailyInterviewLimit eligibility={eligibility} user={user} onChanged={() => void load()} onRedeemed={() => setVoucherNotice('Voucher redeemed successfully. Your additional interview is ready.')} /> : <section className="min-w-0 rounded-2xl border border-gray-200 bg-white p-3 shadow-sm sm:p-5"><InterviewSetup modules={modules} evaluatorReady={evaluatorReady} media={media} onNext={start} busy={busy} /></section>}
       {!session && history.some(s => s.status === 'completed') && <section className="mt-8" aria-labelledby="recent-reports-title"><h2 id="recent-reports-title" className="mb-3">Recent reports</h2><div className="space-y-3">{history.filter(s => s.status === 'completed').map(s => <button key={s.id} className={button + ' w-full justify-between gap-3 text-left'} onClick={() => { media.stop(); setSession(s); }}><span className="min-w-0"><span className="block truncate text-gray-950">{s.moduleTitle}</span><span className="mt-1 block text-sm text-gray-600">{s.duration} minutes · {s.difficulty}</span></span><span className="shrink-0 text-right text-xs text-gray-500"><span className="block text-gray-700">{reportScore(s)}</span><span className="block capitalize">{s.status}</span><time className="block" dateTime={s.updatedAt}>{localReportDate(s.updatedAt)}</time></span></button>)}</div></section>}
     </>}
   </div></main>;

@@ -13,7 +13,7 @@ const transporter = nodemailer.createTransport({
 
 export const sendOTP = async (email: string, name: string, otp: string) => {
   const mailOptions = {
-    from: `"NowScripts Team" <${env.SMTP_USER}>`,
+    from: env.SMTP_FROM,
     to: email,
     subject: "NowScripts Password Reset",
     text: `Hello ${name},\n\nWe received a request to reset your password.\n\nYour verification code is:\n\n${otp}\n\nThis code expires in 10 minutes.\n\nIf you did not request this reset, please ignore this email.\n\nRegards,\nNowScripts Team`,
@@ -39,6 +39,34 @@ export const sendOTP = async (email: string, name: string, otp: string) => {
     return true;
   } catch (error) {
     console.error("Error sending email: ", error);
+    return false;
+  }
+};
+
+export const sendEmailVerification = async (email: string, name: string, otp: string) => {
+  const mailOptions = {
+    from: env.SMTP_FROM,
+    to: email,
+    subject: "Confirm your NowScripts account",
+    text: `Hello ${name},\n\nConfirm your NowScripts account with this code:\n\n${otp}\n\nThis code expires in 10 minutes.\n\nRegards,\nNowScripts Team`,
+    html: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2>Welcome to NowScripts, ${name}!</h2>
+        <p>Use the verification code below to confirm your email address and activate your account.</p>
+        <div style="background:#f4f4f4;padding:15px;text-align:center;font-size:24px;font-weight:bold;letter-spacing:5px;margin:20px 0;border-radius:5px;">${otp}</div>
+        <p>This code expires in <strong>10 minutes</strong>.</p>
+        <p>If you did not create this account, you can ignore this email.</p>
+        <p>Regards,<br/>NowScripts Team</p>
+      </div>
+    `,
+  };
+
+  try {
+    const info = await transporter.sendMail(mailOptions);
+    console.log("Verification email sent: %s", info.messageId);
+    return true;
+  } catch (error) {
+    console.error("Error sending verification email:", error);
     return false;
   }
 };

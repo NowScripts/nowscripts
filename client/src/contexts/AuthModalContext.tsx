@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useRef, useEffect, useCallback, ReactNode } from "react";
 import { url } from "../baseUrl";
 
-type AuthView = "login" | "signup" | "forgot_password" | "verify_otp" | "reset_password";
+type AuthView = "login" | "signup" | "forgot_password" | "verify_otp" | "verify_email" | "reset_password";
 
 type AuthModalContextType = {
   isOpen: boolean;

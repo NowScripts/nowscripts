@@ -38,7 +38,6 @@ export const getUsers = asyncHandler(async (req, res, next) => {
 // Admin: Disable/Enable user accounts
 export const toggleUserStatus = asyncHandler(async (req, res, next) => {
   const { userId } = req.params;
-  const { isActive } = req.body;
 
   const user = await User.findById(userId);
   if (!user) throw new ServerError(404, "User not found");
@@ -47,6 +46,7 @@ export const toggleUserStatus = asyncHandler(async (req, res, next) => {
     throw new ServerError(403, "Cannot modify Super Admin accounts");
   }
 
+  const isActive = !user.isActive;
   user.isActive = isActive;
   await user.save();
 
@@ -54,7 +54,7 @@ export const toggleUserStatus = asyncHandler(async (req, res, next) => {
     await Session.deleteMany({ userId: user._id }); // Invalidate all sessions if disabled
   }
 
-  res.json({ message: `User account ${isActive ? "enabled" : "disabled"} successfully` });
+  res.json({ message: `User account ${isActive ? "enabled" : "disabled"} successfully`, isActive: user.isActive });
 });
 
 // Admin: Force reset user password

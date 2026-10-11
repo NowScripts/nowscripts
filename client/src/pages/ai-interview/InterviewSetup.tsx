@@ -25,13 +25,13 @@ export function InterviewSetup({ modules, media, onNext, busy, evaluatorReady }:
   };
 
   return <div>
-    <div className="grid gap-6 md:grid-cols-2 md:gap-8">
-      <section aria-label="Interview settings" className="min-w-0 space-y-5">
+    <div className="grid items-stretch gap-5 md:grid-cols-2 md:gap-8">
+      <section aria-label="Interview settings" className="min-w-0 space-y-5 md:pr-1">
         <div>
           <label htmlFor="interview-module" className="mb-2 block text-sm font-semibold">ServiceNow module</label>
           <select id="interview-module" value={moduleId} disabled={busy}
             onChange={event => setModuleId(event.target.value)} aria-describedby="module-availability"
-            className={setupControl + ' w-full min-w-0 !font-normal pr-8'}>
+            className={setupControl + ' h-11 w-full min-w-0 !font-normal !pr-8'}>
             <option value="" disabled>Choose a ServiceNow module</option>
             {modules.map(module => <option key={module.id} value={module.id} disabled={!module.difficulties.length}>
               {module.title}{!module.difficulties.length ? ' — Unavailable' : ''}
@@ -45,29 +45,29 @@ export function InterviewSetup({ modules, media, onNext, busy, evaluatorReady }:
         </div>
         <fieldset disabled={busy}>
           <legend className="mb-2 text-sm font-semibold">Duration</legend>
-          <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-3">
             {[10, 15, 30].map(value => <button key={value} type="button"
-              className={(duration === value ? selectedControl : setupControl) + ' !px-2'}
+                className={(duration === value ? selectedControl : setupControl) + ' w-full !px-2'}
               aria-pressed={duration === value} onClick={() => changeDuration(value)}>{value} minutes</button>)}
           </div>
         </fieldset>
         {duration === 10 ? <p className="text-sm font-medium text-gray-700">Quick practice · Beginner</p>
           : <fieldset disabled={busy}>
             <legend className="mb-2 text-sm font-semibold">Difficulty</legend>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2">
               {(['Medium', 'Hard'] as const).map(value => <button key={value} type="button"
-                className={difficulty === value ? selectedControl : setupControl}
+                className={(difficulty === value ? selectedControl : setupControl) + ' w-full'}
                 aria-pressed={difficulty === value} onClick={() => setDifficulty(value)}>{value}</button>)}
             </div>
           </fieldset>}
       </section>
       <HardwareCheck media={media} />
     </div>
-    <div className="mt-5 border-t border-gray-200 pt-4">
+    <div className="sticky bottom-3 z-10 -mx-1 mt-6 border-t border-gray-200 bg-white/95 px-1 pt-4 backdrop-blur sm:static sm:mx-0 sm:mt-5 sm:bg-transparent sm:px-0 sm:backdrop-blur-0">
       {!evaluatorReady && <p className="mb-3 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
         AI feedback is not configured. Answers can be saved; feedback will need a retry after configuration.
       </p>}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
         <div className="min-w-0 text-sm leading-relaxed">
           <p id="interview-start-reason" role="status" className={disabledReason ? 'text-gray-700' : 'text-gray-600'}>
             {disabledReason || 'Your timer starts after the questions are ready.'}

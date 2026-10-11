@@ -26,3 +26,12 @@ export const otpVerifyLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
 });
+
+// Email verification resend: 3 requests / hour
+export const resendVerificationLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 3,
+  message: { message: "Too many confirmation email requests, please try again after an hour" },
+  standardHeaders: true,
+  legacyHeaders: false,
+});

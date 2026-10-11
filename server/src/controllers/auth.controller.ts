@@ -14,7 +14,8 @@ import ServerError from "../utils/ServerError";
 import bcrypt from "bcryptjs";
 import { avatarUrl } from "../utils/avatarUrl";
 import otpGenerator from "otp-generator";
-import { sendOTP } from "../utils/mailer";
+import { sendOTP, sendEmailVerification } from "../utils/mailer";
+import EmailVerification from "../models/email_verification";
 
 // Utility to log activity
 const logActivity = async (userId: string | any, action: string, ipAddress?: string, deviceInfo?: string, status: string = 'SUCCESS', details?: string) => {
@@ -42,13 +43,17 @@ const generateTokens = async (userId: string, req: any) => {
 };
 
 export const register = asyncHandler(async (req, res, next) => {
-  const { name, email, password } = req.body;
+  const { name, email, password, confirmPassword } = req.body;
+  const normalizedEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
 
-  if (!name || !email || !password) {
+  if (!name || !normalizedEmail || !password) {
     throw new ServerError(400, "Please provide all required fields");
   }
+  if (typeof confirmPassword !== "string" || password !== confirmPassword) {
+    throw new ServerError(400, "Passwords do not match");
+  }
 
-  const existingUser = await User.findOne({ email });
+  const existingUser = await User.findOne({ email: normalizedEmail });
 
   if (existingUser) {
     if (existingUser.authProviders.includes("google") && !existingUser.authProviders.includes("password")) {
@@ -64,7 +69,7 @@ export const register = asyncHandler(async (req, res, next) => {
 
   const user = await User.create({
     name,
-    email,
+    email: normalizedEmail,
     password: hashedPassword,
     authProviders: ["password"],
     isVerified: false,
@@ -72,72 +77,47 @@ export const register = asyncHandler(async (req, res, next) => {
     lists: [{ name: "Reading list", posts: [], images: [] }]
   });
 
-  const { access_token, refresh_token } = await generateTokens(user._id.toString(), req);
+  const otp = otpGenerator.generate(6, { upperCaseAlphabets: false, specialChars: false, lowerCaseAlphabets: false });
+  await EmailVerification.findOneAndUpdate(
+    { userId: user._id },
+    { email: normalizedEmail, code: otp, attempts: 0, expiresAt: new Date(Date.now() + 10 * 60 * 1000) },
+    { upsert: true, new: true }
+  );
+  const sent = await sendEmailVerification(normalizedEmail, name, otp);
+  if (!sent) {
+    await User.deleteOne({ _id: user._id });
+    await EmailVerification.deleteOne({ userId: user._id });
+    throw new ServerError(503, "We could not send the confirmation email. Please try again later.");
+  }
 
   await logActivity(user._id, "REGISTER", req.ip, req.headers['user-agent']);
 
   res.status(201).json({
-    _id: user._id,
-    name: user.name,
+    message: "Confirmation code sent. Check your email to activate your account.",
     email: user.email,
-    role: user.role,
-    access_token,
-    refresh_token
   });
 });
 
 export const login = asyncHandler(async (req, res, next) => {
   const { email, password } = req.body;
+  const normalizedEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
 
-  if (!email || !password) {
+  if (!normalizedEmail || !password) {
     throw new ServerError(400, "Please provide email and password");
   }
 
-  // Special hardcoded admin login check
-  if (email === "nowadmin@gmail.com" && password === "now12345") {
-     let adminUser = await User.findOne({ email });
-     if (!adminUser) {
-        const salt = await bcrypt.genSalt(10);
-        const hashedPassword = await bcrypt.hash(password, salt);
-        adminUser = await User.create({
-          name: "Admin",
-          email,
-          password: hashedPassword,
-          authProviders: ["password"],
-          isVerified: true,
-          role: "Super Admin",
-          avatar: `https://api.dicebear.com/7.x/adventurer/svg?seed=Admin`,
-          lists: [{ name: "Reading list", posts: [], images: [] }]
-        });
-     } else {
-        // Ensure role is Super Admin and password is correct if user somehow already exists
-        adminUser.role = "Super Admin";
-        if (!adminUser.authProviders.includes("password")) {
-           adminUser.authProviders.push("password");
-        }
-        const salt = await bcrypt.genSalt(10);
-        adminUser.password = await bcrypt.hash(password, salt);
-        await adminUser.save();
-     }
-     
-     const { access_token, refresh_token } = await generateTokens(adminUser._id.toString(), req);
-     await logActivity(adminUser._id, "LOGIN", req.ip, req.headers['user-agent']);
-     
-     res.json({
-       _id: adminUser._id,
-       name: adminUser.name,
-       email: adminUser.email,
-       role: adminUser.role,
-       access_token,
-       refresh_token
-     });
-     return;
+  const matchingUsers = await User.find({ email: normalizedEmail }).select("+password");
+
+  if (matchingUsers.length === 0 || matchingUsers.every((matchingUser) => !matchingUser.isActive)) {
+    throw new ServerError(401, "Invalid email or password");
+  }
+  if (matchingUsers.length > 1) {
+    throw new ServerError(409, "Multiple accounts use this email. Please contact an administrator.");
   }
 
-  const user = await User.findOne({ email });
-
-  if (!user || !user.isActive) {
-    throw new ServerError(401, "Invalid email or password");
+  const user = matchingUsers[0];
+  if (user.authProviders.includes("password") && !user.isVerified) {
+    throw new ServerError(403, "Please confirm your email before logging in.");
   }
 
   if (!user.authProviders.includes("password") || !user.password) {
@@ -165,8 +145,59 @@ export const login = asyncHandler(async (req, res, next) => {
   });
 });
 
+export const verifyEmail = asyncHandler(async (req, res) => {
+    const { email, otp } = req.body;
+    if (typeof email !== "string" || typeof otp !== "string" || !email.trim() || !/^\d{6}$/.test(otp)) {
+      throw new ServerError(400, "Enter the 6-digit confirmation code.");
+    }
+    const record = await EmailVerification.findOne({ email: email.trim().toLowerCase() });
+    if (!record || record.expiresAt <= new Date()) {
+      throw new ServerError(400, "Confirmation code expired. Please create the account again.");
+    }
+    if (record.attempts >= 5) throw new ServerError(429, "Too many attempts. Please create the account again.");
+    if (record.code !== otp) {
+      await EmailVerification.updateOne({ _id: record._id }, { $inc: { attempts: 1 } });
+      throw new ServerError(400, "Invalid confirmation code.");
+    }
+    const user = await User.findOneAndUpdate(
+      { _id: record.userId, email: record.email },
+      { $set: { isVerified: true } },
+      { new: true }
+    );
+    if (!user) throw new ServerError(404, "Account not found.");
+    await EmailVerification.deleteOne({ _id: record._id });
+    const { access_token, refresh_token } = await generateTokens(user._id.toString(), req);
+    res.json({ message: "Email confirmed successfully.", _id: user._id, name: user.name, email: user.email, role: user.role, access_token, refresh_token });
+});
+
+export const resendVerification = asyncHandler(async (req, res) => {
+    const email = typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
+    if (!email) throw new ServerError(400, "Please provide your email address.");
+
+    const user = await User.findOne({ email });
+    if (!user || !user.authProviders.includes("password") || user.isVerified) {
+      throw new ServerError(400, "This account does not need email confirmation.");
+    }
+
+    const otp = otpGenerator.generate(6, {
+      upperCaseAlphabets: false,
+      specialChars: false,
+      lowerCaseAlphabets: false,
+    });
+    await EmailVerification.findOneAndUpdate(
+      { userId: user._id },
+      { email, code: otp, attempts: 0, expiresAt: new Date(Date.now() + 10 * 60 * 1000) },
+      { upsert: true, new: true }
+    );
+
+    const sent = await sendEmailVerification(email, user.name, otp);
+    if (!sent) throw new ServerError(503, "We could not send the confirmation email. Please try again later.");
+
+    res.json({ message: "A new confirmation code was sent." });
+});
+
 export const forgotPassword = asyncHandler(async (req, res, next) => {
-  const { email } = req.body;
+  const email = typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
   if (!email) throw new ServerError(400, "Please provide an email address");
 
   const user = await User.findOne({ email });
@@ -175,9 +206,8 @@ export const forgotPassword = asyncHandler(async (req, res, next) => {
     return;
   }
 
-  // Use fixed OTP in development or if SMTP is not configured
-  const isDevOrNoSMTP = env.DEV || !env.SMTP_HOST;
-  const otp = isDevOrNoSMTP ? "000000" : otpGenerator.generate(6, { upperCaseAlphabets: false, specialChars: false, lowerCaseAlphabets: false });
+  const smtpConfigured = Boolean(env.SMTP_HOST && env.SMTP_PORT && env.SMTP_USER && env.SMTP_PASS);
+  const otp = otpGenerator.generate(6, { upperCaseAlphabets: false, specialChars: false, lowerCaseAlphabets: false });
   
   // Save OTP
   await PasswordReset.deleteMany({ email }); // Clear previous
@@ -187,11 +217,15 @@ export const forgotPassword = asyncHandler(async (req, res, next) => {
     expiresAt: new Date(Date.now() + 10 * 60 * 1000) // 10 minutes
   });
 
-  if (!isDevOrNoSMTP) {
+  if (smtpConfigured) {
     const sent = await sendOTP(email, user.name, otp);
     if (!sent) {
       throw new ServerError(500, "Email could not be sent. Try again later.");
     }
+  } else if (env.DEV) {
+    console.warn(`SMTP is not configured. Development password reset OTP for ${email}: ${otp}`);
+  } else {
+    throw new ServerError(503, "Password reset email is not configured. Please contact an administrator.");
   }
 
   await logActivity(user._id, "OTP_REQUEST", req.ip, req.headers['user-agent']);

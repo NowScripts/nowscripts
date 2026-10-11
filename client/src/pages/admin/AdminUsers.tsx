@@ -65,8 +65,15 @@ export default function AdminUsers() {
  };
 
  const resetPassword = async (userId: string) => {
+ const newPassword = window.prompt("Enter a temporary password (at least 8 characters):");
+ if (newPassword === null) return;
+ if (newPassword.length < 8) {
+  toast.error("Password must be at least 8 characters");
+  setOpenDropdown(null);
+  return;
+ }
  try {
- const res = await httpRequest.post(`${url}/admin/users/${userId}/reset-password`);
+ const res = await httpRequest.post(`${url}/admin/users/${userId}/reset-password`, { newPassword });
  toast.success(res.data.message || "Password reset successful");
  } catch (error) {
  toast.error("Failed to reset password");
