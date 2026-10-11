@@ -43,6 +43,7 @@ import isAuthenticated from "./middlewares/auth";
 
 const app = express();
 const server = createServer(app);
+app.set("trust proxy", process.env.NODE_ENV === "production" ? 1 : 0);
 
 // Feature-specific tickets bypass request logging and never contain ServiceNow credentials.
 app.use("/api/nowdev-card/hosted", require("../nowdev-card/hosted/tickets.cjs").createTicketHandler({
