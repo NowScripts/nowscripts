@@ -153,7 +153,7 @@ export function getCourseData(type: 'learn' | 'interview' = 'learn'): TrackData[
             // For non-topics (project, mock-interview, milestone), we don't load markdown
             // The UI will handle rendering them specially based on item.type
             rawMd = `# ${item.title}\n\n${item.description || ''}`;
-            if (item.type === 'project') readingTime = "2 hours";
+            if ((item.type as string) === 'project') readingTime = "2 hours";
             else if (item.type === 'mock-interview') readingTime = "45 min";
             else readingTime = "1 hour";
           }
