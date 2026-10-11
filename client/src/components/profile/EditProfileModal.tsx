@@ -11,7 +11,7 @@ import { toast } from "react-hot-toast";
 interface EditProfileModalProps {
   profile: any;
   onClose: () => void;
-
+  refetch?: any;
 }
 
 export default function EditProfileModal({ profile, onClose }: EditProfileModalProps) {

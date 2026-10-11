@@ -1,6 +1,7 @@
 import { useParams, Link } from "react-router-dom";
-import { ArrowLeft, Clock, Code, BookOpen, Heart, Bookmark } from "lucide-react";
+import { ArrowLeft, Clock, Code, BookOpen, Heart, Bookmark, FileText } from "lucide-react";
 import { projectsData, ProjectDifficulty } from "../data/projectsData";
+import { MarkdownRenderer } from "../components/markdown/MarkdownRenderer";
 
 export function ProjectDetail() {
   const { id } = useParams<{ id: string }>();
@@ -123,6 +124,19 @@ export function ProjectDetail() {
             <p className="text-gray-600 font-medium">{project.estimatedTime}</p>
           </div>
         </div>
+
+        {/* Full Markdown Documentation & Implementation Guide */}
+        {project.markdownContent && (
+          <div className="mb-20 pt-10 border-t border-gray-200">
+            <div className="flex items-center gap-2 mb-8">
+              <FileText className="w-6 h-6 text-now-primary" />
+              <h2 className="text-2xl font-bold text-gray-900">Project Implementation Guide & Lab Instructions</h2>
+            </div>
+            <div className="bg-white rounded-2xl border border-gray-200 p-6 md:p-10 shadow-sm">
+              <MarkdownRenderer content={project.markdownContent} />
+            </div>
+          </div>
+        )}
 
         {/* Author Footer (Dribbble Style) */}
         <div className="mt-24 mb-16">

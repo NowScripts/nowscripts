@@ -105,7 +105,7 @@ export default function AdminInterviews() {
       setEntries(list => [...imported, ...list]);
       setSource({ ...document, sourceDocument: typeof document.sourceDocument === 'string' ? document.sourceDocument : file.name,
         sourceVersion: typeof document.sourceVersion === 'string' ? document.sourceVersion : '' });
-      setNotice(`${imported.length} entries imported locally; ${imported.filter(item => item.problem).length} need correction. Nothing has been saved or published.`);
+      setNotice(`${imported.length} entries imported locally; ${imported.filter((item: any) => item.problem).length} need correction. Nothing has been saved or published.`);
     } catch (e: any) { setNotice(e.response ? message(e) : e.message || 'Import failed.'); }
     finally { running.current = false; if (mounted.current) { setBusy(false); setOperation(null); } }
   }

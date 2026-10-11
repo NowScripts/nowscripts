@@ -186,91 +186,440 @@ const csaModules: Module[] = [
 
 const itomModules: Module[] = [
   {
-    id: "itom-module-1-cmdb",
-    title: "Configuration Management Database (CMDB)",
+    id: "itom-fundamentals",
+    title: "Module 1: ITOM Fundamentals",
     level: "Beginner",
-    description: "Master CMDB Fundamentals, CI Class Manager, and the Identification and Reconciliation Engine (IRE).",
-    keyTakeaway: "Understand the core building blocks of ServiceNow ITOM.",
+    description: "Introduction and architecture of ServiceNow IT Operations Management.",
+    keyTakeaway: "Understand ITOM architecture, capabilities, and distinction from ITSM.",
     color: "from-cyan-600 to-cyan-900",
+    icon: "Layers",
+    items: [
+      { type: "topic", id: "what-is-itom", title: "What is ITOM?" },
+      { type: "topic", id: "itsm-vs-itom", title: "ITSM vs ITOM" },
+      { type: "topic", id: "itom-applications-and-capabilities", title: "ITOM Applications and Capabilities" },
+      { type: "topic", id: "it-infrastructure-fundamentals", title: "IT Infrastructure Fundamentals" },
+      { type: "topic", id: "itom-architecture-in-servicenow", title: "ITOM Architecture in ServiceNow" },
+      { type: "topic", id: "itom-licensing-and-product-overview", title: "ITOM Licensing and Product Overview" }
+    ]
+  },
+  {
+    id: "cmdb-and-csdm",
+    title: "Module 2: CMDB and CSDM",
+    level: "Beginner",
+    description: "Configuration data foundation, IRE, CI classes, and Common Service Data Model.",
+    keyTakeaway: "Master CI classes, relationships, IRE rules, and CSDM service frameworks.",
+    color: "from-blue-600 to-blue-900",
     icon: "Database",
     items: [
       { type: "topic", id: "cmdb-fundamentals", title: "CMDB Fundamentals" },
-      { type: "topic", id: "ci-class-manager", title: "CI Class Manager" },
-      { type: "topic", id: "ire-rules", title: "Identification and Reconciliation Engine (IRE) Rules" },
-      { type: "topic", id: "cmdb-health-dashboard", title: "CMDB Health Dashboard" },
-      { type: "topic", id: "cmdb-query-builder", title: "CMDB Query Builder" },
-      { type: "topic", id: "csdm-overall", title: "CSDM Overall – Fundamentals, Business Applications & Application Services" }
+      { type: "topic", id: "cis-and-ci-classes", title: "Configuration Items (CIs) and CI Classes" },
+      { type: "topic", id: "ci-relationships-and-dependency-maps", title: "CI Relationships and Dependency Maps" },
+      { type: "topic", id: "cmdb-identification-and-reconciliation", title: "CMDB Identification and Reconciliation" },
+      { type: "topic", id: "cmdb-health-and-data-quality", title: "CMDB Health and Data Quality" },
+      { type: "topic", id: "csdm-fundamentals", title: "Common Service Data Model (CSDM)" },
+      { type: "topic", id: "business-applications-and-technical-services", title: "Business Applications and Technical Services" }
     ]
   },
   {
-    id: "itom-module-2-discovery",
-    title: "ServiceNow ITOM – Discovery",
+    id: "itom-discovery",
+    title: "Module 3: Discovery",
     level: "Intermediate",
-    description: "Configure MID Servers, set up Discovery, and troubleshoot with ECC Queues and Patterns.",
-    keyTakeaway: "Automate CI population using ServiceNow Discovery.",
-    color: "from-blue-600 to-blue-900",
+    description: "Automated infrastructure discovery, MID Server, credentials, and schedules.",
+    keyTakeaway: "Install and configure MID Servers, schedules, probes, sensors, and discovery patterns.",
+    color: "from-indigo-600 to-indigo-900",
     icon: "Server",
     items: [
-      { type: "topic", id: "mid-server-installation", title: "MID Server Installation" },
-      { type: "topic", id: "mid-server-configuration", title: "MID Server Configuration" },
-      { type: "topic", id: "discovery-setup", title: "Discovery Setup" },
-      { type: "topic", id: "types-of-discovery", title: "Types of Discovery" },
-      { type: "topic", id: "discovery-troubleshooting", title: "Discovery Troubleshooting" },
-      { type: "topic", id: "discovery-communication-ecc", title: "Discovery Communication & ECC Queue" },
-      { type: "topic", id: "probes-sensors-patterns", title: "Probes, Sensors & Patterns" }
+      { type: "topic", id: "intro-to-discovery", title: "Introduction to Discovery" },
+      { type: "topic", id: "discovery-architecture-and-workflow", title: "Discovery Architecture and Workflow" },
+      { type: "topic", id: "mid-server-fundamentals", title: "MID Server Fundamentals" },
+      { type: "topic", id: "installing-and-configuring-a-mid-server", title: "Installing and Configuring a MID Server" },
+      { type: "topic", id: "credentials-and-credential-management", title: "Credentials and Credential Management" },
+      { type: "topic", id: "discovery-schedules-and-ranges", title: "Discovery Schedules and Ranges" },
+      { type: "topic", id: "probes-sensors-and-patterns", title: "Probes, Sensors and Patterns" },
+      { type: "topic", id: "horizontal-discovery", title: "Horizontal Discovery" },
+      { type: "topic", id: "discovery-troubleshooting", title: "Discovery Troubleshooting" }
     ]
   },
   {
-    id: "itom-module-3-service-mapping",
-    title: "ServiceNow ITOM – Service Mapping",
-    level: "Advanced",
-    description: "Learn Top-Down Discovery and Map Application Services automatically.",
-    keyTakeaway: "Map complex business services using manual, traffic-based, and tag-based mapping.",
-    color: "from-indigo-600 to-indigo-900",
+    id: "service-mapping",
+    title: "Module 4: Service Mapping",
+    level: "Intermediate",
+    description: "Application dependencies, entry points, and top-down service maps.",
+    keyTakeaway: "Map business applications to underpinning infrastructure using traffic-based and pattern mapping.",
+    color: "from-teal-600 to-teal-900",
     icon: "Workflow",
     items: [
-      { type: "topic", id: "service-mapping-fundamentals", title: "Service Mapping Fundamentals" },
-      { type: "topic", id: "sm-mid-server-configuration", title: "MID Server Configuration" },
-      { type: "topic", id: "application-service-mapping", title: "Application Service Mapping" },
-      { type: "topic", id: "top-down-discovery", title: "Top-Down Discovery" },
+      { type: "topic", id: "intro-to-service-mapping", title: "Introduction to Service Mapping" },
+      { type: "topic", id: "business-services-and-application-services", title: "Business Services and Application Services" },
+      { type: "topic", id: "service-mapping-architecture", title: "Service Mapping Architecture" },
+      { type: "topic", id: "entry-points-and-traffic-based-discovery", title: "Entry Points and Traffic-Based Discovery" },
+      { type: "topic", id: "mapping-application-dependencies", title: "Mapping Application Dependencies" },
       { type: "topic", id: "service-mapping-patterns", title: "Service Mapping Patterns" },
-      { type: "topic", id: "service-mapping-types", title: "Service Mapping Types – Manual, Traffic-Based & Tag-Based Mapping" }
+      { type: "topic", id: "service-maps-and-dependency-visualization", title: "Service Maps and Dependency Visualization" },
+      { type: "topic", id: "troubleshooting-incomplete-service-maps", title: "Troubleshooting Incomplete Service Maps" }
     ]
   },
   {
-    id: "itom-module-4-event-management",
-    title: "ServiceNow ITOM – Event Management",
+    id: "event-management-and-aiops",
+    title: "Module 5: Event Management and AIOps",
     level: "Advanced",
-    description: "Process events, configure rules, and manage alerts from external monitoring tools.",
-    keyTakeaway: "Consolidate monitoring tools into actionable ServiceNow Alerts.",
+    description: "Events, alerts, noise reduction, alert correlation, and AIOps operational intelligence.",
+    keyTakeaway: "Consolidate monitoring tools, deduplicate alert noise, and automate incident generation.",
     color: "from-purple-600 to-purple-900",
     icon: "Activity",
     items: [
       { type: "topic", id: "event-management-fundamentals", title: "Event Management Fundamentals" },
-      { type: "topic", id: "event-sources", title: "Event Sources" },
-      { type: "topic", id: "event-rules-mappings", title: "Event Rules, Field Mappings & Normalization" },
-      { type: "topic", id: "alert-creation-management", title: "Alert Creation & Alert Management" },
-      { type: "topic", id: "alert-correlation", title: "Alert Correlation" },
-      { type: "topic", id: "monitoring-tool-integration", title: "Monitoring Tool Integration – SolarWinds & PRTG" }
+      { type: "topic", id: "events-vs-alerts-vs-incidents", title: "Events vs Alerts vs Incidents" },
+      { type: "topic", id: "event-collection-and-integrations", title: "Event Collection and Integrations" },
+      { type: "topic", id: "event-rules-and-alert-generation", title: "Event Rules and Alert Generation" },
+      { type: "topic", id: "alert-grouping-and-correlation", title: "Alert Grouping and Correlation" },
+      { type: "topic", id: "noise-reduction-and-deduplication", title: "Noise Reduction and Deduplication" },
+      { type: "topic", id: "alert-to-incident-automation", title: "Alert-to-Incident Automation" },
+      { type: "topic", id: "aiops-and-operational-intelligence", title: "AIOps and Operational Intelligence" },
+      { type: "topic", id: "root-cause-analysis-concepts", title: "Root Cause Analysis Concepts" }
     ]
   },
   {
-    id: "itom-module-5-aws-cloud",
-    title: "ServiceNow ITOM – AWS Cloud Discovery",
-    level: "Expert",
-    description: "Discover and map AWS Cloud infrastructure into your CMDB.",
-    keyTakeaway: "Extend Discovery to AWS Cloud environments.",
-    color: "from-orange-500 to-orange-800",
+    id: "cloud-discovery-and-operations",
+    title: "Module 6: Cloud Discovery and Operations",
+    level: "Advanced",
+    description: "Multi-cloud discovery, AWS, Azure, cloud resources, and monitoring integrations.",
+    keyTakeaway: "Discover public cloud services, manage cloud resources, and map hybrid dependencies.",
+    color: "from-sky-600 to-sky-900",
     icon: "Cloud",
     items: [
-      { type: "topic", id: "aws-cloud-discovery-fundamentals", title: "AWS Cloud Discovery Fundamentals" },
-      { type: "topic", id: "aws-cloud-account-credential", title: "AWS Cloud Account & Credential Configuration" },
-      { type: "topic", id: "aws-mid-server-configuration", title: "MID Server Configuration for Cloud Discovery" },
-      { type: "topic", id: "aws-cloud-discovery-schedule", title: "AWS Cloud Discovery Schedule & Setup" },
-      { type: "topic", id: "running-aws-cloud-discovery", title: "Running AWS Cloud Discovery" }
+      { type: "topic", id: "cloud-operations-fundamentals", title: "Cloud Operations Fundamentals" },
+      { type: "topic", id: "public-private-and-hybrid-cloud", title: "Public, Private and Hybrid Cloud" },
+      { type: "topic", id: "aws-discovery-concepts", title: "AWS Discovery Concepts" },
+      { type: "topic", id: "microsoft-azure-discovery-concepts", title: "Microsoft Azure Discovery Concepts" },
+      { type: "topic", id: "cloud-resource-identification", title: "Cloud Resource Identification" },
+      { type: "topic", id: "cloud-service-relationships-in-cmdb", title: "Cloud Service Relationships in CMDB" },
+      { type: "topic", id: "cloud-monitoring-integrations", title: "Cloud Monitoring Integrations" },
+      { type: "topic", id: "cloud-discovery-troubleshooting", title: "Cloud Discovery Troubleshooting" }
+    ]
+  },
+  {
+    id: "health-and-performance-monitoring",
+    title: "Module 7: Health and Performance Monitoring",
+    level: "Intermediate",
+    description: "Metrics, events, logs, performance thresholds, and operational dashboards.",
+    keyTakeaway: "Monitor infrastructure health metrics, define alert thresholds, and visualize service availability.",
+    color: "from-amber-600 to-amber-900",
+    icon: "BarChart2",
+    items: [
+      { type: "topic", id: "infrastructure-monitoring-concepts", title: "Infrastructure Monitoring Concepts" },
+      { type: "topic", id: "metrics-events-and-logs", title: "Metrics, Events and Logs" },
+      { type: "topic", id: "service-health-indicators", title: "Service Health Indicators" },
+      { type: "topic", id: "performance-thresholds-and-alerts", title: "Performance Thresholds and Alerts" },
+      { type: "topic", id: "infrastructure-health-dashboards", title: "Infrastructure Health Dashboards" },
+      { type: "topic", id: "monitoring-integrations", title: "Monitoring Integrations" },
+      { type: "topic", id: "availability-and-service-impact", title: "Availability and Service Impact" }
+    ]
+  },
+  {
+    id: "servicenow-automation-and-orchestration",
+    title: "Module 8: ServiceNow Automation and Orchestration",
+    level: "Advanced",
+    description: "Flow Designer, IntegrationHub, MID Server scripts, and automated remediation.",
+    keyTakeaway: "Automate remediation using Flow Designer, SSH/PowerShell actions, and approval gates.",
+    color: "from-violet-600 to-violet-900",
+    icon: "Zap",
+    items: [
+      { type: "topic", id: "automation-and-orchestration-fundamentals", title: "Automation and Orchestration Fundamentals" },
+      { type: "topic", id: "flow-designer-for-it-operations", title: "Flow Designer for IT Operations" },
+      { type: "topic", id: "integrationhub-fundamentals", title: "IntegrationHub Fundamentals" },
+      { type: "topic", id: "mid-server-based-execution", title: "MID Server-Based Execution" },
+      { type: "topic", id: "powershell-and-ssh-automation-concepts", title: "PowerShell and SSH Automation Concepts" },
+      { type: "topic", id: "infrastructure-remediation-workflows", title: "Infrastructure Remediation Workflows" },
+      { type: "topic", id: "approval-controlled-automation", title: "Approval-Controlled Automation" },
+      { type: "topic", id: "error-handling-and-execution-troubleshooting", title: "Error Handling and Execution Troubleshooting" }
+    ]
+  },
+  {
+    id: "service-health-and-impact-analysis",
+    title: "Module 9: Service Health and Impact Analysis",
+    level: "Intermediate",
+    description: "Business impact, dependencies, service health calculation, and outage investigation.",
+    keyTakeaway: "Evaluate real-time infrastructure blast radius and business outage impact.",
+    color: "from-rose-600 to-rose-900",
+    icon: "AlertTriangle",
+    items: [
+      { type: "topic", id: "service-health-fundamentals", title: "Service Health Fundamentals" },
+      { type: "topic", id: "infrastructure-to-service-relationships", title: "Infrastructure-to-Service Relationships" },
+      { type: "topic", id: "business-service-impact-analysis", title: "Business Service Impact Analysis" },
+      { type: "topic", id: "dependency-based-impact-assessment", title: "Dependency-Based Impact Assessment" },
+      { type: "topic", id: "service-outage-investigation", title: "Service Outage Investigation" },
+      { type: "topic", id: "operational-dashboards-and-reporting", title: "Operational Dashboards and Reporting" }
+    ]
+  },
+  {
+    id: "itom-troubleshooting",
+    title: "Module 10: ITOM Troubleshooting",
+    level: "Advanced",
+    description: "Diagnosing MID Servers, discovery schedules, credentials, IRE, and service maps.",
+    keyTakeaway: "Resolve real-world errors in credentials, ECC queues, IRE duplicate rules, and event rules.",
+    color: "from-red-600 to-red-900",
+    icon: "Wrench",
+    items: [
+      { type: "topic", id: "mid-server-offline-and-connection-failures", title: "MID Server Offline and Connection Failures" },
+      { type: "topic", id: "discovery-schedules-failing", title: "Discovery Schedules Failing" },
+      { type: "topic", id: "invalid-credentials-and-authentication-errors", title: "Invalid Credentials and Authentication Errors" },
+      { type: "topic", id: "duplicate-or-unidentified-cis", title: "Duplicate or Unidentified CIs" },
+      { type: "topic", id: "missing-ci-relationships", title: "Missing CI Relationships" },
+      { type: "topic", id: "service-mapping-failures", title: "Service Mapping Failures" },
+      { type: "topic", id: "events-not-generating-alerts", title: "Events Not Generating Alerts" },
+      { type: "topic", id: "alert-correlation-and-noise-issues", title: "Alert Correlation and Noise Issues" },
+      { type: "topic", id: "logs-diagnostics-and-troubleshooting-methodology", title: "Logs, Diagnostics and Troubleshooting Methodology" }
+    ]
+  },
+  {
+    id: "real-world-itom-projects",
+    title: "Module 11: Real-World ITOM Projects",
+    level: "Advanced",
+    description: "Hands-on implementation projects across discovery, CMDB, service maps, and alert remediation.",
+    keyTakeaway: "Build portfolio-ready ITOM lab configurations, service maps, and automated alert remediation.",
+    color: "from-emerald-600 to-emerald-900",
+    icon: "CheckCircle",
+    items: [
+      { type: "project", id: "configure-a-mid-server-in-a-lab-environment", title: "Project 1: Configure a MID Server in a Lab Environment" },
+      { type: "project", id: "discover-infrastructure-devices", title: "Project 2: Discover Infrastructure Devices" },
+      { type: "project", id: "populate-and-validate-cmdb-records", title: "Project 3: Populate and Validate CMDB Records" },
+      { type: "project", id: "map-an-application-and-its-dependencies", title: "Project 4: Map an Application and Its Dependencies" },
+      { type: "project", id: "configure-event-to-alert-processing", title: "Project 5: Configure Event-to-Alert Processing" },
+      { type: "project", id: "automate-incident-creation-from-alerts", title: "Project 6: Automate Incident Creation from Alerts" },
+      { type: "project", id: "build-an-operational-health-dashboard", title: "Project 7: Build an Operational Health Dashboard" },
+      { type: "project", id: "troubleshoot-a-simulated-infrastructure-outage", title: "Project 8: Troubleshoot a Simulated Infrastructure Outage" }
     ]
   }
 ];
+
+
+const hrsdModules: Module[] = [
+  {
+    id: "hrsd-fundamentals",
+    title: "Module 1: HRSD Fundamentals",
+    level: "Beginner",
+    description: "Introduction and architecture of HR Service Delivery in ServiceNow.",
+    keyTakeaway: "Understand HR services, employee experience, and HRSD platform architecture.",
+    color: "from-pink-600 to-pink-900",
+    icon: "Heart",
+    items: [
+      { type: "topic", id: "what-is-hrsd", title: "What is HR Service Delivery?" },
+      { type: "topic", id: "hrsd-vs-itsm", title: "HRSD vs ITSM" },
+      { type: "topic", id: "hrsd-applications-and-capabilities", title: "HRSD Applications and Capabilities" },
+      { type: "topic", id: "hr-services-and-employee-experience", title: "HR Services and Employee Experience" },
+      { type: "topic", id: "hrsd-architecture-overview", title: "HRSD Architecture Overview" },
+      { type: "topic", id: "hr-roles-and-responsibilities", title: "HR Roles and Responsibilities" },
+      { type: "topic", id: "hrsd-implementation-lifecycle", title: "HRSD Implementation Lifecycle" }
+    ]
+  },
+  {
+    id: "hr-service-catalog",
+    title: "Module 2: HR Service Catalog",
+    level: "Beginner",
+    description: "Employee HR services, categories, fulfillment, and request lifecycles.",
+    keyTakeaway: "Configure HR service categories, user criteria eligibility, and service fulfillment.",
+    color: "from-rose-600 to-rose-900",
+    icon: "Layers",
+    items: [
+      { type: "topic", id: "hr-services-and-service-definitions", title: "HR Services and Service Definitions" },
+      { type: "topic", id: "hr-service-catalog-configuration", title: "HR Service Catalog Configuration" },
+      { type: "topic", id: "hr-service-categories", title: "HR Service Categories" },
+      { type: "topic", id: "hr-service-eligibility-and-availability", title: "HR Service Eligibility and Availability" },
+      { type: "topic", id: "hr-service-fulfillment", title: "HR Service Fulfillment" },
+      { type: "topic", id: "employee-hr-request-lifecycle", title: "Employee HR Request Lifecycle" },
+      { type: "topic", id: "hr-service-testing-and-maintenance", title: "HR Service Testing and Maintenance" }
+    ]
+  },
+  {
+    id: "hr-case-management",
+    title: "Module 3: HR Case Management",
+    level: "Beginner",
+    description: "Core HR case lifecycle, assignment groups, priorities, and case templates.",
+    keyTakeaway: "Master HR case creation, assignment rules, SLAs, and reusable templates.",
+    color: "from-purple-600 to-purple-900",
+    icon: "FileText",
+    items: [
+      { type: "topic", id: "introduction-to-hr-cases", title: "Introduction to HR Cases" },
+      { type: "topic", id: "hr-case-lifecycle-and-states", title: "HR Case Lifecycle and States" },
+      { type: "topic", id: "hr-case-creation-and-assignment", title: "HR Case Creation and Assignment" },
+      { type: "topic", id: "hr-assignment-groups-and-agents", title: "HR Assignment Groups and Agents" },
+      { type: "topic", id: "hr-case-priority-and-escalation", title: "HR Case Priority and Escalation" },
+      { type: "topic", id: "hr-case-activities-and-work-notes", title: "HR Case Activities and Work Notes" },
+      { type: "topic", id: "hr-case-resolution-and-closure", title: "HR Case Resolution and Closure" },
+      { type: "topic", id: "hr-case-slas", title: "HR Case SLAs" },
+      { type: "topic", id: "case-templates-and-reusable-processes", title: "Case Templates and Reusable Processes" }
+    ]
+  },
+  {
+    id: "employee-center-and-self-service",
+    title: "Module 4: Employee Center & Self-Service",
+    level: "Beginner",
+    description: "Employee experience, service discovery, request submission, and unified portal.",
+    keyTakeaway: "Deliver modern employee self-service via Employee Center and curated knowledge.",
+    color: "from-blue-600 to-blue-900",
+    icon: "Compass",
+    items: [
+      { type: "topic", id: "employee-center-overview", title: "Employee Center Overview" },
+      { type: "topic", id: "employee-self-service-capabilities", title: "Employee Self-Service Capabilities" },
+      { type: "topic", id: "hr-service-discovery-and-search", title: "HR Service Discovery and Search" },
+      { type: "topic", id: "employee-request-submission", title: "Employee Request Submission" },
+      { type: "topic", id: "hr-knowledge-articles-portal", title: "HR Knowledge Articles" },
+      { type: "topic", id: "employee-center-navigation-and-configuration", title: "Employee Center Navigation and Configuration" },
+      { type: "topic", id: "employee-experience-improvements", title: "Employee Experience Improvements" }
+    ]
+  },
+  {
+    id: "employee-lifecycle-events",
+    title: "Module 5: Employee Lifecycle Events",
+    level: "Intermediate",
+    description: "Onboarding, transfers, promotions, offboarding, activity sets, and cross-department tasks.",
+    keyTakeaway: "Build end-to-end Enterprise Onboarding and Offboarding lifecycle event flows.",
+    color: "from-teal-600 to-teal-900",
+    icon: "GitBranch",
+    items: [
+      { type: "topic", id: "employee-lifecycle-event-fundamentals", title: "Employee Lifecycle Event Fundamentals" },
+      { type: "topic", id: "new-hire-onboarding", title: "New Hire Onboarding" },
+      { type: "topic", id: "employee-transfers-and-promotions", title: "Employee Transfers and Promotions" },
+      { type: "topic", id: "employee-offboarding", title: "Employee Offboarding" },
+      { type: "topic", id: "lifecycle-event-configuration", title: "Lifecycle Event Configuration" },
+      { type: "topic", id: "hr-tasks-and-activity-sets", title: "HR Tasks and Activity Sets" },
+      { type: "topic", id: "cross-department-task-coordination", title: "Cross-Department Task Coordination" },
+      { type: "topic", id: "lifecycle-event-troubleshooting", title: "Lifecycle Event Troubleshooting" }
+    ]
+  },
+  {
+    id: "hr-data-security-and-coes",
+    title: "Module 6: HR Data Security & COEs",
+    level: "Intermediate",
+    description: "Confidentiality, Centers of Excellence (COEs), HR Criteria, and strict data protection.",
+    keyTakeaway: "Isolate sensitive HR employee data, configure COE routing, and restrict access.",
+    color: "from-red-600 to-red-900",
+    icon: "Shield",
+    items: [
+      { type: "topic", id: "hr-data-security-fundamentals", title: "HR Data Security Fundamentals" },
+      { type: "topic", id: "hr-criteria-and-access-restrictions", title: "HR Criteria and Access Restrictions" },
+      { type: "topic", id: "hr-roles-and-permissions", title: "HR Roles and Permissions" },
+      { type: "topic", id: "hr-service-delivery-security", title: "HR Service Delivery Security" },
+      { type: "topic", id: "hr-case-visibility-and-access", title: "HR Case Visibility and Access" },
+      { type: "topic", id: "hr-tables-and-data-protection", title: "HR Tables and Data Protection" },
+      { type: "topic", id: "hr-services-and-centers-of-excellence-coes", title: "HR Services and Centers of Excellence (COEs)" },
+      { type: "topic", id: "coe-configuration-and-routing", title: "COE Configuration and Routing" }
+    ]
+  },
+  {
+    id: "hr-knowledge-management",
+    title: "Module 7: HR Knowledge Management",
+    level: "Beginner",
+    description: "Policies, employee guidance, approval publishing, and knowledge-based case deflection.",
+    keyTakeaway: "Publish confidential and public HR policies with role-governed access permissions.",
+    color: "from-amber-600 to-amber-900",
+    icon: "BookOpen",
+    items: [
+      { type: "topic", id: "hr-knowledge-bases-and-categories", title: "HR Knowledge Bases and Categories" },
+      { type: "topic", id: "hr-knowledge-article-creation", title: "HR Knowledge Article Creation" },
+      { type: "topic", id: "article-approval-and-publishing", title: "Article Approval and Publishing" },
+      { type: "topic", id: "hr-knowledge-access-permissions", title: "HR Knowledge Access Permissions" },
+      { type: "topic", id: "knowledge-search-and-feedback", title: "Knowledge Search and Feedback" },
+      { type: "topic", id: "knowledge-based-case-resolution", title: "Knowledge-Based Case Resolution" },
+      { type: "topic", id: "article-lifecycle-and-maintenance", title: "Article Lifecycle and Maintenance" }
+    ]
+  },
+  {
+    id: "hrsd-automation",
+    title: "Module 8: HRSD Automation",
+    level: "Advanced",
+    description: "Flow Designer, automated assignment, approvals, subflows, and error handling.",
+    keyTakeaway: "Automate repetitive HR workflows, approvals, notifications, and task generation.",
+    color: "from-violet-600 to-violet-900",
+    icon: "Zap",
+    items: [
+      { type: "topic", id: "flow-designer-fundamentals-hr", title: "Flow Designer Fundamentals" },
+      { type: "topic", id: "hr-case-assignment-automation", title: "HR Case Assignment Automation" },
+      { type: "topic", id: "hr-approvals-and-notifications", title: "HR Approvals and Notifications" },
+      { type: "topic", id: "hr-task-creation-and-assignment", title: "HR Task Creation and Assignment" },
+      { type: "topic", id: "lifecycle-event-automation", title: "Lifecycle Event Automation" },
+      { type: "topic", id: "reusable-subflows-and-actions", title: "Reusable Subflows and Actions" },
+      { type: "topic", id: "error-handling-and-troubleshooting-hr", title: "Error Handling and Troubleshooting" },
+      { type: "topic", id: "hr-process-automation-best-practices", title: "HR Process Automation Best Practices" }
+    ]
+  },
+  {
+    id: "hrsd-reporting-and-slas",
+    title: "Module 9: HRSD Reporting & SLAs",
+    level: "Intermediate",
+    description: "Service performance, dashboards, case backlog, SLAs, and agent workload analytics.",
+    keyTakeaway: "Design executive HR dashboards, track resolution SLAs, and optimize team workloads.",
+    color: "from-emerald-600 to-emerald-900",
+    icon: "BarChart2",
+    items: [
+      { type: "topic", id: "hr-case-reports-and-dashboards", title: "HR Case Reports and Dashboards" },
+      { type: "topic", id: "hr-case-volume-and-backlog", title: "HR Case Volume and Backlog" },
+      { type: "topic", id: "hr-sla-definitions-and-tracking", title: "HR SLA Definitions and Tracking" },
+      { type: "topic", id: "response-and-resolution-metrics", title: "Response and Resolution Metrics" },
+      { type: "topic", id: "hr-agent-workload-analysis", title: "HR Agent Workload Analysis" },
+      { type: "topic", id: "employee-service-performance-indicators", title: "Employee Service Performance Indicators" },
+      { type: "topic", id: "reporting-best-practices-hr", title: "Reporting Best Practices" }
+    ]
+  },
+  {
+    id: "hrsd-integrations",
+    title: "Module 10: HRSD Integrations",
+    level: "Advanced",
+    description: "Connecting HRIS (Workday, SuccessFactors), Transform Maps, REST APIs, and auth security.",
+    keyTakeaway: "Synchronize employee profiles, departments, and payroll records securely from HRIS systems.",
+    color: "from-cyan-600 to-cyan-900",
+    icon: "Link",
+    items: [
+      { type: "topic", id: "hr-system-integration-fundamentals", title: "HR System Integration Fundamentals" },
+      { type: "topic", id: "employee-profile-data-synchronization", title: "Employee Profile Data Synchronization" },
+      { type: "topic", id: "import-sets-and-transform-maps-hr", title: "Import Sets and Transform Maps" },
+      { type: "topic", id: "rest-api-integration-concepts-hr", title: "REST API Integration Concepts" },
+      { type: "topic", id: "hr-data-integration-with-external-systems", title: "HR Data Integration with External Systems" },
+      { type: "topic", id: "integration-security-and-authentication", title: "Integration Security and Authentication" },
+      { type: "topic", id: "integration-error-handling-and-monitoring", title: "Integration Error Handling and Monitoring" }
+    ]
+  },
+  {
+    id: "advanced-hrsd-and-ai",
+    title: "Module 11: Advanced HRSD & AI",
+    level: "Advanced",
+    description: "Virtual Agent, conversational self-service, Now Assist for HRSD, and sensitive PII governance.",
+    keyTakeaway: "Deploy GenAI case summarization, Virtual Agent conversational support, and strict PII safeguards.",
+    color: "from-indigo-600 to-indigo-900",
+    icon: "Sparkles",
+    items: [
+      { type: "topic", id: "advanced-hr-service-configuration", title: "Advanced HR Service Configuration" },
+      { type: "topic", id: "virtual-agent-for-employee-support", title: "Virtual Agent for Employee Support" },
+      { type: "topic", id: "employee-support-conversational-experiences", title: "Employee Support Conversational Experiences" },
+      { type: "topic", id: "ai-assisted-hr-case-summarization", title: "AI-Assisted HR Case Summarization" },
+      { type: "topic", id: "hr-knowledge-search-and-ai-assistance", title: "HR Knowledge Search and AI Assistance" },
+      { type: "topic", id: "now-assist-for-hrsd-overview", title: "Now Assist for HRSD Overview" },
+      { type: "topic", id: "responsible-handling-of-sensitive-employee-data", title: "Responsible Handling of Sensitive Employee Data" }
+    ]
+  },
+  {
+    id: "real-world-hrsd-projects",
+    title: "Module 12: Real-World HRSD Projects",
+    level: "Advanced",
+    description: "Hands-on implementation projects across case management, onboarding, security, and dashboards.",
+    keyTakeaway: "Deliver portfolio-ready enterprise HRSD implementations with realistic workflows and security.",
+    color: "from-green-600 to-green-900",
+    icon: "CheckCircle",
+    items: [
+      { type: "project", id: "employee-hr-case-management-solution", title: "Project 1: Employee HR Case Management Solution" },
+      { type: "project", id: "hr-service-catalog-implementation", title: "Project 2: HR Service Catalog Implementation" },
+      { type: "project", id: "automated-onboarding-workflow", title: "Project 3: Automated Onboarding Workflow" },
+      { type: "project", id: "employee-transfer-and-offboarding-automation", title: "Project 4: Employee Transfer and Offboarding Automation" },
+      { type: "project", id: "hr-case-security-and-coe-routing", title: "Project 5: HR Case Security and COE Routing" },
+      { type: "project", id: "hr-knowledge-base-implementation", title: "Project 6: HR Knowledge Base Implementation" },
+      { type: "project", id: "hr-reporting-and-sla-dashboard", title: "Project 7: HR Reporting and SLA Dashboard" },
+      { type: "project", id: "employee-profile-integration", title: "Project 8: Employee Profile Integration" },
+      { type: "project", id: "end-to-end-hrsd-implementation", title: "Project 9: End-to-End HRSD Implementation" }
+    ]
+  }
+];
+
 
 const sdkModules: Module[] = [
   {
@@ -1187,31 +1536,221 @@ const csFundamentalsModules: Module[] = [
 
 const itsmModules: Module[] = [
   {
-    id: "itsm-incident-problem",
-    title: "Incident & Problem Management",
+    id: "itsm-fundamentals",
+    title: "Module 1: ITSM Fundamentals",
     level: "Beginner",
-    description: "Learn the core processes of restoring service and finding root causes.",
-    keyTakeaway: "Master Incident and Problem workflows in ServiceNow.",
+    description: "Introduction and core concepts of IT Service Management.",
+    keyTakeaway: "Understand ITIL, service delivery, and ServiceNow ITSM overview.",
     color: "from-blue-600 to-blue-900",
-    icon: "Activity",
+    icon: "BookOpen",
     items: [
-      { type: "topic", id: "incident-management", title: "Incident Management" },
-      { type: "topic", id: "problem-management", title: "Problem Management" },
-      { type: "project", id: "lab-itsm-1", title: "Lab: Incident & Problem", description: "Hands-on practice with ITSM workflows." }
+      { type: "topic", id: "intro-to-itsm", title: "Introduction to ITSM" },
+      { type: "topic", id: "what-is-itil", title: "What is ITIL?" },
+      { type: "topic", id: "itil-4-guiding-principles", title: "ITIL 4 Guiding Principles" },
+      { type: "topic", id: "it-services-and-service-delivery", title: "IT Services and Service Delivery" },
+      { type: "topic", id: "servicenow-itsm-overview", title: "ServiceNow ITSM Overview" },
+      { type: "topic", id: "itsm-roles-and-responsibilities", title: "ITSM Roles and Responsibilities" }
     ]
   },
   {
-    id: "itsm-change-release",
-    title: "Change & Release Management",
+    id: "incident-management",
+    title: "Module 2: Incident Management",
+    level: "Beginner",
+    description: "Incident lifecycle, resolution, SLAs, and major incidents.",
+    keyTakeaway: "Master incident prioritization, assignment, and escalation workflows.",
+    color: "from-red-600 to-red-900",
+    icon: "AlertCircle",
+    items: [
+      { type: "topic", id: "intro-to-incident-management", title: "Introduction to Incident Management" },
+      { type: "topic", id: "incident-lifecycle-and-states", title: "Incident Lifecycle and States" },
+      { type: "topic", id: "impact-urgency-and-priority", title: "Impact, Urgency and Priority" },
+      { type: "topic", id: "incident-assignment-and-escalation", title: "Incident Assignment and Escalation" },
+      { type: "topic", id: "major-incident-management", title: "Major Incident Management" },
+      { type: "topic", id: "incident-slas", title: "Incident SLAs" },
+      { type: "topic", id: "incident-resolution-and-closure", title: "Incident Resolution and Closure" },
+      { type: "topic", id: "real-world-incident-scenarios", title: "Real-World Incident Scenarios" }
+    ]
+  },
+  {
+    id: "problem-management",
+    title: "Module 3: Problem Management",
     level: "Intermediate",
-    description: "Manage IT changes and deployment pipelines safely.",
-    keyTakeaway: "Control the lifecycle of IT infrastructure changes.",
+    description: "Root cause analysis, known errors, and incident prevention.",
+    keyTakeaway: "Prevent recurring issues and manage known errors effectively.",
+    color: "from-amber-600 to-amber-900",
+    icon: "Search",
+    items: [
+      { type: "topic", id: "intro-to-problem-management", title: "Introduction to Problem Management" },
+      { type: "topic", id: "incident-vs-problem", title: "Incident vs. Problem" },
+      { type: "topic", id: "problem-lifecycle", title: "Problem Lifecycle" },
+      { type: "topic", id: "root-cause-analysis-rca", title: "Root Cause Analysis (RCA)" },
+      { type: "topic", id: "known-errors-and-workarounds", title: "Known Errors and Workarounds" },
+      { type: "topic", id: "problem-tasks-and-investigation", title: "Problem Tasks and Investigation" },
+      { type: "topic", id: "linking-incidents-to-problems", title: "Linking Incidents to Problems" }
+    ]
+  },
+  {
+    id: "change-management",
+    title: "Module 4: Change Management",
+    level: "Intermediate",
+    description: "Managing IT changes safely with standard, normal, and emergency models.",
+    keyTakeaway: "Evaluate risk, coordinate CAB approvals, and ensure zero change conflict.",
     color: "from-teal-600 to-teal-900",
     icon: "GitPullRequest",
     items: [
-      { type: "topic", id: "change-management", title: "Change Management" },
-      { type: "topic", id: "release-management", title: "Release Management" },
-      { type: "project", id: "lab-itsm-2", title: "Lab: Change Management", description: "Practice building change request models." }
+      { type: "topic", id: "intro-to-change-management", title: "Introduction to Change Management" },
+      { type: "topic", id: "standard-normal-and-emergency-changes", title: "Standard, Normal and Emergency Changes" },
+      { type: "topic", id: "change-request-lifecycle", title: "Change Request Lifecycle" },
+      { type: "topic", id: "risk-and-impact-assessment", title: "Risk and Impact Assessment" },
+      { type: "topic", id: "change-approvals-and-cab", title: "Change Approvals and CAB" },
+      { type: "topic", id: "implementation-and-backout-plans", title: "Implementation and Backout Plans" },
+      { type: "topic", id: "change-scheduling-and-conflicts", title: "Change Scheduling and Conflicts" },
+      { type: "topic", id: "change-testing-and-closure", title: "Change Testing and Closure" }
+    ]
+  },
+  {
+    id: "request-fulfillment",
+    title: "Module 5: Request Fulfillment",
+    level: "Beginner",
+    description: "Employee requests, service catalogs, RITMs, and order guides.",
+    keyTakeaway: "Configure catalog items, approvals, and multi-tier fulfillment tasks.",
+    color: "from-indigo-600 to-indigo-900",
+    icon: "Layers",
+    items: [
+      { type: "topic", id: "intro-to-request-management", title: "Introduction to Request Management" },
+      { type: "topic", id: "service-catalog-overview", title: "Service Catalog Overview" },
+      { type: "topic", id: "catalog-items-and-record-producers", title: "Catalog Items and Record Producers" },
+      { type: "topic", id: "request-ritm-and-catalog-tasks", title: "Request, RITM and Catalog Tasks" },
+      { type: "topic", id: "approval-workflows", title: "Approval Workflows" },
+      { type: "topic", id: "request-fulfillment-lifecycle", title: "Request Fulfillment Lifecycle" },
+      { type: "topic", id: "order-guides-and-catalog-variables", title: "Order Guides and Catalog Variables" },
+      { type: "topic", id: "real-world-catalog-scenarios", title: "Real-World Catalog Scenarios" }
+    ]
+  },
+  {
+    id: "knowledge-management",
+    title: "Module 6: Knowledge Management",
+    level: "Beginner",
+    description: "Knowledge bases, article lifecycles, and self-service empowerment.",
+    keyTakeaway: "Author, review, version, and publish searchable self-service articles.",
+    color: "from-purple-600 to-purple-900",
+    icon: "FileText",
+    items: [
+      { type: "topic", id: "intro-to-knowledge-management", title: "Introduction to Knowledge Management" },
+      { type: "topic", id: "knowledge-bases-and-categories", title: "Knowledge Bases and Categories" },
+      { type: "topic", id: "creating-knowledge-articles", title: "Creating Knowledge Articles" },
+      { type: "topic", id: "article-approval-and-publishing", title: "Article Approval and Publishing" },
+      { type: "topic", id: "article-versioning-and-retirement", title: "Article Versioning and Retirement" },
+      { type: "topic", id: "knowledge-search-and-feedback", title: "Knowledge Search and Feedback" }
+    ]
+  },
+  {
+    id: "cmdb-fundamentals",
+    title: "Module 7: CMDB Fundamentals",
+    level: "Intermediate",
+    description: "Configuration items, classes, relationships, and service mapping.",
+    keyTakeaway: "Understand CI hierarchy, dependencies, and CMDB health metrics.",
+    color: "from-cyan-600 to-cyan-900",
+    icon: "Database",
+    items: [
+      { type: "topic", id: "intro-to-cmdb", title: "Introduction to CMDB" },
+      { type: "topic", id: "configuration-items-cis", title: "Configuration Items (CIs)" },
+      { type: "topic", id: "ci-classes-and-relationships", title: "CI Classes and Relationships" },
+      { type: "topic", id: "cmdb-data-management", title: "CMDB Data Management" },
+      { type: "topic", id: "configuration-management-basics", title: "Configuration Management Basics" },
+      { type: "topic", id: "service-mapping-and-impact-analysis", title: "Service Mapping and Impact Analysis" },
+      { type: "topic", id: "cmdb-health-fundamentals", title: "CMDB Health Fundamentals" }
+    ]
+  },
+  {
+    id: "service-level-management",
+    title: "Module 8: Service Level Management",
+    level: "Intermediate",
+    description: "SLAs, OLAs, UCs, breach calculations, schedules, and reporting.",
+    keyTakeaway: "Configure SLA definitions, pause/reset conditions, and escalations.",
+    color: "from-rose-600 to-rose-900",
+    icon: "Clock",
+    items: [
+      { type: "topic", id: "intro-to-slas-olas-and-ucs", title: "Introduction to SLAs, OLAs and UCs" },
+      { type: "topic", id: "sla-definitions-and-conditions", title: "SLA Definitions and Conditions" },
+      { type: "topic", id: "sla-start-pause-stop-and-reset", title: "SLA Start, Pause, Stop and Reset" },
+      { type: "topic", id: "sla-schedules-and-business-hours", title: "SLA Schedules and Business Hours" },
+      { type: "topic", id: "sla-breaches-and-notifications", title: "SLA Breaches and Notifications" },
+      { type: "topic", id: "sla-timers-and-task-sla-records", title: "SLA Timers and Task SLA Records" },
+      { type: "topic", id: "sla-reporting-and-troubleshooting", title: "SLA Reporting and Troubleshooting" }
+    ]
+  },
+  {
+    id: "reporting-and-dashboards",
+    title: "Module 9: Reporting and Dashboards",
+    level: "Intermediate",
+    description: "Operational reports, interactive filters, dashboards, and Performance Analytics.",
+    keyTakeaway: "Build real-time ITSM KPI dashboards and executive reports.",
+    color: "from-emerald-600 to-emerald-900",
+    icon: "BarChart2",
+    items: [
+      { type: "topic", id: "reports-and-report-types", title: "Reports and Report Types" },
+      { type: "topic", id: "filters-conditions-and-grouping", title: "Filters, Conditions and Grouping" },
+      { type: "topic", id: "interactive-filters", title: "Interactive Filters" },
+      { type: "topic", id: "dashboards-and-widgets", title: "Dashboards and Widgets" },
+      { type: "topic", id: "performance-analytics-overview", title: "Performance Analytics Overview" },
+      { type: "topic", id: "itsm-kpis-and-operational-reports", title: "ITSM KPIs and Operational Reports" }
+    ]
+  },
+  {
+    id: "itsm-automation",
+    title: "Module 10: ITSM Automation",
+    level: "Advanced",
+    description: "Assignment rules, notifications, Flow Designer, and automation logic.",
+    keyTakeaway: "Automate incident triage, approvals, notifications, and task assignments.",
+    color: "from-violet-600 to-violet-900",
+    icon: "Zap",
+    items: [
+      { type: "topic", id: "assignment-rules", title: "Assignment Rules" },
+      { type: "topic", id: "notifications-and-email-alerts", title: "Notifications and Email Alerts" },
+      { type: "topic", id: "flow-designer-fundamentals", title: "Flow Designer Fundamentals" },
+      { type: "topic", id: "automated-incident-assignment", title: "Automated Incident Assignment" },
+      { type: "topic", id: "approval-automation", title: "Approval Automation" },
+      { type: "topic", id: "sla-escalation-automation", title: "SLA Escalation Automation" },
+      { type: "topic", id: "business-rules-for-itsm", title: "Business Rules for ITSM" },
+      { type: "topic", id: "client-scripts-for-itsm-forms", title: "Client Scripts for ITSM Forms" }
+    ]
+  },
+  {
+    id: "asset-management",
+    title: "Module 11: Asset Management",
+    level: "Intermediate",
+    description: "IT hardware, software asset management, asset lifecycle, and CMDB linkage.",
+    keyTakeaway: "Track procurement, active lifecycle, disposal, and Asset vs CI mapping.",
+    color: "from-orange-600 to-orange-900",
+    icon: "Cpu",
+    items: [
+      { type: "topic", id: "intro-to-it-asset-management", title: "Introduction to IT Asset Management" },
+      { type: "topic", id: "hardware-asset-lifecycle", title: "Hardware Asset Lifecycle" },
+      { type: "topic", id: "software-asset-management-basics", title: "Software Asset Management Basics" },
+      { type: "topic", id: "asset-vs-configuration-item", title: "Asset vs. Configuration Item" },
+      { type: "topic", id: "asset-procurement-and-disposal", title: "Asset Procurement and Disposal" },
+      { type: "topic", id: "asset-cmdb-relationships", title: "Asset-CMDB Relationships" }
+    ]
+  },
+  {
+    id: "real-time-itsm-projects",
+    title: "Module 12: Real-Time ITSM Projects",
+    level: "Advanced",
+    description: "Hands-on enterprise project readiness and end-to-end implementations.",
+    keyTakeaway: "Build enterprise-grade ITSM workflows, approvals, catalogs, and dashboards.",
+    color: "from-green-600 to-green-900",
+    icon: "CheckCircle",
+    items: [
+      { type: "project", id: "incident-management-implementation", title: "Incident Management Implementation" },
+      { type: "project", id: "automated-assignment-and-escalation", title: "Automated Assignment and Escalation" },
+      { type: "project", id: "sla-configuration-project", title: "SLA Configuration Project" },
+      { type: "project", id: "problem-and-root-cause-analysis-project", title: "Problem and Root Cause Analysis Project" },
+      { type: "project", id: "change-approval-workflow-project", title: "Change Approval Workflow Project" },
+      { type: "project", id: "employee-service-catalog-project", title: "Employee Service Catalog Project" },
+      { type: "project", id: "knowledge-article-automation", title: "Knowledge Article Automation" },
+      { type: "project", id: "itsm-dashboard-project", title: "ITSM Dashboard Project" },
+      { type: "project", id: "end-to-end-itsm-implementation", title: "End-to-End ITSM Implementation" }
     ]
   }
 ];
@@ -1220,314 +1759,230 @@ const itsmModules: Module[] = [
 const wsdModules: Module[] = [
   {
     id: "wsd-fundamentals",
-    title: "Module 1 — WSD Fundamentals",
+    title: "Module 1: WSD Fundamentals",
     level: "Beginner",
-    description: "Understand the core of Workplace Service Delivery and how it differs from traditional ITSM.",
-    keyTakeaway: "Core concepts, architecture, and personas in WSD.",
+    description: "Introduction, architecture, business objectives, and comparison to ITSM and HRSD.",
+    keyTakeaway: "Understand workplace service management concepts and scoped WSD architecture.",
     color: "from-blue-600 to-blue-900",
     icon: "Building",
     items: [
       { type: "topic", id: "what-is-wsd", title: "What is Workplace Service Delivery?" },
-      { type: "topic", id: "facilities-management", title: "What is Facilities Management?" },
-      { type: "topic", id: "wsd-vs-itsm", title: "WSD vs ITSM" },
-      { type: "topic", id: "wsd-vs-facilities", title: "WSD vs Facilities Management" },
-      { type: "topic", id: "workplace-experience", title: "Workplace Experience & Workplace Management" },
-      { type: "topic", id: "wsd-use-cases", title: "WSD use cases" },
-      { type: "topic", id: "wsd-architecture", title: "WSD architecture & key applications" },
-      { type: "topic", id: "wsd-roles-personas", title: "WSD roles and personas" },
-      { type: "topic", id: "core-platform-capabilities", title: "Core platform capabilities WSD relies on" }
+      { type: "topic", id: "wsd-business-objectives-and-benefits", title: "WSD Business Objectives and Benefits" },
+      { type: "topic", id: "wsd-vs-itsm-vs-hrsd", title: "WSD vs ITSM vs HRSD" },
+      { type: "topic", id: "workplace-service-management-concepts", title: "Workplace Service Management Concepts" },
+      { type: "topic", id: "wsd-applications-and-capabilities", title: "WSD Applications and Capabilities" },
+      { type: "topic", id: "roles-and-responsibilities-wsd", title: "Roles and Responsibilities" },
+      { type: "topic", id: "wsd-implementation-lifecycle", title: "WSD Implementation Lifecycle" }
     ]
   },
   {
-    id: "wsd-core-foundation",
-    title: "Module 2 — Workplace Core & Foundation Data",
+    id: "workplace-service-management",
+    title: "Module 2: Workplace Service Management",
     level: "Beginner",
-    description: "Set up the foundational data structures that power WSD.",
-    keyTakeaway: "Location hierarchies and workplace entities.",
-    color: "from-slate-600 to-slate-900",
-    icon: "Database",
-    items: [
-      { type: "topic", id: "workplace-core", title: "Workplace Core" },
-      { type: "topic", id: "location-hierarchy", title: "Location hierarchy" },
-      { type: "topic", id: "neighborhoods", title: "Neighborhoods" },
-      { type: "topic", id: "workplace-entities", title: "Workplace entities" },
-      { type: "topic", id: "users-departments-cost-centers", title: "Users, departments & cost centers" },
-      { type: "topic", id: "workplace-data-model", title: "Workplace data model" },
-      { type: "topic", id: "foundational-data-integrations", title: "Foundational data & integrations" }
-    ]
-  },
-  {
-    id: "wsd-case-management",
-    title: "Module 3 — Workplace Case Management",
-    level: "Intermediate",
-    description: "Handle and automate workplace requests and issues.",
-    keyTakeaway: "Case lifecycle and SLA management.",
-    color: "from-amber-600 to-amber-900",
-    icon: "Briefcase",
-    items: [
-      { type: "topic", id: "what-is-workplace-case-management", title: "What is Workplace Case Management?" },
-      { type: "topic", id: "workplace-cases", title: "Workplace cases" },
-      { type: "topic", id: "case-types-categories", title: "Case types & categories" },
-      { type: "topic", id: "case-assignment", title: "Case assignment" },
-      { type: "topic", id: "case-lifecycle", title: "Case lifecycle" },
-      { type: "topic", id: "tasks-approvals", title: "Tasks & approvals" },
-      { type: "topic", id: "slas", title: "SLAs" },
-      { type: "topic", id: "case-automation", title: "Case automation" },
-      { type: "topic", id: "workplace-case-scenarios", title: "Workplace case scenarios" }
-    ]
-  },
-  {
-    id: "wsd-reservation-management",
-    title: "Module 4 — Workplace Reservation Management",
-    level: "Intermediate",
-    description: "Manage bookings for desks, rooms, and equipment.",
-    keyTakeaway: "Real-time calendar integration and check-in workflows.",
-    color: "from-emerald-600 to-emerald-900",
-    icon: "Calendar",
-    items: [
-      { type: "topic", id: "what-is-reservation-management", title: "What is Reservation Management?" },
-      { type: "topic", id: "desks-meeting-rooms", title: "Desks and Meeting rooms" },
-      { type: "topic", id: "parking-equipment-services", title: "Parking spaces, Equipment & services" },
-      { type: "topic", id: "availability-invitees", title: "Availability & invitee integration" },
-      { type: "topic", id: "reservation-lifecycle", title: "Reservation lifecycle" },
-      { type: "topic", id: "checkin-checkout", title: "Check-in / check-out" },
-      { type: "topic", id: "cancellations-recurring", title: "Cancellations & Recurring reservations" },
-      { type: "topic", id: "calendar-integration", title: "Calendar integration" },
-      { type: "topic", id: "reservation-scenarios", title: "Reservation scenarios" }
-    ]
-  },
-  {
-    id: "wsd-visitor-management",
-    title: "Module 5 — Workplace Visitor Management",
-    level: "Intermediate",
-    description: "Streamline visitor registration, access, and notifications.",
-    keyTakeaway: "Persona-based visitor forms and badge integration.",
+    description: "Employee workplace requests, service definitions, catalog, and request lifecycle.",
+    keyTakeaway: "Configure workplace service catalogs, assignment rules, and fulfillment workflows.",
     color: "from-indigo-600 to-indigo-900",
-    icon: "Users",
+    icon: "Layers",
     items: [
-      { type: "topic", id: "what-is-visitor-management", title: "What is Visitor Management?" },
-      { type: "topic", id: "visitor-registration", title: "Visitor registration" },
-      { type: "topic", id: "hosts-co-hosts", title: "Hosts & co-hosts" },
-      { type: "topic", id: "visitor-invitations", title: "Visitor invitations" },
-      { type: "topic", id: "arrival-departure", title: "Arrival & departure" },
-      { type: "topic", id: "visitor-notifications", title: "Visitor notifications" },
-      { type: "topic", id: "access-requirements-badges", title: "Access requirements & Badge printing" },
-      { type: "topic", id: "persona-based-forms", title: "Persona-based, requirement-driven forms" },
-      { type: "topic", id: "visitor-scenarios", title: "Visitor scenarios" }
+      { type: "topic", id: "workplace-service-catalog-fundamentals", title: "Workplace Service Catalog Fundamentals" },
+      { type: "topic", id: "workplace-service-definitions", title: "Workplace Service Definitions" },
+      { type: "topic", id: "workplace-request-lifecycle", title: "Workplace Request Lifecycle" },
+      { type: "topic", id: "request-assignment-and-fulfillment-wsd", title: "Request Assignment and Fulfillment" },
+      { type: "topic", id: "service-categories-and-eligibility", title: "Service Categories and Eligibility" },
+      { type: "topic", id: "request-status-and-notifications", title: "Request Status and Notifications" },
+      { type: "topic", id: "workplace-service-reporting", title: "Workplace Service Reporting" }
     ]
   },
   {
-    id: "wsd-indoor-mapping",
-    title: "Module 6 — Workplace Indoor & Space Mapping",
-    level: "Advanced",
-    description: "Configure map-based reservations and floor plan visualizations.",
-    keyTakeaway: "Transform CAD floor plans into interactive ServiceNow maps.",
-    color: "from-rose-600 to-rose-900",
-    icon: "Map",
-    items: [
-      { type: "topic", id: "what-is-indoor-mapping", title: "What is Indoor Mapping?" },
-      { type: "topic", id: "floor-maps", title: "Floor maps" },
-      { type: "topic", id: "indoor-navigation", title: "Indoor navigation" },
-      { type: "topic", id: "points-of-interest", title: "Points of interest" },
-      { type: "topic", id: "available-spaces", title: "Available spaces" },
-      { type: "topic", id: "map-based-reservations", title: "Map-based reservations" },
-      { type: "topic", id: "space-visualization", title: "Space visualization" },
-      { type: "topic", id: "mapping-integrations", title: "Mapping integrations (CAD-based)" }
-    ]
-  },
-  {
-    id: "wsd-space-management",
-    title: "Module 7 — Workplace Space Management",
-    level: "Advanced",
-    description: "Optimize real estate utilization and capacity.",
-    keyTakeaway: "Stack plans, floor plans, and space allocation.",
-    color: "from-purple-600 to-purple-900",
-    icon: "Maximize",
-    items: [
-      { type: "topic", id: "what-is-space-management", title: "What is Space Management?" },
-      { type: "topic", id: "space-administration", title: "Space administration & lifecycle" },
-      { type: "topic", id: "space-allocation", title: "Space allocation" },
-      { type: "topic", id: "capacity-management", title: "Capacity management" },
-      { type: "topic", id: "space-utilization", title: "Space utilization" },
-      { type: "topic", id: "stack-floor-plans", title: "Stack plans & Floor plans" },
-      { type: "topic", id: "what-if-scenarios", title: "What-if scenarios" },
-      { type: "topic", id: "space-planning-optimization", title: "Space planning & optimization" }
-    ]
-  },
-  {
-    id: "wsd-maintenance-management",
-    title: "Module 8 — Workplace Maintenance Management",
+    id: "facilities-and-maintenance-management",
+    title: "Module 3: Facilities and Maintenance Management",
     level: "Intermediate",
-    description: "Track planned and preventive maintenance activities.",
-    keyTakeaway: "Work orders and maintenance scheduling.",
-    color: "from-orange-600 to-orange-900",
-    icon: "Tool",
+    description: "Workplace operations, work orders, facilities maintenance, and vendor coordination.",
+    keyTakeaway: "Manage facilities maintenance tasks, work order dispatch, and vendor schedules.",
+    color: "from-amber-600 to-amber-900",
+    icon: "Wrench",
     items: [
-      { type: "topic", id: "what-is-workplace-maintenance", title: "What is Workplace Maintenance?" },
-      { type: "topic", id: "maintenance-requests-tasks", title: "Maintenance requests & tasks" },
-      { type: "topic", id: "preventive-maintenance", title: "Preventive maintenance" },
-      { type: "topic", id: "maintenance-schedules", title: "Maintenance schedules" },
-      { type: "topic", id: "workplace-assets", title: "Workplace assets" },
-      { type: "topic", id: "work-orders", title: "Work orders" },
-      { type: "topic", id: "maintenance-automation", title: "Maintenance automation" },
-      { type: "topic", id: "maintenance-scenarios", title: "Maintenance scenarios" }
+      { type: "topic", id: "facilities-service-management-concepts", title: "Facilities Service Management Concepts" },
+      { type: "topic", id: "maintenance-requests-wsd", title: "Maintenance Requests" },
+      { type: "topic", id: "work-orders-and-task-assignments", title: "Work Orders and Task Assignments" },
+      { type: "topic", id: "facilities-issue-prioritization", title: "Facilities Issue Prioritization" },
+      { type: "topic", id: "maintenance-scheduling-wsd", title: "Maintenance Scheduling" },
+      { type: "topic", id: "vendor-and-facilities-coordination", title: "Vendor and Facilities Coordination" },
+      { type: "topic", id: "maintenance-tracking-and-reporting", title: "Maintenance Tracking and Reporting" }
     ]
   },
   {
-    id: "wsd-move-management",
-    title: "Module 9 — Workplace Move Management",
+    id: "workplace-space-management",
+    title: "Module 4: Workplace Space Management",
     level: "Intermediate",
-    description: "Coordinate individual and mass employee relocations.",
-    keyTakeaway: "Handle seating conflicts and space changes efficiently.",
-    color: "from-pink-600 to-pink-900",
+    description: "Buildings, floors, rooms, workspace and desk allocation, and meeting spaces.",
+    keyTakeaway: "Model physical spaces, allocate workstations, and monitor space utilization.",
+    color: "from-teal-600 to-teal-900",
+    icon: "Layout",
+    items: [
+      { type: "topic", id: "workplace-space-management-fundamentals", title: "Workplace Space Management Fundamentals" },
+      { type: "topic", id: "buildings-floors-and-rooms", title: "Buildings, Floors and Rooms" },
+      { type: "topic", id: "workspace-and-desk-allocation", title: "Workspace and Desk Allocation" },
+      { type: "topic", id: "space-utilization-wsd", title: "Space Utilization" },
+      { type: "topic", id: "office-seating-and-assignment-processes", title: "Office Seating and Assignment Processes" },
+      { type: "topic", id: "meeting-room-and-shared-space-management", title: "Meeting Room and Shared-Space Management" },
+      { type: "topic", id: "workplace-space-reporting", title: "Workplace Space Reporting" }
+    ]
+  },
+  {
+    id: "workplace-moves-and-changes",
+    title: "Module 5: Workplace Moves and Changes",
+    level: "Intermediate",
+    description: "Employee and office relocation, desk transfers, and department mass moves.",
+    keyTakeaway: "Coordinate single and bulk moves, task dependencies, and relocation approvals.",
+    color: "from-cyan-600 to-cyan-900",
     icon: "Truck",
     items: [
-      { type: "topic", id: "what-is-move-management", title: "What is Move Management?" },
-      { type: "topic", id: "employee-moves", title: "Employee moves (Individual & Mass)" },
-      { type: "topic", id: "move-requests-approvals", title: "Move requests & Approvals" },
-      { type: "topic", id: "seating-conflicts", title: "Seating conflicts" },
-      { type: "topic", id: "space-changes", title: "Space changes" },
-      { type: "topic", id: "move-lifecycle", title: "Move lifecycle" },
-      { type: "topic", id: "move-scenarios", title: "Move scenarios" }
+      { type: "topic", id: "employee-move-management", title: "Employee Move Management" },
+      { type: "topic", id: "desk-and-workspace-relocation", title: "Desk and Workspace Relocation" },
+      { type: "topic", id: "department-and-team-moves", title: "Department and Team Moves" },
+      { type: "topic", id: "move-request-intake", title: "Move Request Intake" },
+      { type: "topic", id: "move-tasks-and-dependencies", title: "Move Tasks and Dependencies" },
+      { type: "topic", id: "relocation-approvals-and-coordination", title: "Relocation Approvals and Coordination" },
+      { type: "topic", id: "move-completion-and-reporting", title: "Move Completion and Reporting" }
     ]
   },
   {
-    id: "wsd-asset-management",
-    title: "Module 10 — Workplace Asset Management",
-    level: "Intermediate",
-    description: "Track and allocate workplace assets.",
-    keyTakeaway: "Asset lifecycles and space relationships.",
-    color: "from-teal-600 to-teal-900",
-    icon: "Monitor",
+    id: "visitor-and-workplace-access-processes",
+    title: "Module 6: Visitor and Workplace Access Processes",
+    level: "Beginner",
+    description: "Visitor registration, approvals, reception check-in, badges, and security.",
+    keyTakeaway: "Implement visitor pre-registration, reception kiosk check-in, and badge compliance.",
+    color: "from-purple-600 to-purple-900",
+    icon: "UserCheck",
     items: [
-      { type: "topic", id: "workplace-assets-overview", title: "Workplace assets" },
-      { type: "topic", id: "asset-lifecycle", title: "Asset lifecycle" },
-      { type: "topic", id: "asset-allocation", title: "Asset allocation" },
-      { type: "topic", id: "asset-to-space", title: "Asset-to-space relationships" },
-      { type: "topic", id: "asset-maintenance-tracking", title: "Asset maintenance & tracking" },
-      { type: "topic", id: "asset-management-scenarios", title: "Asset management scenarios" }
+      { type: "topic", id: "visitor-management-concepts", title: "Visitor Management Concepts" },
+      { type: "topic", id: "visitor-registration-workflows", title: "Visitor Registration Workflows" },
+      { type: "topic", id: "visitor-approval-processes", title: "Visitor Approval Processes" },
+      { type: "topic", id: "reception-and-host-coordination", title: "Reception and Host Coordination" },
+      { type: "topic", id: "workplace-access-request-handling", title: "Workplace Access Request Handling" },
+      { type: "topic", id: "visitor-notifications-and-records", title: "Visitor Notifications and Records" },
+      { type: "topic", id: "security-and-privacy-considerations", title: "Security and Privacy Considerations" }
     ]
   },
   {
-    id: "wsd-lease-administration",
-    title: "Module 11 — Workplace Lease Administration",
-    level: "Advanced",
-    description: "Manage real estate contracts, leased spaces, and services.",
-    keyTakeaway: "Lease contracts and lifecycle management.",
-    color: "from-cyan-600 to-cyan-900",
-    icon: "FileText",
-    items: [
-      { type: "topic", id: "what-is-lease-administration", title: "What is Lease Administration?" },
-      { type: "topic", id: "workplace-leases", title: "Workplace leases" },
-      { type: "topic", id: "lease-contracts", title: "Lease contracts" },
-      { type: "topic", id: "lease-spaces-assets", title: "Lease spaces & Lease assets" },
-      { type: "topic", id: "lease-services", title: "Lease services" },
-      { type: "topic", id: "lease-lifecycle", title: "Lease lifecycle" },
-      { type: "topic", id: "lease-management-scenarios", title: "Lease management scenarios" }
-    ]
-  },
-  {
-    id: "wsd-workplace-central",
-    title: "Module 12 — Workplace Central",
-    level: "Advanced",
-    description: "Use the unified dashboard for managers, planners, and operations.",
-    keyTakeaway: "Consolidated analytics and occupancy insights.",
-    color: "from-fuchsia-600 to-fuchsia-900",
-    icon: "LayoutDashboard",
-    items: [
-      { type: "topic", id: "what-is-workplace-central", title: "What is Workplace Central?" },
-      { type: "topic", id: "workplace-dashboards", title: "Workplace dashboards" },
-      { type: "topic", id: "space-planning-approval", title: "Space planning & scenario approval" },
-      { type: "topic", id: "workplace-operations", title: "Workplace operations" },
-      { type: "topic", id: "facilities-asset-maintenance", title: "Facilities, Asset, & Maintenance visibility" },
-      { type: "topic", id: "occupancy-insights", title: "Occupancy insights (badging integration)" },
-      { type: "topic", id: "workplace-analytics", title: "Workplace analytics" }
-    ]
-  },
-  {
-    id: "wsd-fm-integration",
-    title: "Module 13 — WSD ↔ Facilities Management Integration",
-    level: "Expert",
-    description: "Integrate WSD with third-party CAFM providers for hard building systems.",
-    keyTakeaway: "Integrated Facilities Management (IFM) and vendor coordination.",
-    color: "from-lime-600 to-lime-900",
-    icon: "Settings",
-    items: [
-      { type: "topic", id: "facilities-management-discipline", title: "Facilities Management as a discipline" },
-      { type: "topic", id: "ifm-framework", title: "Integrated Facilities Management (IFM) framework" },
-      { type: "topic", id: "cafm-bidirectional-integration", title: "Bi-directional integration with CAFM providers" },
-      { type: "topic", id: "building-operations-context", title: "Building operations context" },
-      { type: "topic", id: "preventive-maintenance-wsd", title: "Preventive maintenance" },
-      { type: "topic", id: "safety-risk-management", title: "Safety management / Safety Risk Management" },
-      { type: "topic", id: "facilities-vendor-coordination", title: "Facilities vendor coordination" },
-      { type: "topic", id: "facilities-work-orders", title: "Facilities work orders" },
-      { type: "topic", id: "employee-experience", title: "Employee experience through single interface" }
-    ]
-  },
-  {
-    id: "wsd-integrations-automation",
-    title: "Module 14 — Integrations & Automation",
-    level: "Expert",
-    description: "Connect WSD to external systems like Outlook, IoT, and badging.",
-    keyTakeaway: "Use Flow Designer and Workplace Connectors.",
+    id: "employee-center-and-self-service-wsd",
+    title: "Module 7: Employee Center and Self-Service",
+    level: "Beginner",
+    description: "Employee Center experience, service discovery, request tracking, and knowledge.",
+    keyTakeaway: "Empower staff to book desks, submit maintenance requests, and track status seamlessly.",
     color: "from-sky-600 to-sky-900",
-    icon: "Network",
+    icon: "Compass",
     items: [
-      { type: "topic", id: "wsd-integrations", title: "WSD integrations" },
-      { type: "topic", id: "outlook-google-places", title: "Microsoft Outlook, Google Calendar, Microsoft Places" },
-      { type: "topic", id: "badging-systems", title: "Badging systems" },
-      { type: "topic", id: "occupancy-sensors-iot", title: "Occupancy sensors & IoT data" },
-      { type: "topic", id: "workplace-connectors", title: "Workplace connectors" },
-      { type: "topic", id: "integrationhub-flow-designer", title: "IntegrationHub & Flow Designer" },
-      { type: "topic", id: "automated-workflows", title: "Automated workplace workflows" }
+      { type: "topic", id: "employee-center-overview-wsd", title: "Employee Center Overview" },
+      { type: "topic", id: "workplace-service-discovery-ec", title: "Workplace Service Discovery" },
+      { type: "topic", id: "workplace-request-forms", title: "Workplace Request Forms" },
+      { type: "topic", id: "request-tracking-wsd", title: "Request Tracking" },
+      { type: "topic", id: "workplace-knowledge-articles", title: "Workplace Knowledge Articles" },
+      { type: "topic", id: "employee-notifications-wsd", title: "Employee Notifications" },
+      { type: "topic", id: "self-service-experience-improvements", title: "Self-Service Experience Improvements" }
     ]
   },
   {
-    id: "wsd-reporting-analytics-ai",
-    title: "Module 15 — Reporting, Analytics & AI",
-    level: "Expert",
-    description: "Leverage Platform Analytics and Otto (Now Assist) for advanced workplace intelligence.",
-    keyTakeaway: "AI agents, generative AI, and predictive analytics.",
+    id: "wsd-workflow-automation",
+    title: "Module 8: WSD Workflow Automation",
+    level: "Advanced",
+    description: "Flow Designer basics, automated assignment, task generation, and subflows.",
+    keyTakeaway: "Automate facilities task creation, managerial approvals, and work order escalations.",
     color: "from-violet-600 to-violet-900",
-    icon: "BarChart3",
+    icon: "Zap",
     items: [
-      { type: "topic", id: "workplace-dashboards-analytics", title: "Workplace dashboards" },
-      { type: "topic", id: "space-reservation-analytics", title: "Space utilization & Reservation analytics" },
-      { type: "topic", id: "occupancy-maintenance-analytics", title: "Occupancy & Maintenance analytics" },
-      { type: "topic", id: "platform-analytics", title: "Platform Analytics" },
-      { type: "topic", id: "now-assist-wsd", title: "Now Assist for WSD" },
-      { type: "topic", id: "otto-unified-ai", title: "Otto — ServiceNow's unified AI experience brand" },
-      { type: "topic", id: "ai-agents-workplace", title: "AI agents for workplace" },
-      { type: "topic", id: "predictive-maintenance", title: "Predictive maintenance" },
-      { type: "topic", id: "ai-space-optimization", title: "AI-powered space optimization" }
+      { type: "topic", id: "workflow-automation-fundamentals-wsd", title: "Workflow Automation Fundamentals" },
+      { type: "topic", id: "flow-designer-basics-wsd", title: "Flow Designer Basics" },
+      { type: "topic", id: "workplace-request-assignment-automation", title: "Workplace Request Assignment" },
+      { type: "topic", id: "approval-automation-wsd", title: "Approval Automation" },
+      { type: "topic", id: "work-order-task-generation", title: "Work Order Task Generation" },
+      { type: "topic", id: "email-notifications-and-escalations-wsd", title: "Email Notifications and Escalations" },
+      { type: "topic", id: "subflows-and-reusable-actions-wsd", title: "Subflows and Reusable Actions" },
+      { type: "topic", id: "workflow-troubleshooting-wsd", title: "Workflow Troubleshooting" }
     ]
   },
   {
-    id: "wsd-projects-interviews",
-    title: "Module 16 — Real-World Projects & Interview Prep",
-    level: "Expert",
-    description: "Apply your knowledge to real projects and prepare for WSD implementation interviews.",
-    keyTakeaway: "End-to-end implementation scenarios.",
-    color: "from-rose-600 to-rose-900",
-    icon: "Target",
+    id: "workplace-assets-and-resources",
+    title: "Module 9: Workplace Assets and Resources",
+    level: "Intermediate",
+    description: "Furniture, AV gear, equipment tracking, resource allocation, and availability.",
+    keyTakeaway: "Coordinate workplace furniture, movable tech equipment, and resource availability.",
+    color: "from-orange-600 to-orange-900",
+    icon: "Box",
     items: [
-      { type: "project", id: "wsd-project-desk", title: "Project 1: Office Desk Reservation System" },
-      { type: "project", id: "wsd-project-visitor", title: "Project 2: Visitor Management System" },
-      { type: "project", id: "wsd-project-maintenance", title: "Project 3: Facility Maintenance Management" },
-      { type: "project", id: "wsd-project-move", title: "Project 4: Employee Office Move Management" },
-      { type: "project", id: "wsd-project-dashboard", title: "Project 5: Space Utilization Dashboard" },
-      { type: "mock-interview", id: "wsd-interview-questions", title: "WSD interview questions" },
-      { type: "mock-interview", id: "wsd-scenario-questions", title: "Scenario-based questions" },
-      { type: "mock-interview", id: "wsd-implementation-scenarios", title: "Implementation scenarios" },
-      { type: "mock-interview", id: "wsd-troubleshooting", title: "Troubleshooting" },
-      { type: "mock-interview", id: "wsd-admin-config", title: "Admin/configuration scenarios" },
-      { type: "mock-interview", id: "wsd-developer", title: "Developer scenarios" },
-      { type: "mock-interview", id: "wsd-project-interviews", title: "WSD project interview questions" }
+      { type: "topic", id: "workplace-resource-management", title: "Workplace Resource Management" },
+      { type: "topic", id: "furniture-and-equipment-tracking", title: "Furniture and Equipment Tracking" },
+      { type: "topic", id: "asset-allocation-and-reassignment", title: "Asset Allocation and Reassignment" },
+      { type: "topic", id: "workplace-resource-requests", title: "Workplace Resource Requests" },
+      { type: "topic", id: "resource-availability-wsd", title: "Resource Availability" },
+      { type: "topic", id: "asset-and-location-relationships", title: "Asset and Location Relationships" },
+      { type: "topic", id: "resource-utilization-reporting", title: "Resource Utilization Reporting" }
+    ]
+  },
+  {
+    id: "wsd-reporting-and-analytics",
+    title: "Module 10: WSD Reporting and Analytics",
+    level: "Intermediate",
+    description: "Service volumes, fulfillment time, SLA metrics, space utilization, and dashboards.",
+    keyTakeaway: "Build operational and executive dashboards tracking occupancy, requests, and SLAs.",
+    color: "from-emerald-600 to-emerald-900",
+    icon: "BarChart2",
+    items: [
+      { type: "topic", id: "workplace-service-reports", title: "Workplace Service Reports" },
+      { type: "topic", id: "request-volumes-and-backlogs-wsd", title: "Request Volumes and Backlogs" },
+      { type: "topic", id: "fulfillment-time-and-sla-concepts", title: "Fulfillment Time and SLA Concepts" },
+      { type: "topic", id: "facilities-maintenance-metrics", title: "Facilities Maintenance Metrics" },
+      { type: "topic", id: "space-utilization-metrics", title: "Space Utilization Metrics" },
+      { type: "topic", id: "workplace-performance-dashboards", title: "Workplace Performance Dashboards" },
+      { type: "topic", id: "reporting-and-continuous-improvement-wsd", title: "Reporting and Continuous Improvement" }
+    ]
+  },
+  {
+    id: "wsd-integrations-and-advanced-configuration",
+    title: "Module 11: WSD Integrations and Advanced Configuration",
+    level: "Advanced",
+    description: "REST APIs, data imports, location sync, IntegrationHub, and security.",
+    keyTakeaway: "Integrate badge systems, CAD floorplans, IoT sensors, and calendar tools securely.",
+    color: "from-rose-600 to-rose-900",
+    icon: "Link",
+    items: [
+      { type: "topic", id: "integration-fundamentals-wsd", title: "Integration Fundamentals" },
+      { type: "topic", id: "rest-api-concepts-wsd", title: "REST API Concepts" },
+      { type: "topic", id: "workplace-data-imports", title: "Workplace Data Imports" },
+      { type: "topic", id: "location-and-resource-data-synchronization", title: "Location and Resource Data Synchronization" },
+      { type: "topic", id: "flow-designer-and-integrationhub-wsd", title: "Flow Designer and IntegrationHub" },
+      { type: "topic", id: "access-controls-and-data-security-wsd", title: "Access Controls and Data Security" },
+      { type: "topic", id: "integration-monitoring-and-troubleshooting-wsd", title: "Integration Monitoring and Troubleshooting" }
+    ]
+  },
+  {
+    id: "real-world-wsd-projects",
+    title: "Module 12: Real-World WSD Projects",
+    level: "Advanced",
+    description: "Hands-on projects covering facilities, maintenance, moves, desk allocations, and dashboards.",
+    keyTakeaway: "Deliver portfolio-ready enterprise Workplace Service Delivery solutions.",
+    color: "from-green-600 to-green-900",
+    icon: "CheckCircle",
+    items: [
+      { type: "project", id: "workplace-facilities-request-solution", title: "Project 1: Workplace Facilities Request Solution" },
+      { type: "project", id: "office-maintenance-request-workflow", title: "Project 2: Office Maintenance Request Workflow" },
+      { type: "project", id: "employee-desk-allocation-process", title: "Project 3: Employee Desk Allocation Process" },
+      { type: "project", id: "employee-relocation-workflow", title: "Project 4: Employee Relocation Workflow" },
+      { type: "project", id: "workplace-equipment-request-automation", title: "Project 5: Workplace Equipment Request Automation" },
+      { type: "project", id: "workplace-service-dashboard-project", title: "Project 6: Workplace Service Dashboard" },
+      { type: "project", id: "end-to-end-workplace-service-solution", title: "Project 7: End-to-End Workplace Service Solution" }
     ]
   }
 ];
 
 export const tracks: Track[] = [
+  {
+    id: "hrsd-track",
+    slug: "hrsd",
+    title: "Human Resources Service Delivery (HRSD)",
+    modules: hrsdModules
+  },
   {
     id: "wsd-track",
     slug: "workplace-service-delivery",
@@ -1536,8 +1991,8 @@ export const tracks: Track[] = [
   },
   {
     id: "itsm-track",
-    slug: "it-basics",
-    title: "IT Service Management",
+    slug: "itsm",
+    title: "IT Service Management (ITSM)",
     modules: itsmModules
   },
   {
