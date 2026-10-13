@@ -1,23 +1,185 @@
-import nodemailer from "nodemailer";
+import nodemailer, { Transporter } from "nodemailer";
 import env from "./envalid";
+import { describeMailError, logEvent } from "./log";
 
-const transporter = nodemailer.createTransport({
-  host: env.SMTP_HOST,
-  port: env.SMTP_PORT,
-  secure: env.SMTP_PORT === 465, // true for 465, false for other ports
-  auth: {
-    user: env.SMTP_USER,
-    pass: env.SMTP_PASS,
-  },
-});
+/**
+ * Sanitized reason a message could not be handed to the provider.
+ * These codes are safe for logs and for internal branching; they are never shown to users.
+ */
+export type MailFailureCode =
+  | "MAIL_NOT_CONFIGURED"
+  | "MAIL_TIMEOUT"
+  | "MAIL_CONNECTION_FAILED"
+  | "MAIL_AUTH_FAILED"
+  | "MAIL_REJECTED"
+  | "MAIL_SEND_FAILED";
 
-export const sendOTP = async (email: string, name: string, otp: string) => {
-  const mailOptions = {
-    from: env.SMTP_FROM,
-    to: email,
-    subject: "NowScripts Password Reset",
-    text: `Hello ${name},\n\nWe received a request to reset your password.\n\nYour verification code is:\n\n${otp}\n\nThis code expires in 10 minutes.\n\nIf you did not request this reset, please ignore this email.\n\nRegards,\nNowScripts Team`,
-    html: `
+export type MailResult =
+  | { ok: true; messageId: string }
+  | { ok: false; code: MailFailureCode };
+
+type MailContext = {
+  requestId?: string;
+  kind: "email_verification" | "password_reset";
+};
+
+/** Hard ceiling for a single delivery attempt, including the SMTP handshake. */
+const DELIVERY_DEADLINE_MS = env.MAIL_TIMEOUT_MS;
+// Kept below the deadline so nodemailer usually reports the real cause first.
+const CONNECTION_TIMEOUT_MS = Math.min(6000, DELIVERY_DEADLINE_MS);
+const GREETING_TIMEOUT_MS = Math.min(6000, DELIVERY_DEADLINE_MS);
+const SOCKET_TIMEOUT_MS = Math.min(12000, DELIVERY_DEADLINE_MS);
+
+export function isMailConfigured(): boolean {
+  return Boolean(env.SMTP_HOST && env.SMTP_PORT && env.SMTP_USER && env.SMTP_PASS);
+}
+
+let transporter: Transporter | null = null;
+
+function getTransporter(): Transporter | null {
+  if (!isMailConfigured()) return null;
+
+  if (!transporter) {
+    transporter = nodemailer.createTransport({
+      host: env.SMTP_HOST,
+      port: env.SMTP_PORT,
+      secure: env.SMTP_PORT === 465, // 465 is implicit TLS, 587 upgrades with STARTTLS
+      auth: {
+        user: env.SMTP_USER,
+        pass: env.SMTP_PASS,
+      },
+      // Without these, a blocked outbound port leaves the HTTP request open for
+      // nodemailer's 120s default and the signup form spins until the user gives up.
+      connectionTimeout: CONNECTION_TIMEOUT_MS,
+      greetingTimeout: GREETING_TIMEOUT_MS,
+      socketTimeout: SOCKET_TIMEOUT_MS,
+      pool: false,
+    });
+  }
+
+  return transporter;
+}
+
+function classifyFailure(error: unknown): MailFailureCode {
+  const code = (error as { code?: unknown } | null)?.code;
+  const responseCode = (error as { responseCode?: unknown } | null)?.responseCode;
+  const normalized = typeof code === "string" ? code : "";
+
+  if (normalized === "MAIL_DEADLINE_EXCEEDED") return "MAIL_TIMEOUT";
+  if (normalized === "ETIMEDOUT" || normalized === "ESOCKET" || normalized === "ECONNECTION") {
+    return "MAIL_TIMEOUT";
+  }
+  if (
+    normalized === "ECONNREFUSED" ||
+    normalized === "ENOTFOUND" ||
+    normalized === "EHOSTUNREACH" ||
+    normalized === "ENETUNREACH" ||
+    normalized === "EDNS"
+  ) {
+    return "MAIL_CONNECTION_FAILED";
+  }
+  if (normalized === "EAUTH") return "MAIL_AUTH_FAILED";
+  if (
+    normalized === "EENVELOPE" ||
+    (typeof responseCode === "number" && responseCode >= 500)
+  ) {
+    return "MAIL_REJECTED";
+  }
+
+  return "MAIL_SEND_FAILED";
+}
+
+type OutgoingMessage = {
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
+};
+
+/**
+ * Sends one message with a bounded deadline.
+ * Always resolves: the HTTP response must complete even when the provider stalls.
+ */
+async function deliver(message: OutgoingMessage, context: MailContext): Promise<MailResult> {
+  const activeTransporter = getTransporter();
+
+  if (!activeTransporter) {
+    logEvent("error", "mail.not_configured", {
+      requestId: context.requestId,
+      kind: context.kind,
+    });
+    return { ok: false, code: "MAIL_NOT_CONFIGURED" };
+  }
+
+  let deadline: NodeJS.Timeout | undefined;
+  const startedAt = Date.now();
+
+  try {
+    const sendPromise = activeTransporter.sendMail({
+      from: env.SMTP_FROM,
+      ...message,
+    });
+    // If the deadline wins the race the send may still settle later; swallow that
+    // so it cannot become an unhandled rejection.
+    sendPromise.catch(() => undefined);
+
+    const info = await Promise.race([
+      sendPromise,
+      new Promise<never>((_resolve, reject) => {
+        deadline = setTimeout(
+          () => reject(Object.assign(new Error("Mail delivery deadline exceeded"), {
+            code: "MAIL_DEADLINE_EXCEEDED",
+          })),
+          DELIVERY_DEADLINE_MS
+        );
+      }),
+    ]);
+
+    logEvent("info", "mail.delivered", {
+      requestId: context.requestId,
+      kind: context.kind,
+      messageId: info.messageId,
+      durationMs: Date.now() - startedAt,
+    });
+
+    return { ok: true, messageId: info.messageId };
+  } catch (error) {
+    const failureCode = classifyFailure(error);
+
+    logEvent("error", "mail.delivery_failed", {
+      requestId: context.requestId,
+      kind: context.kind,
+      code: failureCode,
+      durationMs: Date.now() - startedAt,
+      ...describeMailError(error),
+    });
+
+    // Drop whichever sockets the stalled attempt left behind.
+    try {
+      activeTransporter.close();
+      transporter = null;
+    } catch {
+      transporter = null;
+    }
+
+    return { ok: false, code: failureCode };
+  } finally {
+    if (deadline) clearTimeout(deadline);
+  }
+}
+
+export const sendOTP = async (
+  email: string,
+  name: string,
+  otp: string,
+  context: Partial<MailContext> = {}
+): Promise<MailResult> =>
+  deliver(
+    {
+      to: email,
+      subject: "NowScripts Password Reset",
+      text: `Hello ${name},\n\nWe received a request to reset your password.\n\nYour verification code is:\n\n${otp}\n\nThis code expires in 10 minutes.\n\nIf you did not request this reset, please ignore this email.\n\nRegards,\nNowScripts Team`,
+      html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2>Hello ${name},</h2>
         <p>We received a request to reset your password.</p>
@@ -31,25 +193,22 @@ export const sendOTP = async (email: string, name: string, otp: string) => {
         <p>Regards,<br/>NowScripts Team</p>
       </div>
     `,
-  };
+    },
+    { kind: "password_reset", requestId: context.requestId }
+  );
 
-  try {
-    const info = await transporter.sendMail(mailOptions);
-    console.log("Message sent: %s", info.messageId);
-    return true;
-  } catch (error) {
-    console.error("Error sending email: ", error);
-    return false;
-  }
-};
-
-export const sendEmailVerification = async (email: string, name: string, otp: string) => {
-  const mailOptions = {
-    from: env.SMTP_FROM,
-    to: email,
-    subject: "Confirm your NowScripts account",
-    text: `Hello ${name},\n\nConfirm your NowScripts account with this code:\n\n${otp}\n\nThis code expires in 10 minutes.\n\nRegards,\nNowScripts Team`,
-    html: `
+export const sendEmailVerification = async (
+  email: string,
+  name: string,
+  otp: string,
+  context: Partial<MailContext> = {}
+): Promise<MailResult> =>
+  deliver(
+    {
+      to: email,
+      subject: "Confirm your NowScripts account",
+      text: `Hello ${name},\n\nConfirm your NowScripts account with this code:\n\n${otp}\n\nThis code expires in 10 minutes.\n\nRegards,\nNowScripts Team`,
+      html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2>Welcome to NowScripts, ${name}!</h2>
         <p>Use the verification code below to confirm your email address and activate your account.</p>
@@ -59,14 +218,6 @@ export const sendEmailVerification = async (email: string, name: string, otp: st
         <p>Regards,<br/>NowScripts Team</p>
       </div>
     `,
-  };
-
-  try {
-    const info = await transporter.sendMail(mailOptions);
-    console.log("Verification email sent: %s", info.messageId);
-    return true;
-  } catch (error) {
-    console.error("Error sending verification email:", error);
-    return false;
-  }
-};
+    },
+    { kind: "email_verification", requestId: context.requestId }
+  );

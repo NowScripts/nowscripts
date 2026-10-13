@@ -2,11 +2,13 @@ import { config } from "dotenv";
 config();
 import { server } from "./app";
 import mongoose from "mongoose";
-import env from "./utils/envalid";
+import env, { logConfigurationDiagnostics } from "./utils/envalid";
 import cron from "node-cron";
 import { syncNewsletterArticles } from "./utils/newsletterSync";
 
 import { MongoMemoryServer } from 'mongodb-memory-server';
+
+logConfigurationDiagnostics();
 
 (async () => {
   // Start HTTP server FIRST so Render detects the open port immediately

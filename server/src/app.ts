@@ -28,11 +28,11 @@ import morgan from "morgan";
 import os from "os";
 import mongoose from "mongoose";
 
-import {
-  performanceMonitor,
+import { performanceMonitor,
   getAverageResponseTime,
 } from "./middlewares/performanceMonitor";
 import { errorHandler } from "./middlewares/errorHandler";
+import requestId from "./middlewares/requestId";
 import { cacheService } from "./utils/cache";
 
 import { createServer } from "http";
@@ -44,6 +44,10 @@ import isAuthenticated from "./middlewares/auth";
 const app = express();
 const server = createServer(app);
 app.set("trust proxy", process.env.NODE_ENV === "production" ? 1 : 0);
+
+// Correlation ID for every request, so a reported failure can be traced in the logs.
+// Runs first so the header is present even on early rejections.
+app.use(requestId);
 
 // Feature-specific tickets bypass request logging and never contain ServiceNow credentials.
 app.use("/api/nowdev-card/hosted", require("../nowdev-card/hosted/tickets.cjs").createTicketHandler({
@@ -95,6 +99,8 @@ declare global {
   namespace Express {
     interface Request {
       userId: string;
+      /** Correlation ID assigned by the requestId middleware. */
+      requestId: string;
     }
   }
 }

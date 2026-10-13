@@ -5,8 +5,13 @@ import { useAuthModal } from "../contexts/AuthModalContext";
 import { useAuth } from "../contexts/Auth";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import { GoogleLogin } from '@react-oauth/google';
+import { GoogleAuthButton } from "./GoogleAuthButton";
 import { url } from "../baseUrl";
+import {
+  AUTH_REQUEST_TIMEOUT_MS,
+  describeAuthFailure,
+  interpretRegisterSuccess,
+} from "../lib/authRequests";
 
 export function AuthModal() {
   const { isOpen, settingsStatus, retrySettings, view, closeModal, setView, onSuccessCallback, clearCallback, guestMessage } = useAuthModal();
@@ -28,6 +33,9 @@ export function AuthModal() {
   const [showResendVerification, setShowResendVerification] = useState(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
+  // Blocks a second submission while a request is in flight, including
+  // double-clicks and repeated Enter presses.
+  const submittingRef = useRef(false);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -60,19 +68,27 @@ export function AuthModal() {
 
   const handleGoogleAuth = async (credentialResponse: any) => {
     if (settingsStatus !== "ready") return;
+    if (!credentialResponse?.credential) {
+      setError("Google did not return a credential. Please try again.");
+      return;
+    }
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     setError(null);
     setIsLoading(true);
     try {
-      const res = await axios.post(`${url}/auth/google/direct`, {
-        credential: credentialResponse.credential
-      });
-      
+      const res = await axios.post(
+        `${url}/auth/google/direct`,
+        { credential: credentialResponse.credential },
+        { timeout: AUTH_REQUEST_TIMEOUT_MS }
+      );
+
       if (res.data.access_token) {
         localStorage.setItem("access_token", JSON.stringify(res.data.access_token));
         localStorage.setItem("refresh_token", JSON.stringify(res.data.refresh_token));
         handleUser(res.data);
         closeModal();
-        
+
         if (onSuccessCallback) {
           onSuccessCallback();
           clearCallback();
@@ -87,9 +103,10 @@ export function AuthModal() {
         }
       }
     } catch (err: any) {
-      setError(err.response?.data?.message || "Google authentication failed");
-      console.error("Google authentication failed", err);
+      setError(describeAuthFailure(err).message);
+      console.error("Google authentication failed", err?.response?.status ?? err?.code ?? "unknown");
     } finally {
+      submittingRef.current = false;
       setIsLoading(false);
     }
   };
@@ -106,6 +123,10 @@ export function AuthModal() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (settingsStatus !== "ready") return;
+    // Ignore a second submit while the first request is still in flight.
+    if (submittingRef.current) return;
+    submittingRef.current = true;
+
     setSubmitted(true);
     setError(null);
     setSuccessMsg(null);
@@ -119,10 +140,14 @@ export function AuthModal() {
         }
 
         setIsLoading(true);
-        const res = await axios.post(`${url}/auth/login`, {
-          email: email.trim(),
-          password,
-        });
+        const res = await axios.post(
+          `${url}/auth/login`,
+          {
+            email: email.trim(),
+            password,
+          },
+          { timeout: AUTH_REQUEST_TIMEOUT_MS }
+        );
         const data = res.data;
 
         if (
@@ -174,19 +199,32 @@ export function AuthModal() {
           return;
         }
         setIsLoading(true);
-        await axios.post(`${url}/auth/register`, { name, email: email.trim().toLowerCase(), password, confirmPassword });
-        setSuccessMsg("Confirmation code sent. Check your email.");
+        const res = await axios.post(
+          `${url}/auth/register`,
+          { name, email: email.trim().toLowerCase(), password, confirmPassword },
+          { timeout: AUTH_REQUEST_TIMEOUT_MS }
+        );
+        const outcome = interpretRegisterSuccess(res.data);
+        setSuccessMsg(outcome.message);
         setView("verify_email");
       } else if (view === "forgot_password") {
         if (!email) return;
         setIsLoading(true);
-        await axios.post(`${url}/auth/forgot-password`, { email });
+        await axios.post(
+          `${url}/auth/forgot-password`,
+          { email },
+          { timeout: AUTH_REQUEST_TIMEOUT_MS }
+        );
         setSuccessMsg("Password reset code sent. Check your email.");
         setTimeout(() => setView("verify_otp"), 2000);
       } else if (view === "verify_otp") {
         if (!email || !otp) return;
         setIsLoading(true);
-        const res = await axios.post(`${url}/auth/verify-otp`, { email, otp });
+        await axios.post(
+          `${url}/auth/verify-otp`,
+          { email, otp },
+          { timeout: AUTH_REQUEST_TIMEOUT_MS }
+        );
         setSuccessMsg("OTP Verified!");
         setTimeout(() => setView("reset_password"), 1500);
       } else if (view === "verify_email") {
@@ -195,7 +233,11 @@ export function AuthModal() {
           return;
         }
         setIsLoading(true);
-        const res = await axios.post(`${url}/auth/verify-email`, { email: email.trim().toLowerCase(), otp });
+        const res = await axios.post(
+          `${url}/auth/verify-email`,
+          { email: email.trim().toLowerCase(), otp },
+          { timeout: AUTH_REQUEST_TIMEOUT_MS }
+        );
         localStorage.setItem("access_token", JSON.stringify(res.data.access_token));
         localStorage.setItem("refresh_token", JSON.stringify(res.data.refresh_token));
         const { access_token: _accessToken, refresh_token: _refreshToken, ...loggedInUser } = res.data;
@@ -218,15 +260,37 @@ export function AuthModal() {
           return;
         }
         setIsLoading(true);
-        await axios.post(`${url}/auth/reset-password`, { email, otp, password });
+        await axios.post(
+          `${url}/auth/reset-password`,
+          { email, otp, password },
+          { timeout: AUTH_REQUEST_TIMEOUT_MS }
+        );
         setSuccessMsg("Password reset successfully! You can now log in.");
         setTimeout(() => setView("login"), 2000);
       }
     } catch (err: any) {
-      const message = err.response?.data?.message || "An error occurred. Please try again.";
-      setError(message);
-      setShowResendVerification(view === "login" && message === "Please confirm your email before logging in.");
+      const failure = describeAuthFailure(err, view === "signup" ? "signup" : "other");
+      setError(failure.message);
+
+      if (failure.email) setEmail(failure.email);
+
+      // The server created or already holds an unconfirmed account. Move the user to
+      // the confirmation step and offer a resend rather than retrying account creation.
+      if (failure.verificationRequired) {
+        setView("verify_email");
+      }
+      setShowResendVerification(failure.canResend);
+
+      // A login attempt against an unconfirmed account is recoverable by resending.
+      if (
+        view === "login" &&
+        failure.message === "Please confirm your email before logging in."
+      ) {
+        setShowResendVerification(true);
+      }
     } finally {
+      // Runs on success, failure and timeout alike, so the button can never spin forever.
+      submittingRef.current = false;
       setIsLoading(false);
     }
   };
@@ -236,18 +300,27 @@ export function AuthModal() {
       setError("Enter your email address first.");
       return;
     }
+    if (submittingRef.current) return;
+    submittingRef.current = true;
 
     setIsLoading(true);
     setError(null);
     setShowResendVerification(false);
     try {
-      await axios.post(`${url}/auth/resend-verification`, { email: email.trim().toLowerCase() });
+      const res = await axios.post(
+        `${url}/auth/resend-verification`,
+        { email: email.trim().toLowerCase() },
+        { timeout: AUTH_REQUEST_TIMEOUT_MS }
+      );
       setOtp("");
-      setSuccessMsg("A new confirmation code was sent. Check your email.");
+      setSuccessMsg(res.data?.message || "A new confirmation code was sent. Check your email.");
       setView("verify_email");
     } catch (err: any) {
-      setError(err.response?.data?.message || "Unable to resend the confirmation code.");
+      const failure = describeAuthFailure(err);
+      setError(failure.message);
+      setShowResendVerification(failure.canResend);
     } finally {
+      submittingRef.current = false;
       setIsLoading(false);
     }
   };
@@ -294,7 +367,15 @@ export function AuthModal() {
                 {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Confirm Email"}
               </button>
             </form>
-            <button onClick={() => setView("login")} className="mt-6 text-sm text-gray-600 hover:text-gray-900 mx-auto block">Back to Login</button>
+            <button
+              type="button"
+              onClick={handleResendVerification}
+              disabled={isLoading || settingsStatus !== "ready"}
+              className="mt-6 text-sm text-indigo-600 font-semibold hover:underline mx-auto block disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              Resend confirmation code
+            </button>
+            <button onClick={() => setView("login")} className="mt-4 text-sm text-gray-600 hover:text-gray-900 mx-auto block">Back to Login</button>
           </motion.div>
         );
       case "reset_password":
@@ -355,18 +436,15 @@ export function AuthModal() {
               <div className="h-[1px] bg-gray-200 flex-1"></div>
             </div>
             <div className="w-full flex justify-center mb-4">
-              {settingsStatus === "ready" && <GoogleLogin
-                onSuccess={handleGoogleAuth}
-                onError={() => {
-                  setError("Google Login Failed");
-                  console.error("Google Login Failed");
-                }}
-                useOneTap
-                theme="outline"
-                size="large"
-                width="100%"
-                text="continue_with"
-              />}
+              {settingsStatus === "ready" && (
+                <GoogleAuthButton
+                  onSuccess={handleGoogleAuth}
+                  onError={() => {
+                    setError("Google Sign-In could not be completed. Please try again or continue with email.");
+                  }}
+                  useOneTap
+                />
+              )}
             </div>
             <div className="text-center mt-8 text-[14px] text-gray-600">
               {view === "login" ? (

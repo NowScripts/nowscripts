@@ -26,23 +26,37 @@ TimeAgo.addLocale(ru);
 
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { getGoogleClientId, logGoogleConfigDiagnostic } from './config/googleAuth';
 
+logGoogleConfigDiagnostic();
+
+const googleClientId = getGoogleClientId();
+
+const app = (
+  <ErrorBoundary>
+    <HelmetProvider>
+      <BrowserRouter>
+        <QueryClientProvider client={queryClient}>
+          <Auth>
+            <StudyTimeProvider>
+              <ThemeProvider>
+                <App />
+              </ThemeProvider>
+            </StudyTimeProvider>
+          </Auth>
+        </QueryClientProvider>
+      </BrowserRouter>
+    </HelmetProvider>
+  </ErrorBoundary>
+);
+
+// GoogleOAuthProvider loads the Google Identity Services script, so it is only mounted
+// with a real client ID. Without one the app renders normally and the Google button
+// shows its unavailable state - Google is never initialised with a placeholder.
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
-  <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID || "missing-client-id"}>
-    <ErrorBoundary>
-      <HelmetProvider>
-        <BrowserRouter>
-          <QueryClientProvider client={queryClient}>
-            <Auth>
-              <StudyTimeProvider>
-                <ThemeProvider>
-                  <App />
-                </ThemeProvider>
-              </StudyTimeProvider>
-            </Auth>
-          </QueryClientProvider>
-        </BrowserRouter>
-      </HelmetProvider>
-    </ErrorBoundary>
-  </GoogleOAuthProvider>
+  googleClientId ? (
+    <GoogleOAuthProvider clientId={googleClientId}>{app}</GoogleOAuthProvider>
+  ) : (
+    app
+  )
 );

@@ -64,6 +64,11 @@ Get up and running in minutes using Docker for maximum performance and isolation
     ```
     Now, edit the `.env` files to add your necessary API keys (e.g., MongoDB URI, JWT secrets, and AI API keys).
 
+    > **Setting up sign-up, Google Sign-In or confirmation emails?** See
+    > [AUTH_SETUP.md](AUTH_SETUP.md) for the required environment variables, the Google
+    > Cloud Console and mail-provider steps, redeploy instructions, and a production
+    > verification checklist.
+
 3.  **Start with Docker Compose**
     ```bash
     # Start all services in the background (Frontend Nginx & Backend Node PM2)

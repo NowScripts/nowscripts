@@ -23,12 +23,13 @@ const SIGNIN_OPTIONS = [
   },
 ];
 
-import { GoogleLogin } from '@react-oauth/google';
+import { GoogleAuthButton } from './GoogleAuthButton';
 import axios from 'axios';
 import { url } from '../baseUrl';
 import { useAuth } from '../contexts/Auth';
 import useLocalStorage from '../hooks/useLocalStorage';
 import { useAuthModal } from '../contexts/AuthModalContext';
+import { AUTH_REQUEST_TIMEOUT_MS, describeAuthFailure } from '../lib/authRequests';
 
 export default function SignInBox({ message, typeOfLogin }: SignInBoxType) {
   const navigate = useNavigate();
@@ -37,19 +38,29 @@ export default function SignInBox({ message, typeOfLogin }: SignInBoxType) {
   const [, setRefreshToken] = useLocalStorage<string | undefined>("refresh_token", undefined);
   const [, setAccessToken] = useLocalStorage<string | undefined>("access_token", undefined);
   const [, setUser] = useLocalStorage<any>("user", undefined);
+  const [googleError, setGoogleError] = useState<string | null>(null);
 
   const handleGoogleAuth = async (credentialResponse: any) => {
+    if (!credentialResponse?.credential) {
+      setGoogleError("Google did not return a credential. Please try again.");
+      return;
+    }
+
+    setGoogleError(null);
+
     try {
-      const res = await axios.post(`${url}/auth/google/direct`, {
-        credential: credentialResponse.credential
-      });
-      
+      const res = await axios.post(
+        `${url}/auth/google/direct`,
+        { credential: credentialResponse.credential },
+        { timeout: AUTH_REQUEST_TIMEOUT_MS }
+      );
+
       if (res.data.access_token) {
         setAccessToken(res.data.access_token);
         setRefreshToken(res.data.refresh_token);
         setUser(res.data);
         handleUser(res.data);
-        
+
         const isAdminUser = res.data.role === "admin" || res.data.role === "Admin" || res.data.role === "Super Admin";
         const defaultRedirect = isAdminUser ? '/admin/dashboard' : '/roadmaps';
         const redirectPath = localStorage.getItem("redirect_after_login") || defaultRedirect;
@@ -57,7 +68,8 @@ export default function SignInBox({ message, typeOfLogin }: SignInBoxType) {
         navigate(redirectPath);
       }
     } catch (error) {
-      console.error("Google authentication failed", error);
+      setGoogleError(describeAuthFailure(error).message);
+      console.error("Google authentication failed", (error as any)?.response?.status ?? (error as any)?.code ?? "unknown");
     }
   };
 
@@ -107,18 +119,19 @@ export default function SignInBox({ message, typeOfLogin }: SignInBoxType) {
       {SIGNIN_OPTIONS.map((item) => {
         if (item.handler === "Google") {
           return (
-            <div key={item.id} className="w-full flex justify-center mb-1">
-              <GoogleLogin
+            <div key={item.id} className="w-full flex flex-col items-center mb-1">
+              <GoogleAuthButton
                 onSuccess={handleGoogleAuth}
                 onError={() => {
-                  console.error("Google Login Failed");
+                  setGoogleError("Google Sign-In could not be completed. Please continue with email.");
                 }}
                 useOneTap
-                theme="outline"
-                size="large"
-                width="280"
-                text="continue_with"
               />
+              {googleError && (
+                <p role="alert" className="mt-2 text-[13px] text-red-600 text-center">
+                  {googleError}
+                </p>
+              )}
             </div>
           );
         }
