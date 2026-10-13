@@ -1,4 +1,8 @@
 import nodemailer, { Transporter } from "nodemailer";
+// nodemailer ships no declarations of its own, so this resolves to @types/nodemailer.
+// Only the SMTPTransport overload accepts host/port/secure/auth and the three timeouts;
+// SMTPTransport.Options is what keeps createTransport on that overload.
+import type SMTPTransport from "nodemailer/lib/smtp-transport";
 import env from "./envalid";
 import { describeMailError, logEvent } from "./log";
 
@@ -34,27 +38,44 @@ export function isMailConfigured(): boolean {
   return Boolean(env.SMTP_HOST && env.SMTP_PORT && env.SMTP_USER && env.SMTP_PASS);
 }
 
-let transporter: Transporter | null = null;
+// Sending is one-shot per message, so the non-pooled SMTP transport is used. The type
+// parameters mirror the overload createTransport returns for SMTPTransport.Options,
+// which keeps SentMessageInfo (and therefore MailResult.messageId) strongly typed.
+let transporter: Transporter<SMTPTransport.SentMessageInfo, SMTPTransport.Options> | null = null;
 
-function getTransporter(): Transporter | null {
+/**
+ * Options for the single-shot SMTP transport.
+ *
+ * `pool` is deliberately absent: it is not a member of SMTPTransport.Options (only
+ * SMTPPool.Options declares it, as the literal `true`), and nodemailer picks the pooled
+ * transport with `if (options.pool)` — so omitting it is the same non-pooled runtime
+ * behaviour as the previous `pool: false`, without the type error.
+ */
+function createTransportOptions(): SMTPTransport.Options {
+  return {
+    host: env.SMTP_HOST,
+    port: env.SMTP_PORT,
+    secure: env.SMTP_PORT === 465, // 465 is implicit TLS, 587 upgrades with STARTTLS
+    auth: {
+      user: env.SMTP_USER,
+      pass: env.SMTP_PASS,
+    },
+    // Without these, a blocked outbound port leaves the HTTP request open for
+    // nodemailer's 120s default and the signup form spins until the user gives up.
+    connectionTimeout: CONNECTION_TIMEOUT_MS,
+    greetingTimeout: GREETING_TIMEOUT_MS,
+    socketTimeout: SOCKET_TIMEOUT_MS,
+  };
+}
+
+function getTransporter(): Transporter<
+  SMTPTransport.SentMessageInfo,
+  SMTPTransport.Options
+> | null {
   if (!isMailConfigured()) return null;
 
   if (!transporter) {
-    transporter = nodemailer.createTransport({
-      host: env.SMTP_HOST,
-      port: env.SMTP_PORT,
-      secure: env.SMTP_PORT === 465, // 465 is implicit TLS, 587 upgrades with STARTTLS
-      auth: {
-        user: env.SMTP_USER,
-        pass: env.SMTP_PASS,
-      },
-      // Without these, a blocked outbound port leaves the HTTP request open for
-      // nodemailer's 120s default and the signup form spins until the user gives up.
-      connectionTimeout: CONNECTION_TIMEOUT_MS,
-      greetingTimeout: GREETING_TIMEOUT_MS,
-      socketTimeout: SOCKET_TIMEOUT_MS,
-      pool: false,
-    });
+    transporter = nodemailer.createTransport(createTransportOptions());
   }
 
   return transporter;

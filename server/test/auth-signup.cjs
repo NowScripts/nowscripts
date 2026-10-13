@@ -163,7 +163,12 @@ test('successful registration leaves the account pending, stores the code first 
   // The account exists but is not usable until the code is confirmed.
   assert.equal(created.length, 1);
   assert.equal(created[0].isVerified, false);
-  assert.deepEqual(created[0].authProviders, ['password']);
+  // The controller builds authProviders inside the vm context, so its prototype is that
+  // context's Array.prototype. deepStrictEqual compares [[Prototype]] with ===, so the
+  // array is normalised into this realm first; Array.isArray also guards against the
+  // value being a plain string, which Array.from would otherwise split into characters.
+  assert.ok(Array.isArray(created[0].authProviders));
+  assert.deepStrictEqual(Array.from(created[0].authProviders), ['password']);
   assert.notEqual(created[0].password, VALID_BODY.password, 'the stored password is hashed');
   assert.match(created[0].password, /^\$2[aby]\$/, 'the stored password is a bcrypt hash');
 
