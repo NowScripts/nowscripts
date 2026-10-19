@@ -1,27 +1,248 @@
-# Invalid Credentials and Authentication Errors
+# Invalid Credentials and Authentication Errors: Multi-Protocol Resolution Guide
 
-## Overview
-Testing SSH keys, debugging Windows WMI access denied (0x80070005), and SNMP community mismatches.
+ServiceNow Discovery is an agentless discovery technology. To extract hardware serial numbers, network configurations, running processes, and installed software, the MID Server must authenticate directly to target endpoints using standard administrative protocols: **WMI/WinRM** for Windows, **SSH** for Unix/Linux, **SNMP** for network/storage hardware, and **REST/OAuth** for cloud providers (AWS, Azure, GCP).
 
-In modern enterprise IT environments, **IT Operations Management (ITOM)** on the ServiceNow platform provides the technical foundation, automated visibility, and proactive intelligence required to keep complex multi-cloud and on-premises infrastructure operating smoothly.
+When authentication fails, devices stall in classification, fail to identify, or populate the CMDB as skeletal, unclassified IP nodes. This guide provides an in-depth operational reference for resolving credential failures across all four core IT infrastructure domains.
 
-## Key Principles & Concepts
-- **System of Record & Insight:** Connects hardware, virtual machines, cloud instances, and software to the central Configuration Management Database (CMDB).
-- **Proactive Operations:** Replaces disconnected monitoring tools with centralized, noise-reduced alerts and machine learning correlation.
-- **Service-Aware Context:** Moves beyond viewing servers in isolation to understanding exactly which business applications and end users rely on each component.
+---
 
-## Architecture & How It Works
-1. **Data Ingestion:** The MID Server securely connects behind corporate firewalls to scan devices via SNMP, SSH, WMI, and Cloud REST APIs.
-2. **Identification & Reconciliation (IRE):** Telemetry is verified against rules to prevent duplicates and maintain pristine CMDB data quality.
-3. **Operational Action:** Events are evaluated against rules to generate correlated alerts, trigger automated remediation flows, or alert on-call teams before business disruption occurs.
+## 1. Credential Resolution & Affinity Mechanics
 
-## Best Practices
-- **Never Hardcode Credentials:** Store discovery and automation secrets securely using credential records or external enterprise vaults.
-- **Verify MID Server Health:** Monitor memory, CPU usage, and latency on host MID servers regularly.
-- **Adopt CSDM Standards:** Ensure all discovered components correctly align with the Common Service Data Model hierarchy.
+When Discovery reaches the Classification phase, the MID Server must determine which credential from the `discovery_credentials` table to present to the target IP. Rather than blindly testing every stored credential—which would trigger enterprise Active Directory account lockouts—ServiceNow employs a **Credential Affinity** caching mechanism.
 
-## Real-World Scenario
-When a high-transaction e-commerce banking portal experiences sudden database connection degradation, ServiceNow ITOM immediately correlates network alerts, identifies the affected cluster node, alerts the infrastructure engineer, and initiates automated service recovery before customers encounter checkout errors.
+```mermaid
+flowchart TD
+    Start["Device Responding on Port\n(e.g., 22, 135/5985, 161)"] --> CheckAffinity{"Credential Affinity\nExists for IP?\n(discovery_credential_affinity)"}
+    
+    CheckAffinity -- Yes --> TryAffinity["MID Server tests cached credential"]
+    TryAffinity --> AffinitySuccess{"Auth\nSuccessful?"}
+    
+    AffinitySuccess -- Yes --> Proceed["Execute Classification & Exploration"]
+    AffinitySuccess -- No --> ClearAffinity["Remove Stale Affinity Record\nFallback to Full Credential Pool"]
+    
+    CheckAffinity -- No --> FetchCreds["Fetch active credentials\nmatching protocol tag / order\nfrom discovery_credentials"]
+    ClearAffinity --> FetchCreds
+    
+    FetchCreds --> LoopCreds["Iterate credentials sequentially\n(Respecting max retry thresholds)"]
+    LoopCreds --> AuthCheck{"Target Accepts\nCredentials?"}
+    
+    AuthCheck -- Yes --> SaveAffinity["Create/Update Credential Affinity\n(IP -> Credential sys_id)"]
+    SaveAffinity --> Proceed
+    
+    AuthCheck -- No --> AuthFail["Mark Discovery Device History:\nAuthentication Failed\nDevice Not Classified"]
 
-## Summary
-Mastering **Invalid Credentials and Authentication Errors** is an essential competency for ITOM administrators, discovery engineers, and cloud architects building resilient ServiceNow enterprise deployments.
+    classDef ok fill:#065f46,stroke:#10b981,stroke-width:2px,color:#fff;
+    classDef fail fill:#7f1d1d,stroke:#ef4444,stroke-width:2px,color:#fff;
+    classDef proc fill:#1e293b,stroke:#38bdf8,stroke-width:1px,color:#fff;
+    class Proceed,SaveAffinity ok;
+    class AuthFail fail;
+    class Start,CheckAffinity,TryAffinity,AffinitySuccess,ClearAffinity,FetchCreds,LoopCreds,AuthCheck proc;
+```
+
+### Critical Architecture Tables
+
+| Table Name | System Table | Critical Fields | Architectural Purpose |
+| :--- | :--- | :--- | :--- |
+| **Discovery Credentials** | `discovery_credentials` | `type`, `user_name`, `password`, `tag`, `order`, `active` | Master repository for encrypted credentials (supports CyberArk/HashiCorp external vaults). |
+| **Credential Affinity** | `discovery_credential_affinity` | `ip_address`, `credential`, `last_success_time` | Dynamic mapping linking an IP address to the last known working credential. |
+| **Credential Test** | `discovery_credential_test` | `ip_address`, `credential`, `status`, `result_message` | Output records generated by the "Test Credential" UI Action. |
+| **Device History** | `discovery_device_history` | `ip_address`, `status`, `issues`, `last_activity_time` | Documents authentication failures during discovery schedules. |
+
+---
+
+## 2. Windows Troubleshooting: WMI (DCOM) & WinRM
+
+Windows discovery executes either over legacy WMI/RPC (TCP ports 135 and dynamic RPC ports 49152–65535) or modern WinRM (HTTP port 5985 or HTTPS port 5986).
+
+### Error 1: Access Denied (`0x80070005`)
+This hexadecimal error indicates that the network connection reached the target, but the provided credentials lack appropriate local or DCOM/WinRM permissions.
+
+**Diagnostic Check from MID Server Host (PowerShell):**
+```powershell
+# Test WinRM Authentication
+$cred = Get-Credential -UserName "CORP\svc-snow-disco" -Message "Enter Password"
+Test-WSMan -ComputerName "10.20.30.40" -Credential $cred
+
+# Test Remote PowerShell Command
+Invoke-Command -ComputerName "10.20.30.40" -Credential $cred -ScriptBlock { Get-WmiObject Win32_OperatingSystem }
+```
+
+**Common Causes & Remediation:**
+1. **User Account Control (UAC) Remote Restrictions:** For local (non-domain) administrator accounts, Windows blocks remote administrative tokens. Add the following DWORD registry key on the target endpoint:
+   ```cmd
+   reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System /v LocalAccountTokenFilterPolicy /t REG_DWORD /d 1 /f
+   ```
+2. **Missing WinRM Permissions:** If using a non-domain administrator account, grant remote execution permissions via PowerShell on the target:
+   ```powershell
+   winrm quickconfig
+   Set-PSSessionConfiguration -Name Microsoft.PowerShell -ShowSecurityDescriptorUI
+   ```
+   Add the discovery service account with **Read** and **Execute** permissions.
+
+### Error 2: RPC Server Unavailable (`0x800706BA`)
+This error indicates transport-level failure: the MID Server cannot complete the RPC handshake with TCP port 135 or the dynamic high-port range on the Windows host.
+
+**Diagnostic Check:**
+```powershell
+# Verify Port 135 TCP Handshake
+Test-NetConnection -ComputerName "10.20.30.40" -Port 135
+
+# Verify WinRM Port 5985
+Test-NetConnection -ComputerName "10.20.30.40" -Port 5985
+```
+
+**Remediation:**
+- Ensure the Windows Defender Firewall allows inbound traffic for rule group **"Windows Management Instrumentation (WMI)"** and **"Windows Remote Management"**.
+- In locked-down DMZ environments, prefer **WinRM over WMI**: configure the MID Server property `mid.discovery.windows_method` to `winrm`, opening only port 5985/5986 instead of dynamic RPC ports.
+
+---
+
+## 3. Unix/Linux Troubleshooting: SSH & Sudo Privileges
+
+Linux and Unix discovery executes over SSH (TCP port 22). Common failures stem from key-type mismatches, disabled password authentication in `sshd_config`, or missing non-interactive `sudo` configurations.
+
+### Error 1: SSH Public Key or Password Authentication Denied
+```text
+// Log signature from ECC Queue input
+<results probe_type="SSH">
+  <result error="Authentication failed: Auth fail [SSH authentication failed: publickey,password]"/>
+</results>
+```
+
+**Host-Level Diagnostic Test:**
+From the MID Server host (or using terminal SSH), execute an interactive SSH test with maximum verbosity:
+```bash
+# Debug SSH negotiation and cipher suite agreement
+ssh -vvv -i /path/to/snow_private_key svc_snow@10.20.30.50
+```
+
+**Root Causes & Solutions:**
+1. **HostKeyAlgorithms / KexAlgorithms Incompatibility:** Modern Linux distributions (RHEL 9, Ubuntu 22.04+) disable legacy `ssh-rsa` (SHA-1). If using older RSA keys in ServiceNow, generate a modern Ed25519 or RSA-SHA2-512 key pair:
+   ```bash
+   ssh-keygen -t ed25519 -C "servicenow-discovery-key"
+   ```
+2. **Target File Permissions:** SSH strictly verifies file permissions on target hosts. Ensure:
+   ```bash
+   chmod 700 /home/svc_snow/.ssh
+   chmod 600 /home/svc_snow/.ssh/authorized_keys
+   chown -R svc_snow:svc_snow /home/svc_snow/.ssh
+   ```
+
+### Error 2: Sudo Configuration & TTY Requirements
+Discovery exploration commands (such as `dmidecode` for serial numbers and `ethtool` for network interfaces) require elevated privileges.
+
+**Failure Symptoms:**
+The host classifies as generic Linux, but serial numbers, RAM modules, and disk arrays return blank.
+
+**Target `/etc/sudoers` Remediation:**
+Ensure the discovery user has passwordless sudo for required discovery binaries, and disable `requiretty`:
+```text
+# Run visudo on the Linux target host
+Defaults:svc_snow !requiretty
+svc_snow ALL=(ALL) NOPASSWD: /usr/sbin/dmidecode, /sbin/ifconfig, /sbin/ip, /usr/sbin/ethtool, /bin/netstat, /usr/bin/lsof
+```
+
+---
+
+## 4. Network Discovery: SNMPv2c & SNMPv3 Passphrase Matching
+
+SNMP provides discovery access to routers, switches, load balancers, and printers on UDP port 161.
+
+### Failure Diagnostics via CLI (`snmpwalk`)
+Log into the MID Server host to perform manual SNMP queries against the target device:
+
+```bash
+# Test SNMPv2c Community String
+snmpwalk -v2c -c "EnterpriseReadOnly" -O n 10.20.30.1 1.3.6.1.2.1.1.1.0
+
+# Test SNMPv3 with SHA authentication and AES encryption
+snmpwalk -v3 -l authPriv -u "snow_snmp_user" \
+  -a SHA -A "AuthPassphrase123" \
+  -x AES -X "PrivPassphrase456" \
+  10.20.30.1 1.3.6.1.2.1.1.1.0
+```
+
+```powershell
+# Windows PowerShell using SnmpGet module
+Get-SnmpData -IP "10.20.30.1" -Community "EnterpriseReadOnly" -OID "1.3.6.1.2.1.1.1.0"
+```
+
+### Core Pitfalls in SNMP Configuration
+1. **SNMPv3 EngineID Mismatches:** SNMPv3 requires localized keys derived from the authoritative engine ID. If a network switch's engine ID changed following a hardware supervisor module failover, clear the cached engine ID in ServiceNow by deleting the entry in `discovery_snmp_engine_id`.
+2. **Access Control Lists (ACLs):** Many Cisco and Juniper devices restrict SNMP polling to explicit source IPs. Verify the MID Server IP is included in the SNMP ACL on the network device:
+   ```text
+   snmp-server community EnterpriseReadOnly RO 10
+   access-list 10 permit host 10.50.10.15   ! MID Server IP Address
+   ```
+
+---
+
+## 5. Cloud Discovery: AWS IAM & Azure Service Principals
+
+Cloud discovery utilizes REST API endpoints rather than OS-level probes.
+
+```mermaid
+flowchart LR
+    MID["MID Server / Cloud Connector"] --> CloudDiscovery["Cloud Discovery Engine\n(REST API via OAuth)"]
+    
+    CloudDiscovery -->|"AWS SDK / STS AssumeRole"| AWS["AWS Cloud API\nIAM Policy Validation"]
+    CloudDiscovery -->|"Azure Resource Graph REST"| Azure["Azure Entra ID\nOAuth Client Credentials"]
+    
+    AWS --> AWS_Err{"IAM Access\nDenied?"}
+    Azure --> Azure_Err{"Secret Expired\nor Missing Role?"}
+    
+    AWS_Err -- Yes --> AWS_Fix["Attach SecurityAudit &\nViewOnlyAccess policies"]
+    Azure_Err -- Yes --> Azure_Fix["Renew Client Secret in Entra ID\nAssign Reader role at Subscription"]
+
+    classDef err fill:#7f1d1d,stroke:#ef4444,stroke-width:1px,color:#fff;
+    classDef fix fill:#065f46,stroke:#10b981,stroke-width:1px,color:#fff;
+    classDef comp fill:#1e293b,stroke:#38bdf8,stroke-width:1px,color:#fff;
+    class AWS_Err,Azure_Err err;
+    class AWS_Fix,Azure_Fix fix;
+    class MID,CloudDiscovery,AWS,Azure comp;
+```
+
+### AWS IAM Authentication Errors
+- **Error:** `UnauthorizedOperation: You are not authorized to perform: ec2:DescribeInstances`
+- **Resolution:** Attach the AWS managed policy `ReadOnlyAccess` or build an IAM policy with minimum discovery permissions (`ec2:Describe*`, `rds:Describe*`, `s3:List*`, `organizations:List*`).
+- **Cross-Account Discovery:** Verify the trust policy of the target IAM Role (`sts:AssumeRole`) explicitly permits the management account's master MID Server ARN.
+
+### Microsoft Azure Service Principal Errors
+- **Error:** `AADSTS7000222: The provided client secret keys for app 'xxxx' are expired.`
+- **Resolution:** Generate a new Client Secret in the Microsoft Entra ID (Azure AD) App Registration console. Update the secret value in `discovery_credentials` where `Type = Azure Service Principal`.
+- **RBAC Scope:** Verify that the Service Principal has at least the **Reader** role assigned at the Root Management Group or Subscription level.
+
+---
+
+## 6. Real-World Troubleshooting Scenario
+
+### Incident Context
+Following an enterprise security audit at a multinational healthcare firm, the global infrastructure team enforced a mandatory 90-day password rotation across all domain service accounts. Within 2 hours, the nightly Windows Discovery schedule reported 2,800 devices failing classification with error `0x80070005: Access Denied`.
+
+### Diagnostic Flow
+1. **Instance-Level Triage:**
+   - Navigated to **Discovery > Discovery Schedules**. Opened the failed schedule run.
+   - 92% of Windows servers remained in state `Identified: No, Classified: No`.
+   - Navigated to **Discovery > Credentials** (`discovery_credentials.list`). Opened the active Windows credential record `CORP\svc-snow-discovery`.
+   - Clicked the UI Action **Test Credential** against target host `10.100.20.15`.
+   - The test dialog returned: `Result: Failure. Message: Logon failure: unknown user name or bad password (Error 0x80070005)`.
+2. **Account Lockout Investigation:**
+   - Checked Active Directory Domain Services (AD DS) logs: `svc-snow-discovery` was locked out due to 4,200 failed logon attempts within 10 minutes.
+   - An administrator had updated the password in ServiceNow's `discovery_credentials`, but four remote test MID Servers had stale affinity caches still submitting the previous password to targets.
+3. **Remediation & Recovery:**
+   - Unlocked the service account in Active Directory.
+   - Executed a cache flush in ServiceNow: cleared all records in `discovery_credential_affinity` where `credential.user_name = 'CORP\svc-snow-discovery'`.
+   - Verified that the updated password in ServiceNow was synced across all MID Server memory caches by executing **MID Server > Servers > [Select Cluster] > Restart MID Service**.
+   - Re-ran the credential test against `10.100.20.15`: returned `Success`. Re-triggered the discovery schedule; all 2,800 servers classified cleanly.
+
+---
+
+## 7. Best Practices & Antipatterns
+
+| Domain | Best Practice | High-Risk Antipattern |
+| :--- | :--- | :--- |
+| **Credential Affinity** | Periodically audit and prune `discovery_credential_affinity` records older than 90 days. | Disabling credential affinity entirely, forcing MID Servers to brute-force test 50+ credentials on every IP. |
+| **Least Privilege** | Grant read-only WMI/WinRM and non-interactive `sudo` permissions tailored to discovery commands. | Granting global Domain Admin or root credentials to ServiceNow discovery accounts. |
+| **External Vaults** | Integrate ServiceNow with enterprise secret vaults (CyberArk AIM, HashiCorp Vault, Azure Key Vault) via the External Credential Storage framework. | Storing plain text or static service account passwords in manually managed credential tables. |
+| **Order Tuning** | Configure the `Order` field on `discovery_credentials`: place high-frequency corporate domain credentials at `100`, edge/DMZ accounts at `500`. | Assigning the same order (`100`) to 50 different credentials, creating non-deterministic credential execution order. |
+| **Credential Tags** | Use Credential Tags (`tag`) to explicitly bind specific credentials to designated IP networks or MID Server ranges. | Relying on global wildcard credential matching across heterogeneous subnets. |

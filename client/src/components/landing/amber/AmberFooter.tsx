@@ -26,7 +26,7 @@ export function AmberFooter() {
       title: "Community & Support",
       links: [
         { name: "Community", url: "/community" },
-        { name: "Newsletter", url: "/newsletter" },
+        { name: "Newsletter", url: "https://nowben.com/" },
         { name: "Terms & Conditions", url: "/terms" },
         { name: "Privacy Policy", url: "/privacy" }
       ]

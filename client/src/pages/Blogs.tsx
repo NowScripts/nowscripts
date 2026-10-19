@@ -1,137 +1,147 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Calendar, ArrowRight, Sparkles } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Calendar } from 'lucide-react';
+import { SEO } from '../components/SEO';
+import { DarkFooterSimple } from '../components/landing/dark/DarkFooterSimple';
 
-function InteractiveBlogCard({ date, title, description, GraphicComponent, link }: any) {
-  const navigate = useNavigate();
-  return (
-    <div onClick={() => navigate(link)} className="bg-white rounded-none border border-gray-200 overflow-hidden relative group h-[450px] flex flex-col p-8 transition-shadow hover:shadow-xl cursor-pointer">
-      {/* Top content (Always visible) */}
-      <div className="relative z-10">
-        <div className="flex items-center text-gray-500 text-sm mb-6 font-medium">
-          <Calendar className="w-4 h-4 mr-2" strokeWidth={2.5} />
-          {date}
-        </div>
-        <h3 className="text-[22px] font-bold text-gray-900 leading-snug tracking-tight pr-4 line-clamp-4">
-          {title}
-        </h3>
-      </div>
-
-      {/* Bottom Graphic (Fades out on hover) */}
-      <div className="absolute bottom-0 left-0 right-0 h-[55%] flex items-center justify-center transition-all duration-500 opacity-100 translate-y-0 group-hover:opacity-0 group-hover:translate-y-8 pointer-events-none">
-        <GraphicComponent />
-      </div>
-
-      {/* Hover Content (Fades in on hover) */}
-      <div className="absolute bottom-0 left-0 right-0 h-[55%] px-8 pb-8 flex flex-col transition-all duration-500 opacity-0 translate-y-8 group-hover:opacity-100 group-hover:translate-y-0 bg-white">
-        <p className="text-gray-700 text-[15px] leading-relaxed line-clamp-4">
-          {description}
-        </p>
-        <div className="flex items-center justify-end mt-auto gap-3">
-          <span className="text-gray-800 text-[15px] font-medium">Explore</span>
-          <div className="relative flex items-center">
-            <div className="w-10 h-10 rounded-full border border-gray-400 group-hover:border-gray-800 transition-colors"></div>
-            <ArrowRight className="w-5 h-5 text-[#facc15] absolute right-[-8px]" strokeWidth={2.5} />
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+export interface BlogArticle {
+  id: string;
+  slug: string;
+  title: string;
+  date: string;
+  image: string;
+  link: string;
+  description?: string;
+  category?: string;
 }
 
-const GraphicOne = () => (
-  <div className="w-full h-full flex items-center justify-center p-6">
-    <img 
-      src="/dev-passport-brazil.png" 
-      alt="Dev Passport Brazil" 
-      className="w-auto h-full max-h-40 object-contain drop-shadow-xl filter hover:brightness-110 transition-all duration-300"
-    />
-  </div>
-);
-
-const GraphicTwo = () => (
-  <div className="w-full h-full flex items-center justify-center p-6">
-    <img 
-      src="/upgrade-pdi-brazil.png" 
-      alt="Upgrade PDI to Brazil" 
-      className="w-auto h-full max-h-40 object-contain drop-shadow-xl filter hover:brightness-110 transition-all duration-300 rounded-xl"
-    />
-  </div>
-);
-
-const GraphicThree = () => (
-  <div className="w-full h-full flex items-center justify-center p-6">
-    <img 
-      src="/agentic-ai-blog.jpg" 
-      alt="Agentic AI workflows" 
-      className="w-auto h-full max-h-40 object-contain drop-shadow-xl filter hover:brightness-110 transition-all duration-300 rounded-xl"
-    />
-  </div>
-);
+// Current active blogs (updating one by one per user request)
+export const BLOG_ARTICLES: BlogArticle[] = [
+  {
+    id: '3',
+    slug: 'data-foundations-cmdb-csdm-guide-2026',
+    title: 'ServiceNow Data Foundations (CMDB & CSDM) Certification: Complete Guide for 2026',
+    date: 'January 2026',
+    image: '/images/data-foundations-cmdb-csdm-guide-2026.png',
+    link: '/blogs/data-foundations-cmdb-csdm-guide-2026',
+    description: 'A complete preparation guide to the ServiceNow CIS-Data Foundations (CMDB & CSDM) certification: Configuration, Ingestion, Governance (35%), Insight, and CSDM fundamentals.',
+    category: 'ServiceNow Certifications'
+  },
+  {
+    id: '2',
+    slug: 'cad-certification-guide-2026',
+    title: 'ServiceNow Certified Application Developer (CAD): Complete Certification Guide for 2026',
+    date: 'January 2026',
+    image: '/images/cad-certification-guide-2026.png',
+    link: '/blogs/cad-certification-guide-2026',
+    description: 'A comprehensive 2026 guide to the ServiceNow Certified Application Developer (CAD) certification. Covers all 6 blueprint domains, scripting, ACL security, Flow Designer, REST integrations, and study strategies.',
+    category: 'ServiceNow Certifications'
+  },
+  {
+    id: '1',
+    slug: 'csa-certification-guide-2026',
+    title: 'ServiceNow Certified System Administrator (CSA): Complete Certification Guide for Beginners (2026)',
+    date: 'January 2026',
+    image: '/images/csa-certification-guide-2026.png',
+    link: '/blogs/csa-certification-guide-2026',
+    description: 'A comprehensive beginner guide to the ServiceNow Certified System Administrator (CSA) certification. Covers official 2026 blueprint domains, exam structure, hands-on PDI exercises, and a 4-week study plan.',
+    category: 'ServiceNow Certifications'
+  }
+];
 
 export default function Blogs() {
-  return (
-    <div className="bg-[#1e1e1e] min-h-screen pt-16">
-      {/* Dark Hero Section */}
-      <div className="bg-[#1e1e1e] w-full relative overflow-hidden">
-        <div className="max-w-[1440px] mx-auto flex flex-col md:flex-row items-center min-h-[450px]">
-          
-          {/* Left Side: Image with Slant & Accent Circle */}
-          <div className="w-full md:w-[60%] h-[350px] md:h-[450px] relative">
-            {/* The gradient circle */}
-            <div className="absolute bottom-4 md:-bottom-12 right-12 md:right-32 w-64 h-64 md:w-80 md:h-80 rounded-full bg-gradient-to-b from-[#ff6a88] via-[#ff8a90] to-[#ffb199] z-0"></div>
-            
-            {/* The slanted image */}
-            <div 
-              className="absolute inset-0 z-10 bg-cover bg-center"
-              style={{ 
-                backgroundImage: "url('https://images.unsplash.com/photo-1573164713988-8665fc963095?q=80&w=1200&auto=format&fit=crop')",
-                clipPath: "polygon(0 0, 85% 0, 50% 100%, 0 100%)" 
-              }}
-            ></div>
-          </div>
+  const allArticles = BLOG_ARTICLES;
 
-          {/* Right Side: Text */}
-          <div className="w-full md:w-[40%] p-8 md:p-12 z-20 flex flex-col justify-center h-full">
-            <h1 className="text-white text-5xl font-sans mb-6 font-normal tracking-wide">Blogs</h1>
-            <p className="text-gray-300 text-[15px] leading-relaxed max-w-md font-sans">
-              Fuel your curiosity, realign your perspective, and <span className="font-bold text-white">unblock your mind:</span> Check out the latest blogs and always stay ahead.
-            </p>
-          </div>
-          
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://www.nowscripts.in/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Blogs",
+        "item": "https://www.nowscripts.in/blogs"
+      }
+    ]
+  };
+
+  return (
+    <div className="bg-[#222426] min-h-screen text-white font-sans selection:bg-purple-500/30 selection:text-white">
+      <SEO 
+        title="Blogs & Technical Articles | NowScripts"
+        description="Fuel your curiosity, realign your perspective, and unblock your mind: Check out the latest ServiceNow blogs and always stay ahead."
+        canonicalUrl="https://www.nowscripts.in/blogs"
+        schema={[breadcrumbSchema]}
+      />
+
+      {/* =========================================================================
+          FULL-WIDTH HERO BANNER (Edge-to-Edge)
+          ========================================================================= */}
+      <section className="w-full bg-[#1A1A1A] border-b border-white/5">
+        <div className="w-full max-w-[1920px] mx-auto">
+          <img 
+            src="/images/blogs-hero-banner.png" 
+            alt="Blogs - Fuel your curiosity, realign your perspective, and unblock your mind: Check out the latest blogs and always stay ahead." 
+            className="w-full h-auto object-cover max-h-[420px] block"
+          />
         </div>
-      </div>
-      
-      {/* Below the fold */}
-      <div className="bg-[#242424] w-full border-t border-gray-800">
-        <div className="max-w-[1100px] mx-auto px-6 py-20">
-           <h2 className="text-3xl font-bold text-white mb-12 text-center">Latest Posts</h2>
-           
-           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-             <InteractiveBlogCard 
-               date="September 14, 2026"
-               title="Claim Your Brazil Developer Passport Badge Here!"
-               description="The Developer Passport for ServiceNow's Brazil release is officially underway. Here is how you can claim your limited edition badge..."
-               GraphicComponent={GraphicOne}
-               link="/blogs/brazil-release"
-             />
-             <InteractiveBlogCard 
-               date="September 15, 2026"
-               title="Upgrade to a Brazil PDI: What's New?"
-               description="Brazil is coming to Personal Developer Instances on September 24th! Discover the top new features to test, including SDK updates, Build Agent AI, and Studio."
-               GraphicComponent={GraphicTwo}
-               link="/blogs/brazil-pdi"
-             />
-             <InteractiveBlogCard 
-               date="September 3, 2026"
-               title="The Rise of Agentic Workflows in ServiceNow"
-               description="Generative AI is evolving. Instead of just answering questions, Agentic AI actively executes complex, multi-step workflows on your behalf."
-               GraphicComponent={GraphicThree}
-               link="/blogs/agentic-workflows"
-             />
-           </div>
+      </section>
+
+      {/* =========================================================================
+          LATEST POSTS (Dark Background & White Cards Grid)
+          ========================================================================= */}
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 sm:pt-16 pb-28 sm:pb-36">
+        
+        {/* Section Heading */}
+        <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white text-center mb-12 sm:mb-16 tracking-tight">
+          Latest Posts
+        </h2>
+
+        {/* 3-Column White Card Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 items-stretch">
+          {allArticles.map((article) => (
+            <article key={article.id} className="h-full">
+              <Link 
+                to={article.link}
+                className="group bg-white rounded-lg p-7 sm:p-8 flex flex-col justify-between h-full min-h-[440px] sm:min-h-[480px] shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-1.5"
+              >
+                <div>
+                  {/* Date with Calendar Icon */}
+                  <div className="flex items-center gap-2 text-xs text-gray-500 font-medium mb-4">
+                    <Calendar className="w-3.5 h-3.5 text-gray-400" />
+                    <span>{article.date}</span>
+                  </div>
+
+                  {/* Title */}
+                  <h3 className="text-lg sm:text-[19px] font-bold text-[#111827] leading-snug tracking-tight group-hover:text-purple-700 transition-colors">
+                    {article.title}
+                  </h3>
+                </div>
+
+                {/* Thumbnail / Badge at Bottom */}
+                <div className="w-full flex justify-center items-center pt-8 pb-2">
+                  <div className="w-36 h-36 sm:w-44 sm:h-44 rounded-xl overflow-hidden flex items-center justify-center p-2">
+                    <img 
+                      src={article.image} 
+                      alt={article.title} 
+                      className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
+                    />
+                  </div>
+                </div>
+              </Link>
+            </article>
+          ))}
         </div>
-      </div>
+      </main>
+
+      {/* Page Footer */}
+      <DarkFooterSimple />
     </div>
   );
 }

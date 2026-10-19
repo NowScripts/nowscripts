@@ -4,6 +4,7 @@ import { url } from "../../baseUrl";
 import { MessageCircle, X, Send, User as UserIcon, Bot, Loader2, Minus, MoreHorizontal, Search, Home, MessageSquare, BookOpen } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { BrandIconOnly } from "../BrandLogo";
+import { CodeBlock } from "../markdown/CodeBlock";
 
 export const CopilotWidget = () => {
   const { isAuthenticated } = useAuth();
@@ -199,7 +200,7 @@ export const CopilotWidget = () => {
                 </div>
                 <div className={`px-4 py-3 rounded-2xl max-w-[80%] text-[15px] leading-relaxed shadow-sm ${msg.role === "user" ? "bg-now-primary text-white rounded-tr-sm" : "bg-white border border-gray-100 text-gray-800 rounded-tl-sm"}`}>
                   <div className="prose prose-sm max-w-none">
-                    <ReactMarkdown>{msg.content}</ReactMarkdown>
+                    <ReactMarkdown components={{ code: CodeBlock }}>{msg.content}</ReactMarkdown>
                   </div>
                 </div>
               </div>

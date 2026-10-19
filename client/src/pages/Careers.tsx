@@ -3,16 +3,18 @@ import { Link } from 'react-router-dom';
 import { DarkFooterSimple } from '../components/landing/dark/DarkFooterSimple';
 import { Search, Users, MapPin, Globe } from 'lucide-react';
 
-const JOBS = [
-  {
-    id: 'servicenow-sme',
-    title: 'ServiceNow SME',
-    team: 'Content',
-    location: 'Remote in India',
-    flag: '🇮🇳',
-    description: 'Create high-quality ServiceNow learning content, validate technical labs, and build interview scenarios.'
-  }
-];
+export interface JobListing {
+  id: string;
+  title: string;
+  team: string;
+  location: string;
+  flag: string;
+  description: string;
+}
+
+// Current open roles (ServiceNow SME role temporarily removed for future update)
+export const JOBS: JobListing[] = [];
+
 
 export default function Careers() {
   const [searchTerm, setSearchTerm] = useState('');
@@ -138,8 +140,14 @@ export default function Careers() {
               </div>
             ))
           ) : (
-            <div className="px-6 py-12 text-center text-gray-500">
-              No roles found matching your search criteria.
+            <div className="px-6 py-16 text-center">
+              <div className="w-12 h-12 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center mx-auto mb-4">
+                <Users className="w-6 h-6" />
+              </div>
+              <h3 className="text-base font-bold text-[#0B2538] mb-1">No Open Roles Right Now</h3>
+              <p className="text-sm text-gray-500 max-w-md mx-auto leading-relaxed">
+                We are currently updating our job openings. Please check back soon or reach out to us at <a href="mailto:support@nowscripts.in" className="text-purple-600 hover:underline">support@nowscripts.in</a>.
+              </p>
             </div>
           )}
         </div>

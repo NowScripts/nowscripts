@@ -249,11 +249,17 @@ export default function Post({
                <Heart className="w-4 h-4" />
                <span>{formatNumber(likesCount)}</span>
             </button>
-            <button onClick={(e) => handleInteraction(e, () => {
-              navigate(`/blog/${postId}`);
-            })} className="flex items-center gap-1.5 hover:text-[#0F172A] transition-colors">
-               <MessageSquare className="w-4 h-4" />
-               <span>{formatNumber(commentsCount)}</span>
+            <button 
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                navigate(`/blog/${postId}`);
+              }} 
+              className="flex items-center gap-1.5 hover:text-[#0F172A] transition-colors"
+              title="View comments"
+            >
+              <MessageSquare className="w-4 h-4" />
+              <span>{formatNumber(commentsCount)}</span>
             </button>
             <div className="flex items-center gap-1.5 hover:text-[#0F172A] transition-colors">
                <Eye className="w-4 h-4" />

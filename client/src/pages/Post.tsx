@@ -90,6 +90,40 @@ export default function Post() {
  handleToast("Post saved successfully!");
  }
 
+ const [commentText, setCommentText] = useState("");
+ const [isSubmittingComment, setIsSubmittingComment] = useState(false);
+
+ const { data: commentsData, refetch: refetchComments } = useQuery({
+ queryFn: () => httpRequest.get(`${url}/post/comments/${id}`),
+ queryKey: ["comments", id],
+ enabled: Boolean(id),
+ });
+ const commentsList = (commentsData?.data as Array<any>) || [];
+
+ const handleCommentSubmit = async () => {
+ if (!isAuthenticated) {
+ openModal("login", undefined, "Please log in to post a comment.");
+ return;
+ }
+ if (!commentText.trim()) return;
+
+ try {
+ setIsSubmittingComment(true);
+ const res = await httpRequest.put(`${url}/post/comment/${id}`, {
+ comment: commentText.trim(),
+ });
+ if (res.data.success) {
+ setCommentText("");
+ handleToast("Comment posted!");
+ refetchComments();
+ }
+ } catch (err) {
+ handleToast("Failed to post comment. Please try again.");
+ } finally {
+ setIsSubmittingComment(false);
+ }
+ };
+
  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
  const open = Boolean(anchorEl);
 
@@ -250,8 +284,11 @@ export default function Post() {
  >
  <Heart className={`w-5 h-5 ${turnBlack ? "fill-current" : ""}`} /> {formatNumber(votes)}
  </button>
- <button className="flex items-center gap-2 font-bold text-gray-500 hover:text-gray-900 transition-colors">
- <MessageSquare className="w-5 h-5" /> {formatNumber(postData?.comments?.length || 0)}
+ <button 
+ onClick={() => document.getElementById('comments-section')?.scrollIntoView({ behavior: 'smooth' })}
+ className="flex items-center gap-2 font-bold text-gray-500 hover:text-gray-900 transition-colors"
+ >
+ <MessageSquare className="w-5 h-5" /> {formatNumber(commentsList.length || postData?.comments?.length || 0)}
  </button>
  </div>
  <div className="flex items-center gap-4">
@@ -262,6 +299,103 @@ export default function Post() {
  <Share2 className="w-5 h-5" /> Share
  </button>
  </div>
+ </div>
+ </div>
+
+ {/* Discussion & Comments Section (Watching is 100% free; Login only when writing) */}
+ <div id="comments-section" className="mt-12 pt-8 border-t border-gray-200">
+ <div className="flex items-center justify-between mb-6">
+ <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
+ <MessageSquare className="w-5 h-5 text-purple-600" />
+ Discussion ({commentsList.length})
+ </h3>
+ {!isAuthenticated && (
+ <span className="text-xs text-gray-500 font-medium">
+ Viewing is free • Sign in to reply
+ </span>
+ )}
+ </div>
+
+ {/* Write Comment Box */}
+ <div className="bg-gray-50 rounded-xl p-4 border border-gray-200 mb-8">
+ <div className="flex items-start gap-3">
+ <div className="w-9 h-9 rounded-full bg-purple-600 text-white font-bold flex items-center justify-center shrink-0 text-sm overflow-hidden border border-gray-200">
+ {user?.avatar ? (
+ <img src={user.avatar} alt="User avatar" className="w-full h-full object-cover" />
+ ) : (
+ (user?.name?.[0] || "U").toUpperCase()
+ )}
+ </div>
+ <div className="flex-1">
+ <textarea
+ value={commentText}
+ onChange={(e) => setCommentText(e.target.value)}
+ onFocus={() => {
+ if (!isAuthenticated) {
+ openModal('login', undefined, 'Please log in to join the discussion.');
+ }
+ }}
+ placeholder={isAuthenticated ? "Write a response or ask a follow-up..." : "Join the discussion... (Click to sign in)"}
+ rows={3}
+ className="w-full bg-white border border-gray-200 rounded-lg p-3 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition-all resize-none"
+ />
+ <div className="flex items-center justify-between mt-2">
+ <span className="text-xs text-gray-400">
+ Be respectful and follow our community guidelines.
+ </span>
+ <button
+ onClick={() => {
+ if (!isAuthenticated) {
+ openModal('login', undefined, 'Please log in to write a comment.');
+ } else {
+ handleCommentSubmit();
+ }
+ }}
+ disabled={isSubmittingComment || (isAuthenticated && !commentText.trim())}
+ type="button"
+ className="bg-[#18181B] hover:bg-black text-white px-4 py-2 rounded-lg text-xs font-semibold transition-all disabled:opacity-50"
+ >
+ {isSubmittingComment ? "Posting..." : isAuthenticated ? "Post Comment" : "Sign In to Reply"}
+ </button>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ {/* Comments List (Always freely visible!) */}
+ <div className="space-y-4">
+ {commentsList.length === 0 ? (
+ <div className="text-center py-8 text-gray-500 text-sm bg-gray-50/50 rounded-xl border border-dashed border-gray-200">
+ No comments yet. Be the first to share your thoughts!
+ </div>
+ ) : (
+ commentsList.map((item: any, idx: number) => (
+ <div key={idx} className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex items-start gap-3">
+ <div className="w-8 h-8 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center shrink-0 text-xs overflow-hidden">
+ {item.user?.avatar ? (
+ <img src={item.user.avatar} alt={item.user?.name} className="w-full h-full object-cover" />
+ ) : (
+ (item.user?.name?.[0] || "C").toUpperCase()
+ )}
+ </div>
+ <div className="flex-1 min-w-0">
+ <div className="flex items-center gap-2 mb-1">
+ <span className="font-semibold text-sm text-gray-900">
+ {item.user?.name || "Community Member"}
+ </span>
+ {item.user?.role && (
+ <span className="text-[11px] text-gray-500">
+ • {item.user.role}
+ </span>
+ )}
+ </div>
+ <p className="text-sm text-gray-700 whitespace-pre-wrap leading-relaxed">
+ {item.comment}
+ </p>
+ </div>
+ </div>
+ ))
+ )}
  </div>
  </div>
 
@@ -312,7 +446,16 @@ export default function Post() {
  </p>
  
  {user?._id !== authorData._id && (
- <button className="w-full bg-gray-900 text-white font-bold py-2.5 rounded-lg hover:bg-black transition-colors mb-4">
+ <button 
+ onClick={() => {
+ if (!isAuthenticated) {
+ openModal('login', undefined, 'Please log in to follow authors.');
+ } else {
+ handleToast(`You are now following ${authorData.name}!`);
+ }
+ }}
+ className="w-full bg-gray-900 text-white font-bold py-2.5 rounded-lg hover:bg-black transition-colors mb-4"
+ >
  Follow
  </button>
  )}

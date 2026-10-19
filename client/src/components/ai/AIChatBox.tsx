@@ -4,6 +4,7 @@ import remarkGfm from "remark-gfm";
 import { Message } from "../../hooks/useAI";
 import { Loader2, Square, Sparkles } from "lucide-react";
 import { useAuth } from "../../contexts/Auth";
+import { CodeBlock } from "../markdown/CodeBlock";
 
 interface AIChatBoxProps {
   messages: Message[];
@@ -71,7 +72,12 @@ export default function AIChatBox({ messages, isLoading, onSendMessage, placehol
                   <p className="whitespace-pre-wrap">{msg.content}</p>
                 ) : (
                   <div className="prose prose-sm max-w-none prose-p:leading-relaxed prose-pre:bg-gray-100 prose-pre:text-gray-800 prose-pre:rounded-xl prose-a:text-blue-600">
-                    <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                    <ReactMarkdown 
+                      remarkPlugins={[remarkGfm]}
+                      components={{
+                        code: CodeBlock
+                      }}
+                    >
                       {msg.content}
                     </ReactMarkdown>
                   </div>

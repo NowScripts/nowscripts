@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Calendar, Calculator, Mail, ArrowRight, Sparkles, MessageCircle, Globe, ExternalLink, Search, BookOpen, Award, Download } from 'lucide-react';
+import { ExternalLink, Search, BookOpen, Award, Download } from 'lucide-react';
 
 export default function Resources() {
   return (
@@ -23,16 +23,16 @@ export default function Resources() {
               <Link to="#" className="hover:text-white transition-colors">Case Studies</Link>
             </li>
             <li>
-              <Link to="#" className="hover:text-white transition-colors">Webinar</Link>
+              <Link to="/collaborate" className="hover:text-white transition-colors">Collaborate With Us</Link>
             </li>
             <li>
-              <Link to="#" className="hover:text-white transition-colors">Podcast</Link>
+              <Link to="/startups" className="hover:text-white transition-colors">Startups Under</Link>
             </li>
             <li>
               <Link to="#" className="hover:text-white transition-colors">Press Release</Link>
             </li>
             <li>
-              <Link to="#" className="hover:text-white transition-colors">Newsletter</Link>
+              <a href="https://nowben.com/" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Newsletter</a>
             </li>
           </ul>
         </div>
@@ -41,50 +41,7 @@ export default function Resources() {
         <div className="flex-1">
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
             
-            {/* Card 1: Developer Passport - Brazil */}
-            <div className="bg-gradient-to-b from-[#064e5b] to-[#021a24] rounded-lg overflow-hidden flex flex-col relative group cursor-pointer transition-transform hover:-translate-y-1 border border-white/5 shadow-xl">
-              {/* Background Dots Pattern */}
-              <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, white 1px, transparent 0)', backgroundSize: '24px 24px' }}></div>
-              
-              {/* Floating Sparkles */}
-              <Sparkles className="text-[#6ee7b7] absolute top-8 left-8 w-5 h-5 animate-pulse" />
-              <Sparkles className="text-[#a78bfa] absolute top-24 right-10 w-6 h-6" />
-              <Sparkles className="text-[#fde047] absolute top-40 left-12 w-4 h-4" />
-              
-              {/* 3D Illustration Mock (Brazil/Tech Theme) */}
-              <div className="h-56 w-full flex items-center justify-center relative z-10 pt-8">
-                <div className="relative group-hover:scale-105 transition-transform duration-500 flex flex-col items-center">
-                   {/* Top abstract shape */}
-                   <div className="w-32 h-24 bg-gradient-to-r from-[#10b981] via-[#0ea5e9] to-[#8b5cf6] rounded-t-full shadow-[0_10px_40px_rgba(16,185,129,0.3)] relative z-10 flex items-center justify-center border-t border-white/30 backdrop-blur-sm">
-                     <Globe className="w-12 h-12 text-white/90" />
-                   </div>
-                   {/* Base tech platform */}
-                   <div className="w-40 h-8 bg-gradient-to-b from-[#94a3b8] to-[#475569] rounded-b-xl border-b border-[#10b981] shadow-2xl relative z-0 flex items-center justify-center">
-                      <div className="w-full h-[2px] bg-[#10b981]/50 absolute top-0"></div>
-                   </div>
-                   {/* Glowing circuit base */}
-                   <div className="w-48 h-12 border border-[#10b981]/40 rounded-[100%] transform scale-y-50 mt-[-10px] shadow-[0_0_20px_rgba(16,185,129,0.3)]"></div>
-                </div>
-              </div>
-              
-              {/* Text Area */}
-              <div className="px-8 pb-10 pt-0 text-center flex-1 flex flex-col justify-end relative z-10">
-                <h2 className="text-white text-[42px] font-black mb-1 font-sans tracking-tighter leading-[1.1] drop-shadow-lg">
-                  Developer<br/>Passport
-                </h2>
-                <p className="text-white font-bold text-[17px] tracking-tight mt-2">
-                  Brazil Version Released
-                </p>
-                
-                <div className="mt-6">
-                   <button className="bg-transparent hover:bg-white/10 text-white text-sm font-bold py-2 px-6 rounded-full border border-white/30 transition-colors flex items-center gap-2 mx-auto">
-                     Check it out <ArrowRight className="w-4 h-4" />
-                   </button>
-                </div>
-              </div>
-            </div>
-
-            {/* Card 2: ServiceNow Docs */}
+            {/* Card 1: ServiceNow Docs */}
             <a href="https://docs.servicenow.com/" target="_blank" rel="noopener noreferrer" className="bg-[#1e1e1e] border border-gray-700/50 rounded-lg p-8 flex flex-col relative group cursor-pointer transition-transform hover:-translate-y-1">
               <h3 className="text-white text-2xl font-bold mb-3">ServiceNow <span className="text-[#38bdf8]">Official Docs</span></h3>
               <p className="text-gray-400 text-sm mb-8 leading-relaxed max-w-[90%]">
@@ -148,15 +105,20 @@ export default function Resources() {
             </Link>
 
             {/* Card 4: Newsletter */}
-            <div className="bg-[#2e1065] rounded-lg overflow-hidden flex flex-col relative group cursor-pointer transition-transform hover:-translate-y-1">
+            <a 
+              href="https://nowben.com/" 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              className="bg-[#2e1065] rounded-lg overflow-hidden flex flex-col relative group cursor-pointer transition-transform hover:-translate-y-1 block"
+            >
               <div className="p-8 relative z-10">
                 <h3 className="text-white text-3xl font-bold mb-4 font-sans leading-tight">Subscribe To<br/>Our Newsletter</h3>
                 <p className="text-gray-300 text-sm mb-8 mt-16 font-medium max-w-[60%]">
                   Elevate Your<br/>ServiceNow Expertise!
                 </p>
-                <button className="bg-[#facc15] hover:bg-[#eab308] text-gray-900 px-6 py-2.5 rounded font-bold text-sm transition-colors shadow-lg mt-auto">
+                <span className="bg-[#facc15] hover:bg-[#eab308] text-gray-900 px-6 py-2.5 rounded font-bold text-sm transition-colors shadow-lg mt-auto inline-block">
                   Subscribe Now
-                </button>
+                </span>
               </div>
               
               {/* Image / Portrait Placeholder */}
@@ -168,7 +130,7 @@ export default function Resources() {
                   className="w-full h-full object-cover object-top opacity-90"
                 />
               </div>
-            </div>
+            </a>
 
           </div>
         </div>

@@ -131,7 +131,10 @@ axiosInstance.interceptors.response.use(
     const refreshToken = readToken("refresh_token");
 
     if (!refreshToken) {
-      clearSessionAndRedirect();
+      // Guest users who are not logged in should NOT be force-redirected away.
+      if (currentToken) {
+        clearSessionAndRedirect();
+      }
       return Promise.reject(error);
     }
 

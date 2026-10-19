@@ -55,9 +55,7 @@ export default function Newsletter() {
   const limit = 12; // articles per page
 
   useEffect(() => {
-    hideNavbar(true);
-    document.title = "ServiceNow Pulse | NowScripts";
-    return () => hideNavbar(false);
+    window.location.href = "https://nowben.com/";
   }, []);
 
   // Debounce search query to avoid spamming the API

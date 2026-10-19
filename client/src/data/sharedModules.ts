@@ -1,3 +1,5 @@
+import { itsmModules } from "./itsmModules";
+
 export type TrackItemType = 'topic' | 'project' | 'mock-interview' | 'milestone' | 'pdf';
 
 export interface TrackItem {
@@ -1533,7 +1535,7 @@ const csFundamentalsModules: Module[] = [
   }
 ];
 
-import { itsmModules } from "./itsmModules";
+// itsmModules imported at top
 
 
 
@@ -1760,6 +1762,30 @@ const wsdModules: Module[] = [
 
 export const tracks: Track[] = [
   {
+    id: "csa-certification-track",
+    slug: "csa-certification",
+    title: "ServiceNow Fundamentals",
+    modules: csaCertificationModules
+  },
+  {
+    id: "cad-certification-track",
+    slug: "cad-certification",
+    title: "ServiceNow Development",
+    modules: cadCertificationModules
+  },
+  {
+    id: "itsm-track",
+    slug: "itsm",
+    title: "IT Service Management (ITSM)",
+    modules: itsmModules
+  },
+  {
+    id: "itom-track",
+    slug: "itom",
+    title: "IT Operations Management",
+    modules: itomModules
+  },
+  {
     id: "hrsd-track",
     slug: "hrsd",
     title: "Human Resources Service Delivery (HRSD)",
@@ -1772,28 +1798,10 @@ export const tracks: Track[] = [
     modules: wsdModules
   },
   {
-    id: "itsm-track",
-    slug: "itsm",
-    title: "IT Service Management (ITSM)",
-    modules: itsmModules
-  },
-  {
-    id: "csa-certification-track",
-    slug: "csa-certification",
-    title: "Certified System Administrator (CSA)",
-    modules: csaCertificationModules
-  },
-  {
     id: "javascript-track",
     slug: "javascript",
     title: "Javascript for ServiceNow",
     modules: javascriptModules
-  },
-  {
-    id: "cad-certification-track",
-    slug: "cad-certification",
-    title: "Certified Application Developer (CAD)",
-    modules: cadCertificationModules
   },
   {
     id: "ai-track",
@@ -1806,12 +1814,6 @@ export const tracks: Track[] = [
     slug: "sdk",
     title: "ServiceNow SDK Developer",
     modules: sdkModules
-  },
-  {
-    id: "itom-track",
-    slug: "itom",
-    title: "IT Operations Management",
-    modules: itomModules
   },
   {
     id: "cs-fundamentals-track",

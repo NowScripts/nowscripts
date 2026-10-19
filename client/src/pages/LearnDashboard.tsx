@@ -22,12 +22,22 @@ const REDIRECT_MAP: Record<string, { categorySlug: string, lessonSlug: string }>
   'administration/tables-and-fields-and-columns': { categorySlug: 'fundamentals', lessonSlug: 'tables-and-records' },
   'administration/service-catalog': { categorySlug: 'fundamentals', lessonSlug: 'service-catalog' },
   'administration/user-administration': { categorySlug: 'fundamentals', lessonSlug: 'users-groups-roles' },
-  'itsm/incident-management': { categorySlug: 'it-basics', lessonSlug: 'incident' },
-  'itsm/problem-management': { categorySlug: 'it-basics', lessonSlug: 'problem' },
-  'itsm/change-management': { categorySlug: 'it-basics', lessonSlug: 'change' },
-  'itsm/request-management': { categorySlug: 'it-basics', lessonSlug: 'service-request' },
-  'itsm/cmdb-basics': { categorySlug: 'it-basics', lessonSlug: 'knowledge-base' },
-  'itsm/asset-management': { categorySlug: 'it-basics', lessonSlug: 'sla' },
+  'itsm-fundamentals/intro-to-itsm': { categorySlug: 'itsm-introduction', lessonSlug: 'what-is-itsm' },
+  'itsm-fundamentals/what-is-itsm': { categorySlug: 'itsm-introduction', lessonSlug: 'what-is-itsm' },
+  'itsm/intro-to-itsm': { categorySlug: 'itsm-introduction', lessonSlug: 'what-is-itsm' },
+  'itsm/what-is-itsm': { categorySlug: 'itsm-introduction', lessonSlug: 'what-is-itsm' },
+  'itsm/incident-management': { categorySlug: 'itsm-incident-management', lessonSlug: 'incident-management-overview' },
+  'itsm/problem-management': { categorySlug: 'itsm-problem-management', lessonSlug: 'problem-management-overview' },
+  'itsm/change-management': { categorySlug: 'itsm-change-management', lessonSlug: 'change-management-overview' },
+  'itsm/request-management': { categorySlug: 'itsm-request-management', lessonSlug: 'request-management-overview' },
+  'itsm/cmdb-basics': { categorySlug: 'itsm-cmdb', lessonSlug: 'cmdb-architecture-and-ci-classes' },
+  'itsm/asset-management': { categorySlug: 'itsm-sla-management', lessonSlug: 'sla-management-overview' },
+  'it-basics/incident': { categorySlug: 'itsm-incident-management', lessonSlug: 'incident-management-overview' },
+  'it-basics/problem': { categorySlug: 'itsm-problem-management', lessonSlug: 'problem-management-overview' },
+  'it-basics/change': { categorySlug: 'itsm-change-management', lessonSlug: 'change-management-overview' },
+  'it-basics/service-request': { categorySlug: 'itsm-request-management', lessonSlug: 'request-management-overview' },
+  'it-basics/knowledge-base': { categorySlug: 'itsm-knowledge-management', lessonSlug: 'knowledge-management-overview' },
+  'it-basics/sla': { categorySlug: 'itsm-sla-management', lessonSlug: 'sla-management-overview' },
   'administration/access-control-list': { categorySlug: 'administration', lessonSlug: 'access-control-rules' },
   'administration/email-notifications': { categorySlug: 'administration', lessonSlug: 'notifications' },
   'administration/ui-policy': { categorySlug: 'development', lessonSlug: 'ui-policies' },
@@ -46,26 +56,106 @@ export default function LearnDashboard() {
   // Find initial lesson based on URL params, or default to the very first one
   const getInitialLesson = () => {
     if (categorySlug && lessonSlug) {
+      const catLower = categorySlug.toLowerCase();
+      const lesLower = lessonSlug.toLowerCase();
+
+      // 1. Exact match on categorySlug and lessonSlug
       for (const track of allTrackData) {
-        const found = track.sections.flatMap(c => c.lessons).find(l => l.categorySlug === categorySlug && l.slug === lessonSlug);
+        const found = track.sections.flatMap(c => c.lessons).find(l => 
+          l.categorySlug.toLowerCase() === catLower && l.slug.toLowerCase() === lesLower
+        );
         if (found) return { lesson: found, track };
       }
 
-      const oldPath = `${categorySlug}/${lessonSlug}`;
+      // 2. Track slug / trackId match + lessonSlug (e.g. /learn/csa-certification/ch1-servicenow-intro)
+      for (const track of allTrackData) {
+        if (track.slug.toLowerCase() === catLower || track.trackId.toLowerCase() === catLower) {
+          const found = track.sections.flatMap(c => c.lessons).find(l => 
+            l.slug.toLowerCase() === lesLower
+          );
+          if (found) return { lesson: found, track };
+        }
+      }
+
+      // 3. Check REDIRECT_MAP
+      const oldPath = `${catLower}/${lesLower}`;
       if (REDIRECT_MAP[oldPath]) {
         const { categorySlug: newCat, lessonSlug: newLes } = REDIRECT_MAP[oldPath];
         for (const track of allTrackData) {
-          const redirected = track.sections.flatMap(c => c.lessons).find(l => l.categorySlug === newCat && l.slug === newLes);
+          const redirected = track.sections.flatMap(c => c.lessons).find(l => 
+            l.categorySlug.toLowerCase() === newCat.toLowerCase() && l.slug.toLowerCase() === newLes.toLowerCase()
+          );
           if (redirected) return { lesson: redirected, track };
         }
       }
+
+      // 4. Check if categorySlug matches any track's sections
+      for (const track of allTrackData) {
+        const sec = track.sections.find(s => s.lessons.some(l => l.categorySlug.toLowerCase() === catLower));
+        if (sec && sec.lessons.length > 0) {
+          const les = sec.lessons.find(l => l.slug.toLowerCase() === lesLower) || sec.lessons[0];
+          return { lesson: les, track };
+        }
+      }
+
+      // 5. Global fallback by lessonSlug across ALL tracks
+      for (const track of allTrackData) {
+        const found = track.sections.flatMap(c => c.lessons).find(l => 
+          l.slug.toLowerCase() === lesLower
+        );
+        if (found) return { lesson: found, track };
+      }
     }
+
+    if (categorySlug) {
+      const catLower = categorySlug.toLowerCase();
+
+      // Check if categorySlug matches a lessonSlug directly! (e.g. /learn/ch1-servicenow-intro)
+      for (const track of allTrackData) {
+        const foundLesson = track.sections.flatMap(c => c.lessons).find(l => 
+          l.slug.toLowerCase() === catLower
+        );
+        if (foundLesson) return { lesson: foundLesson, track };
+      }
+
+      // Find track matching slug directly or containing this category
+      const trackMatch = allTrackData.find(t => 
+        t.slug.toLowerCase() === catLower || 
+        t.trackId.toLowerCase() === catLower
+      );
+      if (trackMatch && trackMatch.sections[0]?.lessons[0]) {
+        return { lesson: trackMatch.sections[0].lessons[0], track: trackMatch };
+      }
+
+      // Match module categorySlug
+      for (const track of allTrackData) {
+        const sec = track.sections.find(s => s.lessons.some(l => l.categorySlug.toLowerCase() === catLower));
+        if (sec && sec.lessons.length > 0) {
+          return { lesson: sec.lessons[0], track };
+        }
+      }
+    }
+
     return { lesson: allTrackData[0].sections[0].lessons[0], track: allTrackData[0] };
   };
 
   const initial = getInitialLesson();
   const [activeTrack, setActiveTrack] = useState<TrackData>(initial.track);
   const [activeLesson, setActiveLesson] = useState<LessonData>(initial.lesson);
+  const [trackDropdownOpen, setTrackDropdownOpen] = useState(false);
+
+  // Sync state whenever URL categorySlug or lessonSlug changes
+  useEffect(() => {
+    const resolved = getInitialLesson();
+    if (resolved && resolved.lesson) {
+      setActiveTrack(resolved.track);
+      setActiveLesson(resolved.lesson);
+      setExpandedSections(prev => ({
+        ...prev,
+        [resolved.lesson.category || resolved.track.sections[0]?.sectionTitle]: true
+      }));
+    }
+  }, [categorySlug, lessonSlug]);
   const [searchQuery, setSearchQuery] = useState("");
   const [sidebarHidden, setSidebarHidden] = useState(false);
  
@@ -100,7 +190,8 @@ export default function LearnDashboard() {
  const [activeSubtopicId, setActiveSubtopicId] = useState<string>("");
  const [readingProgress, setReadingProgress] = useState(0);
 
- const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const isScrollingToHashRef = useRef<boolean>(false);
 
   // Flatten lessons for next/prev navigation
   const allLessons = activeTrack.sections.flatMap(section => section.lessons);
@@ -109,8 +200,10 @@ export default function LearnDashboard() {
  // Sync URL when activeLesson changes
  useEffect(() => {
  if (activeLesson) {
- const newUrl = `/learn/${activeLesson.categorySlug}/${activeLesson.slug}`;
- if (window.location.pathname !== newUrl) {
+      const newPath = `/learn/${activeLesson.categorySlug}/${activeLesson.slug}`;
+      const currentHash = window.location.hash;
+      const newUrl = currentHash ? `${newPath}${currentHash}` : newPath;
+ if (window.location.pathname !== newPath) {
  navigate(newUrl, { replace: true });
  }
  }
@@ -139,14 +232,47 @@ export default function LearnDashboard() {
  }
  }
  
- window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (!window.location.hash) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
  setReadingProgress(0);
  }, [activeLesson]);
 
- // Jump to hash on mount or when activeLesson changes
+  // Robust scrolling to target anchor element with retries
+  const scrollToHash = (hashStr: string, smooth: boolean = true) => {
+    if (!hashStr) return;
+    const cleanId = hashStr.replace(/^#/, '');
+    if (!cleanId) return;
+
+    let attempts = 0;
+    const maxAttempts = 30; // Poll for up to 3 seconds while markdown renders
+
+    const checkAndScroll = () => {
+      const el = document.getElementById(cleanId);
+      if (el) {
+        isScrollingToHashRef.current = true;
+        setActiveSubtopicId(cleanId);
+        el.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+        setTimeout(() => {
+          isScrollingToHashRef.current = false;
+        }, 1200);
+      } else if (attempts < maxAttempts) {
+        attempts++;
+        setTimeout(checkAndScroll, 100);
+      }
+    };
+
+    checkAndScroll();
+  };
+
+  // Jump to hash on mount or when activeLesson changes
  useEffect(() => {
  if (!activeLesson) return;
- const hash = window.location.hash.replace('#', '');
+    const hash = window.location.hash;
+    if (hash) {
+      scrollToHash(hash, false);
+      return;
+    }
  if (hash && activeLesson.subtopics && activeLesson.subtopics.some(s => s.id === hash)) {
   setTimeout(() => {
   const el = document.getElementById(hash);
@@ -155,7 +281,18 @@ export default function LearnDashboard() {
   }
   }, 100);
  }
- }, [activeLesson]);
+  }, [activeLesson]);
+
+  // Listen for hashchange events (back/forward or clicking heading links)
+  useEffect(() => {
+    const handleHashChange = () => {
+      if (window.location.hash) {
+        scrollToHash(window.location.hash, true);
+      }
+    };
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
 
  // Intersection Observer
  useEffect(() => {
@@ -174,7 +311,8 @@ export default function LearnDashboard() {
   window.addEventListener('scroll', handleScroll);
 
  const observer = new IntersectionObserver((entries) => {
- const visibleEntries = entries.filter(e => e.isIntersecting);
+    if (isScrollingToHashRef.current) return;
+    const visibleEntries = entries.filter(e => e.isIntersecting);
  if (visibleEntries.length > 0) {
  visibleEntries.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
  const topMost = visibleEntries[0].target.id;
@@ -232,12 +370,10 @@ export default function LearnDashboard() {
  }
  };
 
- const scrollToSubtopic = (id: string) => {
- const el = document.getElementById(id);
- if (el) {
- el.scrollIntoView({ behavior: 'smooth', block: 'start' });
- }
- };
+  const scrollToSubtopic = (id: string) => {
+    window.history.pushState(null, "", `#${id}`);
+    scrollToHash(id, true);
+  };
 
  if (!activeLesson) {
  return (
@@ -305,12 +441,53 @@ export default function LearnDashboard() {
       <div className="flex w-full items-center justify-between h-full">
         
         {/* Left side: Home + Course Name */}
-        <div className="flex items-center h-full">
+        <div className="flex items-center h-full relative">
           <Link to="/learn" className="h-full w-[48px] flex items-center justify-center bg-gray-50 hover:bg-gray-100 border-r border-gray-200 transition-colors shrink-0">
             <Home size={16} className="text-gray-500" />
           </Link>
-          <div className="px-5 text-[15px] font-bold text-now-primary whitespace-nowrap hidden md:block tracking-tight">
-            {activeTrack.title}
+          <div className="relative">
+            <button 
+              onClick={() => setTrackDropdownOpen(prev => !prev)}
+              className="px-4 py-1.5 flex items-center gap-2 hover:bg-gray-100 rounded-md transition-colors text-[14px] md:text-[15px] font-bold text-now-primary whitespace-nowrap tracking-tight"
+            >
+              <span>{activeTrack.title}</span>
+              <ChevronDown size={14} className={`transition-transform duration-200 text-gray-500 ${trackDropdownOpen ? 'rotate-180' : ''}`} />
+            </button>
+            {trackDropdownOpen && (
+              <>
+                <div className="fixed inset-0 z-40" onClick={() => setTrackDropdownOpen(false)} />
+                <div className="absolute left-2 top-[100%] mt-1 w-80 bg-white rounded-xl shadow-2xl border border-gray-200 py-2 z-50 max-h-[80vh] overflow-y-auto">
+                  <div className="px-3 py-1.5 text-[11px] font-bold text-gray-400 uppercase tracking-wider border-b border-gray-100">
+                    Switch Course Track
+                  </div>
+                  {allTrackData.map(track => {
+                    const isCurrent = track.trackId === activeTrack.trackId;
+                    return (
+                      <button
+                        key={track.trackId}
+                        onClick={() => {
+                          setTrackDropdownOpen(false);
+                          setActiveTrack(track);
+                          const first = track.sections[0]?.lessons[0];
+                          if (first) {
+                            setActiveLesson(first);
+                            navigate(`/learn/${first.categorySlug}/${first.slug}`);
+                          }
+                        }}
+                        className={`w-full text-left px-3.5 py-2.5 text-[13px] flex items-center justify-between transition-colors ${
+                          isCurrent 
+                            ? 'bg-now-primary/10 text-now-primary font-bold' 
+                            : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900 font-medium'
+                        }`}
+                      >
+                        <span className="truncate">{track.title}</span>
+                        <span className="text-[11px] text-gray-400 ml-2 shrink-0">{track.sections.length} modules</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            )}
           </div>
         </div>
   

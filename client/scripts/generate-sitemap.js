@@ -15,18 +15,23 @@ const pageSitemapPath = path.join(publicDir, 'page-sitemap.xml');
 const courseSitemapPath = path.join(publicDir, 'course-sitemap.xml');
 const communitySitemapPath = path.join(publicDir, 'community-sitemap.xml');
 
-// Helper to get last mod date from git
+// Helper to get last mod date fast using fs.statSync
+const gitModCache = new Map();
 const getGitLastMod = (filePath) => {
+  if (gitModCache.has(filePath)) return gitModCache.get(filePath);
   try {
-    const output = execSync(`git log -1 --format=%cI -- "${filePath}"`, { encoding: 'utf-8', cwd: clientRoot }).trim();
-    if (output) {
-      // Return YYYY-MM-DD
-      return output.split('T')[0];
+    if (fs.existsSync(filePath)) {
+      const stats = fs.statSync(filePath);
+      const mod = stats.mtime.toISOString().split('T')[0];
+      gitModCache.set(filePath, mod);
+      return mod;
     }
   } catch (err) {
-    // fallback if git fails
+    // fallback
   }
-  return new Date().toISOString().split('T')[0];
+  const today = new Date().toISOString().split('T')[0];
+  gitModCache.set(filePath, today);
+  return today;
 };
 
 const createUrlXml = (url, lastmod, changefreq, priority) => `  <url>
@@ -45,6 +50,9 @@ function generatePageSitemap() {
   const routes = [
     { path: '/', file: 'src/pages/UnAuthHome.tsx', priority: '1.0', freq: 'daily' },
     { path: '/about', file: 'src/pages/AboutUs.tsx', priority: '0.8', freq: 'weekly' },
+    { path: '/resources', file: 'src/pages/Resources.tsx', priority: '0.8', freq: 'weekly' },
+    { path: '/collaborate', file: 'src/pages/Collaborate.tsx', priority: '0.8', freq: 'monthly' },
+    { path: '/startups', file: 'src/pages/StartupsUnder.tsx', priority: '0.8', freq: 'weekly' },
     { path: '/contact', file: 'src/pages/StaticInfoPages.tsx', priority: '0.5', freq: 'monthly' },
     { path: '/login', file: 'src/pages/Auth.tsx', priority: '0.4', freq: 'monthly' },
     { path: '/terms', file: 'src/pages/StaticInfoPages.tsx', priority: '0.1', freq: 'yearly' },

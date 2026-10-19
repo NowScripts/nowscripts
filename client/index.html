@@ -9,6 +9,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>NowScripts - The Premium ServiceNow Learning Platform</title>
     
+    <script>
+      if (typeof Object.hasOwn !== 'function') {
+        Object.hasOwn = function(object, property) {
+          return Object.prototype.hasOwnProperty.call(object, property);
+        };
+      }
+    </script>
+    
     <!-- Primary Meta Tags -->
     <meta name="title" content="NowScripts - The Premium ServiceNow Learning Platform" data-rh="true">
     <meta name="description" content="Master ServiceNow with structured learning paths, real-world projects, interview prep, and a thriving community. Designed for CSA, CAD, and CIS candidates." data-rh="true">

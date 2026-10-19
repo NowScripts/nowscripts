@@ -1,3 +1,18 @@
+// Polyfill Object.hasOwn for older headless Chromium (e.g. react-snap)
+if (typeof Object.hasOwn !== 'function') {
+  (Object as any).hasOwn = (object: any, property: PropertyKey) =>
+    Object.prototype.hasOwnProperty.call(object, property);
+}
+
+// Handle SPA redirect from static 404.html if present
+if (typeof window !== 'undefined' && window.location.search) {
+  const redirectParam = new URLSearchParams(window.location.search).get('redirect');
+  if (redirectParam) {
+    const cleanPath = decodeURIComponent(redirectParam);
+    window.history.replaceState(null, '', cleanPath);
+  }
+}
+
 import ReactDOM from "react-dom/client";
 import App from "./App";
 import "./index.css";

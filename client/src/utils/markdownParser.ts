@@ -67,7 +67,7 @@ const INTERVIEW_ORDER = [
 
 function extractSubtopics(rawMarkdown: string): Subtopic[] {
   const subtopics: Subtopic[] = [];
-  const headingRegex = /^#{2,3}\s+(.+)$/gm;
+  const headingRegex = /^#{1,3}\s+(.+)$/gm;
   let headingMatch;
 
   while ((headingMatch = headingRegex.exec(rawMarkdown)) !== null) {

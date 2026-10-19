@@ -24,12 +24,12 @@ import {
   getCommunityPulse,
   getTrendingDiscussions,
 } from "../controllers/post.controller";
-import isAuthenticated from "../middlewares/auth";
+import isAuthenticated, { optionalAuth } from "../middlewares/auth";
 const router = express.Router();
 
 router.route("/write").post(isAuthenticated, writePost);
 
-router.route("/home").get(isAuthenticated, getHomePost);
+router.route("/home").get(optionalAuth, getHomePost);
 
 router.route("/explore").get(explorePost);
 
@@ -48,11 +48,11 @@ router.route("/save/:postId").patch(isAuthenticated, savePost);
 
 router.route("/unsave/:postId").patch(isAuthenticated, unSavePost);
 
-router.route("/comments/:postId").get(isAuthenticated, getAllComments);
+router.route("/comments/:postId").get(getAllComments);
 
 router.route("/saved/:listName").get(isAuthenticated, getAllSavedFromList);
 
-router.route("/users/:topic").get(isAuthenticated, getPostOfTopic);
+router.route("/users/:topic").get(optionalAuth, getPostOfTopic);
 
 router.route("/vote/:postId").patch(isAuthenticated, vote);
 

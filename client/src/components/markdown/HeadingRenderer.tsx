@@ -19,11 +19,27 @@ const extractText = (node: any): string => {
   return '';
 };
 
-export const H1 = ({ children, ...props }: any) => (
-  <h1 className="text-[32px] sm:text-[32px] font-semibold mb-1 mt-2 text-[#0f2c4c] leading-tight font-sans" {...props}>
-    {children}
-  </h1>
-);
+export const H1 = ({ children, ...props }: any) => {
+  const text = extractText(children);
+  const id = generateSlug(text);
+
+  return (
+    <div id={id} className="scroll-mt-24 group relative mb-2 mt-2">
+      <div className="flex items-center -ml-8">
+        <button
+          onClick={() => copyToClipboard(id)}
+          className="w-8 flex justify-center opacity-0 group-hover:opacity-100 transition-opacity text-now-primary rounded-md outline-none"
+          title="Copy link to heading"
+        >
+          <Link2 className="w-6 h-6" />
+        </button>
+        <h1 className="text-[32px] sm:text-[32px] font-semibold text-[#0f2c4c] leading-tight font-sans w-full" {...props}>
+          {children}
+        </h1>
+      </div>
+    </div>
+  );
+};
 
 export const H2 = ({ children, ...props }: any) => {
   const text = extractText(children);

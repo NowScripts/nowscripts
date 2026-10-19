@@ -195,11 +195,10 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, les
             },
             pre: {
               component: ({ children, ...props }: any) => {
-                // If the pre contains a code block, CodeBlock component handles the extraction
-                // markdown-to-jsx passes the <code> as children.
-                const codeChild = React.Children.toArray(children)[0];
-                if (React.isValidElement(codeChild) && codeChild.type === 'code') {
-                  return <CodeBlock className={codeChild.props.className} {...codeChild.props} />;
+                const childArray = React.Children.toArray(children);
+                const codeChild = childArray.find((c: any) => React.isValidElement(c) && (c.type === 'code' || (c.props as any)?.className));
+                if (codeChild && React.isValidElement(codeChild)) {
+                  return <CodeBlock className={(codeChild.props as any).className} {...(codeChild.props as any)} />;
                 }
                 return <pre {...props}>{children}</pre>;
               }

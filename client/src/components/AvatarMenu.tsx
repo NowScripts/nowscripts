@@ -18,6 +18,7 @@ import {
   Download,
   Bot,
   Briefcase,
+  HelpCircle,
   X
 } from "lucide-react";
 import { useAuth } from "../contexts/Auth";
@@ -170,7 +171,13 @@ export default function AvatarMenu({ isScrolled = false }: { isScrolled?: boolea
                       <Heart className="w-5 h-5 text-gray-400 group-hover:text-[#FF5A5F]" />
                       <span className="text-[14px] font-medium text-gray-700 group-hover:text-gray-900">Shortlist</span>
                     </a>
-
+                    <a
+                      href="/support"
+                      className="flex items-center gap-3 px-5 py-2.5 hover:bg-gray-50 transition-colors group"
+                    >
+                      <HelpCircle className="w-5 h-5 text-gray-400 group-hover:text-[#FF5A5F]" />
+                      <span className="text-[14px] font-medium text-gray-700 group-hover:text-gray-900">Help & Support</span>
+                    </a>
                   </div>
                 </div>
               ) : (
@@ -240,6 +247,13 @@ export default function AvatarMenu({ isScrolled = false }: { isScrolled?: boolea
                     >
                       <Bot className="w-5 h-5 text-purple-400 group-hover:text-purple-600" />
                       <span className="text-[13px] font-medium text-gray-700 group-hover:text-purple-600">AI Assistant</span>
+                    </a>
+                    <a
+                      href="/support"
+                      className="flex items-center gap-3 px-5 py-2 hover:bg-gray-50 transition-colors group"
+                    >
+                      <HelpCircle className="w-5 h-5 text-gray-400 group-hover:text-now-primary" />
+                      <span className="text-[13px] font-medium text-gray-700 group-hover:text-gray-900">Help & Support</span>
                     </a>
                   </div>
 

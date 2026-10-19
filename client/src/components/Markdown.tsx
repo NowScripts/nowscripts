@@ -1,6 +1,7 @@
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import Syntax from './Syntax';
+import { MermaidBlock } from './markdown/MermaidBlock';
 
 type MarkdownProps = { children: string };
 
@@ -11,8 +12,29 @@ export default function Markdown({ children }: MarkdownProps) {
       components={{
         code(props: any) {
           const { children, className, node, inline, ...rest } = props;
-          const match = /language-(\w+)/.exec(className || '');
+          const match = /(?:language-|lang-)(\w+)/.exec(className || '');
+          const lang = match ? match[1].toLowerCase() : '';
+          const rawCode = String(children || '').trim();
+
           if (!inline) {
+            const isMermaid =
+              lang === 'mermaid' ||
+              Boolean(className?.includes('mermaid')) ||
+              rawCode.startsWith('stateDiagram-v2') ||
+              rawCode.startsWith('stateDiagram') ||
+              rawCode.startsWith('sequenceDiagram') ||
+              rawCode.startsWith('classDiagram') ||
+              rawCode.startsWith('erDiagram') ||
+              rawCode.startsWith('gantt') ||
+              rawCode.startsWith('pie') ||
+              rawCode.startsWith('gitGraph') ||
+              /^graph\s+(TD|TB|BT|RL|LR)/m.test(rawCode) ||
+              /^flowchart\s+(TD|TB|BT|RL|LR)/m.test(rawCode);
+
+            if (isMermaid) {
+              return <MermaidBlock chart={rawCode} />;
+            }
+
             return (
               <Syntax language={match ? match[1] : "text"}>
                 {String(children).replace(/\n$/, '')}

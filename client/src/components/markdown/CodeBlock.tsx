@@ -2,14 +2,44 @@ import React, { useState } from 'react';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import { Check, Copy } from 'lucide-react';
+import { MermaidBlock } from './MermaidBlock';
+
+const extractCodeString = (content: any): string => {
+  if (typeof content === 'string') return content;
+  if (Array.isArray(content)) return content.map(extractCodeString).join('');
+  if (content && typeof content === 'object' && content.props?.children) {
+    return extractCodeString(content.props.children);
+  }
+  return content != null ? String(content) : '';
+};
 
 export const CodeBlock = ({ children, className, ...props }: any) => {
   const [copied, setCopied] = useState(false);
-  const match = /lang-(\w+)/.exec(className || '');
-  const language = match ? match[1] : '';
+  const match = /(?:lang-|language-)(\w+)/.exec(className || '');
+  const language = match ? match[1].toLowerCase() : '';
+  const rawContent = extractCodeString(children).trim();
+
+  // Check if this is a Mermaid diagram
+  const isMermaid =
+    language === 'mermaid' ||
+    Boolean(className?.includes('mermaid')) ||
+    rawContent.startsWith('stateDiagram-v2') ||
+    rawContent.startsWith('stateDiagram') ||
+    rawContent.startsWith('sequenceDiagram') ||
+    rawContent.startsWith('classDiagram') ||
+    rawContent.startsWith('erDiagram') ||
+    rawContent.startsWith('gantt') ||
+    rawContent.startsWith('pie') ||
+    rawContent.startsWith('gitGraph') ||
+    /^graph\s+(TD|TB|BT|RL|LR)/m.test(rawContent) ||
+    /^flowchart\s+(TD|TB|BT|RL|LR)/m.test(rawContent);
+
+  if (isMermaid) {
+    return <MermaidBlock chart={rawContent} />;
+  }
 
   const copyToClipboard = () => {
-    navigator.clipboard.writeText(String(children).replace(/\n$/, ''));
+    navigator.clipboard.writeText(rawContent);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };

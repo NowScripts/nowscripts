@@ -42,6 +42,8 @@ const RoadmapViewer = lazy(() => import("./pages/RoadmapViewer"));
 const CertificationCenter = lazy(() => import("./pages/CertificationCenter"));
 const Newsletter = lazy(() => import("./pages/Newsletter"));
 const NowDevCard = lazy(() => import("./pages/NowDevCard"));
+const Collaborate = lazy(() => import("./pages/Collaborate"));
+const StartupsUnder = lazy(() => import("./pages/StartupsUnder"));
 const SearchResults = lazy(() => import("./pages/SearchResults"));
 const GlobalSearchResults = lazy(() => import("./pages/GlobalSearchResults"));
 const Suggestions = lazy(() => import("./pages/Suggestions"));
@@ -70,10 +72,10 @@ const AIRoadmapBuilder = lazy(() => import("./pages/ai/AIRoadmapBuilder"));
 
 // Static Info Pages
 const HelpCenter = lazy(() => import("./pages/StaticInfoPages").then(m => ({ default: m.HelpCenter })));
-const Terms = lazy(() => import("./pages/StaticInfoPages").then(m => ({ default: m.Terms })));
-const Privacy = lazy(() => import("./pages/StaticInfoPages").then(m => ({ default: m.Privacy })));
+const Terms = lazy(() => import("./pages/Terms"));
+const Privacy = lazy(() => import("./pages/Privacy"));
 const HowItWorks = lazy(() => import("./pages/StaticInfoPages").then(m => ({ default: m.HowItWorks })));
-const Contact = lazy(() => import("./pages/StaticInfoPages").then(m => ({ default: m.Contact })));
+const Contact = lazy(() => import("./pages/Contact"));
 const Careers = lazy(() => import("./pages/Careers"));
 const CareerDetail = lazy(() => import("./pages/CareerDetail"));
 const ApplyJob = lazy(() => import("./pages/ApplyJob"));
@@ -147,6 +149,7 @@ export default function App() {
   const socket = useMemo(() => io(url, { autoConnect: false }), []);
 
   useEffect(() => {
+    if (typeof navigator !== "undefined" && navigator.userAgent === "ReactSnap") return;
     const onError = () => console.error("Socket connection failed.");
     socket.on("connect_error", onError);
     socket.connect();
@@ -235,13 +238,18 @@ export default function App() {
               <Route path="/" element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <UnAuthHome />} />
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/about" element={<AboutUs />} />
+              <Route path="/about-us" element={<AboutUs />} />
               <Route path="/roadmaps" element={<RoadmapDashboard />} />
               <Route path="/roadmaps/:slug" element={<RoadmapViewer />} />
               <Route path="/certifications" element={<CertificationCenter />} />
               <Route path="/newsletter" element={<Newsletter />} />
               <Route path="/resources" element={<Resources />} />
+              <Route path="/collaborate" element={<Collaborate />} />
+              <Route path="/startups" element={<StartupsUnder />} />
+              <Route path="/startups-under" element={<StartupsUnder />} />
               <Route path="/nowdev-card" element={<NowDevCard />} />
               <Route path="/blogs" element={<Blogs />} />
+              <Route path="/blog" element={<Navigate to="/blogs" replace />} />
               <Route path="/blogs/:slug" element={<BlogView />} />
               <Route path="certification-center" element={<CertificationCenter />} />
               <Route path="verify-certificate/:certificateId" element={<VerifyCertificate />} />
@@ -250,6 +258,7 @@ export default function App() {
               <Route path="/interviews" element={<InterviewExperiences />} />
               <Route path="/interviews/:id" element={<InterviewExperienceDetail />} />
               <Route path="/learn" element={<LearnCatalog />} />
+              <Route path="/learn/:categorySlug" element={<LearnDashboard />} />
               <Route path="/learn/:categorySlug/:lessonSlug" element={<LearnDashboard />} />
               <Route path="/interview-prep" element={<InterviewPrepDashboard />} />
               <Route path="/interview-prep/:categoryId" element={<InterviewPrepDashboard />} />
@@ -264,6 +273,7 @@ export default function App() {
               <Route path="/blog/:id" element={<Post />} />
               
               {/* Static Info Pages */}
+              <Route path="/support" element={<HelpCenter />} />
               <Route path="/help" element={<HelpCenter />} />
               <Route path="/terms" element={<Terms />} />
               <Route path="/privacy" element={<Privacy />} />

@@ -12,6 +12,11 @@ export const getUserPost = asyncHandler(async (req, res, next) => {
 // todo pagination
 export const getHomePost = asyncHandler(async (req, res, next) => {
   const { userId } = req;
+  if (!userId) {
+    const posts = await getPostsWithUser(Post.find({}).sort({ _id: -1 }));
+    res.send(posts);
+    return;
+  }
   const user = await User.findOne({ _id: userId });
   const ignoreList = user?.ignore ?? [];
   const ignoreAuthor = user?.mutedAuthor ?? [];
@@ -141,6 +146,10 @@ export const suggestTopics = asyncHandler(async (req, res, next) => {
 // pagination todo
 export const getPostOfTopic = asyncHandler(async (req, res, next) => {
   if (req.params.topic === "Following") {
+    if (!req.userId) {
+      res.send([]);
+      return;
+    }
     const user = await User.findOne({ _id: req.userId });
     const posts: Array<any> = [];
     await Promise.all(

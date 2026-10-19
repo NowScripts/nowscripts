@@ -134,9 +134,12 @@ export default function LandingNavbar({ notificationsCount = 0, forceBanner = fa
                 <ChevronDown className={`w-3.5 h-3.5 ${iconColorClass} ${iconHoverClass} transition-colors`} />
               </div>
 
-              <button className={`hidden lg:flex items-center gap-1.5 text-[14px] font-medium ${textColorClass} ${textHoverClass} transition-colors`}>
+              <Link 
+                to="/support" 
+                className={`hidden lg:flex items-center gap-1.5 text-[14px] font-medium ${textColorClass} ${textHoverClass} transition-colors`}
+              >
                 Support
-              </button>
+              </Link>
               
               {isAuthenticated ? (
                 <div className="flex items-center gap-4">
@@ -269,7 +272,7 @@ export default function LandingNavbar({ notificationsCount = 0, forceBanner = fa
             </div>
             <div className="flex-1 overflow-y-auto py-4">
               <nav className="flex flex-col space-y-1 px-4">
-                {['Home', 'Learn', 'Roadmaps', 'Projects', 'Resources'].map((item) => (
+                {['Home', 'Learn', 'Roadmaps', 'Projects', 'Resources', 'Support'].map((item) => (
                   <Link 
                     key={item} 
                     to={item === 'Home' ? '/' : `/${item.toLowerCase()}`} 

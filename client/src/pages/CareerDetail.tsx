@@ -11,6 +11,29 @@ export default function CareerDetail() {
     window.scrollTo(0, 0);
   }, [id]);
 
+  if (id === 'servicenow-sme') {
+    return (
+      <div className="min-h-screen bg-[#F7F9FC] font-sans text-[#333333] flex flex-col justify-between">
+        <div className="max-w-md mx-auto px-6 pt-36 md:pt-44 pb-20 text-center">
+          <div className="bg-white p-8 rounded-2xl border border-gray-100 shadow-[0_4px_20px_rgba(0,0,0,0.03)]">
+            <h1 className="text-2xl font-bold text-[#0B2538] mb-2">Role Currently Unavailable</h1>
+            <p className="text-gray-500 text-sm mb-6 leading-relaxed">
+              The <strong>ServiceNow SME</strong> position is currently being updated and is not accepting applications right now. Please check back later.
+            </p>
+            <Link 
+              to="/careers" 
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#0B2538] hover:bg-black text-white rounded-full text-xs sm:text-sm font-semibold transition-all shadow-sm"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              <span>Back to Careers</span>
+            </Link>
+          </div>
+        </div>
+        <DarkFooterSimple />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-white font-sans text-[#333333]">
       {/* Intro Section */}

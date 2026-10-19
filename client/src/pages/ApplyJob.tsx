@@ -40,6 +40,29 @@ export default function ApplyJob() {
     window.scrollTo(0, 0);
   }, [jobTitle]);
 
+  if (id === 'servicenow-sme') {
+    return (
+      <div className="min-h-screen bg-[#F7F9FC] font-sans text-[#333333] flex flex-col justify-between">
+        <div className="max-w-md mx-auto px-6 pt-36 md:pt-44 pb-20 text-center">
+          <div className="bg-white p-8 rounded-2xl border border-gray-100 shadow-[0_4px_20px_rgba(0,0,0,0.03)]">
+            <h1 className="text-2xl font-bold text-[#0B2538] mb-2">Applications Closed</h1>
+            <p className="text-gray-500 text-sm mb-6 leading-relaxed">
+              Applications for the <strong>ServiceNow SME</strong> position are currently closed.
+            </p>
+            <Link 
+              to="/careers" 
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#0B2538] hover:bg-black text-white rounded-full text-xs sm:text-sm font-semibold transition-all shadow-sm"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              <span>Back to Careers</span>
+            </Link>
+          </div>
+        </div>
+        <DarkFooterSimple />
+      </div>
+    );
+  }
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     setFormData({...formData, [e.target.name]: e.target.value});
   };
