@@ -1,6 +1,5 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Calendar } from 'lucide-react';
 import { SEO } from '../components/SEO';
 import { DarkFooterSimple } from '../components/landing/dark/DarkFooterSimple';
 
@@ -15,10 +14,9 @@ export interface BlogArticle {
   category?: string;
 }
 
-// Current active blogs (updating one by one per user request)
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
-    id: '3',
+    id: '1',
     slug: 'data-foundations-cmdb-csdm-guide-2026',
     title: 'ServiceNow Data Foundations (CMDB & CSDM) Certification: Complete Guide for 2026',
     date: 'January 2026',
@@ -38,7 +36,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     category: 'ServiceNow Certifications'
   },
   {
-    id: '1',
+    id: '3',
     slug: 'csa-certification-guide-2026',
     title: 'ServiceNow Certified System Administrator (CSA): Complete Certification Guide for Beginners (2026)',
     date: 'January 2026',
@@ -46,10 +44,41 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     link: '/blogs/csa-certification-guide-2026',
     description: 'A comprehensive beginner guide to the ServiceNow Certified System Administrator (CSA) certification. Covers official 2026 blueprint domains, exam structure, hands-on PDI exercises, and a 4-week study plan.',
     category: 'ServiceNow Certifications'
+  },
+  {
+    id: '4',
+    slug: 'brazil-release',
+    title: 'Claim Your Brazil Developer Passport Badge: Step-by-Step Guide',
+    date: 'September 2026',
+    image: '/dev-passport-brazil.png',
+    link: '/blogs/brazil-release',
+    description: 'The Developer Passport for ServiceNow\'s Brazil release is officially underway. Here is how you can claim your limited edition badge and level up your developer profile.',
+    category: 'Platform Updates'
+  },
+  {
+    id: '5',
+    slug: 'brazil-pdi',
+    title: 'Upgrade to a Brazil Personal Developer Instance (PDI): What’s New?',
+    date: 'September 2026',
+    image: '/upgrade-pdi-brazil.png',
+    link: '/blogs/brazil-pdi',
+    description: 'Discover the top new features in the Brazil release on PDIs, including ServiceNow SDK updates, Build Agent AI, and Studio enhancements.',
+    category: 'Platform Updates'
+  },
+  {
+    id: '6',
+    slug: 'agentic-workflows',
+    title: 'The Rise of Agentic Workflows in ServiceNow Enterprise Architecture',
+    date: 'September 2026',
+    image: '/agentic-ai-blog.jpg',
+    link: '/blogs/agentic-workflows',
+    description: 'Generative AI is evolving into autonomous agentic workflows that orchestrate cross-table logic, triage alerts, and remediate platform tasks.',
+    category: 'AI & Automation'
   }
 ];
 
 export default function Blogs() {
+  const featuredArticle = BLOG_ARTICLES[0];
   const allArticles = BLOG_ARTICLES;
 
   const breadcrumbSchema = {
@@ -72,72 +101,96 @@ export default function Blogs() {
   };
 
   return (
-    <div className="bg-[#222426] min-h-screen text-white font-sans selection:bg-purple-500/30 selection:text-white">
+    <div className="bg-white min-h-screen text-stone-900 font-sans selection:bg-[#ff4b2b]/15 selection:text-[#ff4b2b]">
       <SEO 
         title="Blogs & Technical Articles | NowScripts"
-        description="Fuel your curiosity, realign your perspective, and unblock your mind: Check out the latest ServiceNow blogs and always stay ahead."
+        description="Fuel your curiosity and unblock your mind with the latest ServiceNow certification guides, platform architecture insights, and real-world developer tutorials."
         canonicalUrl="https://www.nowscripts.in/blogs"
         schema={[breadcrumbSchema]}
       />
 
-      {/* =========================================================================
-          FULL-WIDTH HERO BANNER (Edge-to-Edge)
-          ========================================================================= */}
-      <section className="w-full bg-[#1A1A1A] border-b border-white/5">
-        <div className="w-full max-w-[1920px] mx-auto">
-          <img 
-            src="/images/blogs-hero-banner.png" 
-            alt="Blogs - Fuel your curiosity, realign your perspective, and unblock your mind: Check out the latest blogs and always stay ahead." 
-            className="w-full h-auto object-cover max-h-[420px] block"
-          />
-        </div>
-      </section>
-
-      {/* =========================================================================
-          LATEST POSTS (Dark Background & White Cards Grid)
-          ========================================================================= */}
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 sm:pt-16 pb-28 sm:pb-36">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16 pb-24 sm:pb-32">
         
-        {/* Section Heading */}
-        <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white text-center mb-12 sm:mb-16 tracking-tight">
-          Latest Posts
-        </h2>
+        {/* =========================================================================
+            SECTION 1: LATEST ARTICLE (Featured Layout Matching Reference Screenshot)
+            ========================================================================= */}
+        <section className="mb-16 sm:mb-24">
+          <h1 className="text-2xl sm:text-3xl font-medium tracking-tight text-stone-900 mb-8 sm:mb-10">
+            Latest article
+          </h1>
 
-        {/* 3-Column White Card Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 items-stretch">
-          {allArticles.map((article) => (
-            <article key={article.id} className="h-full">
-              <Link 
-                to={article.link}
-                className="group bg-white rounded-lg p-7 sm:p-8 flex flex-col justify-between h-full min-h-[440px] sm:min-h-[480px] shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-1.5"
-              >
-                <div>
-                  {/* Date with Calendar Icon */}
-                  <div className="flex items-center gap-2 text-xs text-gray-500 font-medium mb-4">
-                    <Calendar className="w-3.5 h-3.5 text-gray-400" />
-                    <span>{article.date}</span>
-                  </div>
-
-                  {/* Title */}
-                  <h3 className="text-lg sm:text-[19px] font-bold text-[#111827] leading-snug tracking-tight group-hover:text-purple-700 transition-colors">
-                    {article.title}
-                  </h3>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            
+            {/* Featured Image (Large 16:10 / 16:9 box with subtle border & rounded corners) */}
+            <div className="lg:col-span-7">
+              <Link to={featuredArticle.link} className="block group">
+                <div className="aspect-[16/10] sm:aspect-[16/9] w-full rounded-2xl overflow-hidden bg-stone-100 shadow-xs border border-stone-200/80">
+                  <img 
+                    src={featuredArticle.image} 
+                    alt={featuredArticle.title} 
+                    className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                  />
                 </div>
+              </Link>
+            </div>
 
-                {/* Thumbnail / Badge at Bottom */}
-                <div className="w-full flex justify-center items-center pt-8 pb-2">
-                  <div className="w-36 h-36 sm:w-44 sm:h-44 rounded-xl overflow-hidden flex items-center justify-center p-2">
+            {/* Featured Article Meta & Read Button (Clean Minimalist Column) */}
+            <div className="lg:col-span-5 flex flex-col justify-center">
+              <Link to={featuredArticle.link} className="group">
+                <h2 className="text-2xl sm:text-3xl font-medium sm:font-semibold text-stone-900 leading-tight tracking-tight mb-4 group-hover:text-[#ff4b2b] transition-colors">
+                  {featuredArticle.title}
+                </h2>
+              </Link>
+
+              <p className="text-xs sm:text-sm text-stone-400 font-normal mb-6">
+                {featuredArticle.date}
+              </p>
+
+              <div>
+                <Link 
+                  to={featuredArticle.link}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs sm:text-sm font-medium transition-all active:scale-95"
+                >
+                  <span>Read article</span>
+                  <span className="text-xs transition-transform group-hover:translate-x-0.5">→</span>
+                </Link>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        {/* =========================================================================
+            SECTION 2: ALL ARTICLES (Clean 3-Column Grid Matching Reference Screenshot)
+            ========================================================================= */}
+        <section>
+          <h2 className="text-2xl sm:text-3xl font-medium tracking-tight text-stone-900 mb-8 sm:mb-10">
+            All articles
+          </h2>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12 sm:gap-y-14">
+            {allArticles.map((article) => (
+              <article key={article.id} className="group">
+                <Link to={article.link} className="block">
+                  {/* Clean Card Image */}
+                  <div className="aspect-[16/10] w-full rounded-xl overflow-hidden bg-stone-100 border border-stone-200/70 shadow-2xs mb-3.5">
                     <img 
                       src={article.image} 
                       alt={article.title} 
-                      className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
+                      className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
                     />
                   </div>
-                </div>
-              </Link>
-            </article>
-          ))}
-        </div>
+
+                  {/* Clean Headline Directly Below */}
+                  <h3 className="text-sm sm:text-base font-semibold text-stone-900 leading-snug tracking-tight group-hover:text-[#ff4b2b] transition-colors">
+                    {article.title}
+                  </h3>
+                </Link>
+              </article>
+            ))}
+          </div>
+        </section>
+
       </main>
 
       {/* Page Footer */}

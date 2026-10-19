@@ -74,7 +74,7 @@ const AIRoadmapBuilder = lazy(() => import("./pages/ai/AIRoadmapBuilder"));
 const HelpCenter = lazy(() => import("./pages/StaticInfoPages").then(m => ({ default: m.HelpCenter })));
 const Terms = lazy(() => import("./pages/Terms"));
 const Privacy = lazy(() => import("./pages/Privacy"));
-const HowItWorks = lazy(() => import("./pages/StaticInfoPages").then(m => ({ default: m.HowItWorks })));
+const HowItWorks = lazy(() => import("./pages/HowItWorks"));
 const Contact = lazy(() => import("./pages/Contact"));
 const Careers = lazy(() => import("./pages/Careers"));
 const CareerDetail = lazy(() => import("./pages/CareerDetail"));
