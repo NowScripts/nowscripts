@@ -144,7 +144,7 @@ ServiceNow was founded in **2004 by Fred Luddy**, a former executive at BMC Soft
 
 ## Founder & CEO of ServiceNow
 
-![Founder and CEO of ServiceNow](/images/founder.png)
+![Founder and CEO of ServiceNow](/images/servicenow-founder-ceo.png)
 
 **Fred Luddy** (Founder) — served as CEO from 2004 until 2019. **Bill McDermott** is the current CEO, taking over in 2019.
 

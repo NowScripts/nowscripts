@@ -195,19 +195,23 @@ export default function LearnDashboard() {
 
   // Flatten lessons for next/prev navigation
   const allLessons = activeTrack.sections.flatMap(section => section.lessons);
-  const currentIndex = activeLesson ? allLessons.findIndex(l => l.id === activeLesson.id) : -1;
+  const currentIndex = activeLesson 
+    ? allLessons.findIndex(l => l.id === activeLesson.id || (l.slug && l.slug === activeLesson.slug)) 
+    : -1;
 
- // Sync URL when activeLesson changes
- useEffect(() => {
- if (activeLesson) {
+  // Sync URL when activeLesson changes
+  useEffect(() => {
+    if (activeLesson) {
       const newPath = `/learn/${activeLesson.categorySlug}/${activeLesson.slug}`;
-      const currentHash = window.location.hash;
-      const newUrl = currentHash ? `${newPath}${currentHash}` : newPath;
- if (window.location.pathname !== newPath) {
- navigate(newUrl, { replace: true });
- }
- }
- }, [activeLesson, navigate]);
+      if (window.location.pathname !== newPath) {
+        navigate(newPath, { replace: true });
+        window.scrollTo(0, 0);
+        if (scrollContainerRef.current) {
+          scrollContainerRef.current.scrollTo(0, 0);
+        }
+      }
+    }
+  }, [activeLesson, navigate]);
 
   const filteredData = activeTrack.sections.map(section => {
   const filteredLessons = section.lessons.filter(l => 
@@ -359,16 +363,64 @@ export default function LearnDashboard() {
  };
 
  const goToNextLesson = () => {
- if (currentIndex < allLessons.length - 1) {
- setActiveLesson(allLessons[currentIndex + 1]);
- }
- };
+    if (currentIndex >= 0 && currentIndex < allLessons.length - 1) {
+      const nextLesson = allLessons[currentIndex + 1];
+      if (isAuthenticated && !completedLessons[activeLesson.id]) {
+        setCompletedLessons(prev => ({ ...prev, [activeLesson.id]: true }));
+      }
+      if (window.location.hash) {
+        window.history.replaceState(null, "", window.location.pathname);
+      }
+      setActiveLesson(nextLesson);
+      setActiveTab('tutorial');
+      window.scrollTo(0, 0);
+      if (scrollContainerRef.current) {
+        scrollContainerRef.current.scrollTo(0, 0);
+      }
+      navigate(`/learn/${nextLesson.categorySlug}/${nextLesson.slug}`);
+    }
+  };
 
- const goToPrevLesson = () => {
- if (currentIndex > 0) {
- setActiveLesson(allLessons[currentIndex - 1]);
- }
- };
+  const goToPrevLesson = () => {
+    if (currentIndex > 0) {
+      const prevLesson = allLessons[currentIndex - 1];
+      if (window.location.hash) {
+        window.history.replaceState(null, "", window.location.pathname);
+      }
+      setActiveLesson(prevLesson);
+      setActiveTab('tutorial');
+      window.scrollTo(0, 0);
+      if (scrollContainerRef.current) {
+        scrollContainerRef.current.scrollTo(0, 0);
+      }
+      navigate(`/learn/${prevLesson.categorySlug}/${prevLesson.slug}`);
+    }
+  };
+
+  const renderBottomNav = () => (
+    <div className="flex items-center justify-between font-sans mt-16 pt-8 border-t border-now-primary/20" style={{ fontFamily: '"Euclid Circular A", "Helvetica Neue", Helvetica, Arial, sans-serif' }}>
+      <button 
+        onClick={goToPrevLesson}
+        disabled={currentIndex <= 0}
+        className="flex items-center gap-2 text-[15px] font-normal text-[#001E2B] hover:text-now-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+      >
+        <div className="w-8 h-8 rounded-full bg-now-primary text-white flex items-center justify-center shrink-0">
+          <ChevronLeft className="w-4 h-4 text-white" />
+        </div>
+        Previous
+      </button>
+      <button 
+        onClick={goToNextLesson}
+        disabled={currentIndex >= allLessons.length - 1}
+        className="flex items-center gap-2 text-[15px] font-normal text-[#001E2B] hover:text-now-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+      >
+        Next
+        <div className="w-8 h-8 rounded-full bg-now-primary text-white flex items-center justify-center shrink-0">
+          <IconNext className="w-4 h-4 text-white" />
+        </div>
+      </button>
+    </div>
+  );
 
   const scrollToSubtopic = (id: string) => {
     window.history.pushState(null, "", `#${id}`);
@@ -669,9 +721,9 @@ export default function LearnDashboard() {
         content={exerciseContent} 
         lessonData={labLessonForCurrentModule} 
         onPrev={goToPrevLesson}
-        onNext={() => {}}
-        hasPrev={false}
-        hasNext={false}
+        onNext={goToNextLesson}
+        hasPrev={currentIndex > 0}
+        hasNext={currentIndex < allLessons.length - 1}
       />
     ) : (
       <div className="flex flex-col items-center justify-center py-24 text-center">
@@ -679,7 +731,10 @@ export default function LearnDashboard() {
           <Hammer className="w-8 h-8" />
         </div>
         <h2 className="text-3xl font-bold text-gray-900 mb-3">Exercises Coming Soon</h2>
-        <p className="text-gray-500 max-w-md mx-auto">We are adding real-world practice scenarios for this module shortly.</p>
+        <p className="text-gray-500 max-w-md mx-auto mb-8">We are adding real-world practice scenarios for this module shortly.</p>
+        <div className="w-full max-w-[1100px]">
+          {renderBottomNav()}
+        </div>
       </div>
     )
   ) : activeLesson.type === 'topic' ? (
@@ -713,12 +768,15 @@ export default function LearnDashboard() {
         )}
       </>
     ) : activeLesson.type === 'pdf' ? (
-      <div className="bg-[#323639] border border-gray-200 rounded-2xl p-0 shadow-sm w-full h-[85vh] overflow-hidden">
-        <iframe 
-          src={`${activeLesson.pdfUrl}#navpanes=0&view=Fit&scrollbar=0`}
-          className="w-full h-full border-0"
-          title={activeLesson.title}
-        />
+      <div>
+        <div className="bg-[#323639] border border-gray-200 rounded-2xl p-0 shadow-sm w-full h-[85vh] overflow-hidden">
+          <iframe 
+            src={`${activeLesson.pdfUrl}#navpanes=0&view=Fit&scrollbar=0`}
+            className="w-full h-full border-0"
+            title={activeLesson.title}
+          />
+        </div>
+        {renderBottomNav()}
       </div>
     ) : activeLesson.type === 'project' ? (
       <div className="bg-white border border-gray-200 rounded-2xl p-8 shadow-sm">
@@ -732,9 +790,10 @@ export default function LearnDashboard() {
         </div>
         <button 
           onClick={() => setActiveTab('exercise')}
-          className="px-6 py-3 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl transition-colors">
+          className="px-6 py-3 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl transition-colors cursor-pointer">
           Start Project
         </button>
+        {renderBottomNav()}
       </div>
     ) : activeLesson.type === 'mock-interview' ? (
       <div className="bg-white border border-gray-200 rounded-2xl p-8 shadow-sm">
@@ -746,9 +805,10 @@ export default function LearnDashboard() {
           <p>{activeLesson.description}</p>
           <p>Test your knowledge with our interactive practice mode.</p>
         </div>
-        <button className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl transition-colors">
+        <button className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl transition-colors cursor-pointer">
           Enter Practice Mode
         </button>
+        {renderBottomNav()}
       </div>
     ) : (
       <div className="bg-white border border-gray-200 rounded-2xl p-8 shadow-sm text-center">
@@ -760,6 +820,7 @@ export default function LearnDashboard() {
           <p>{activeLesson.description}</p>
           <p className="font-bold text-purple-600 uppercase tracking-widest text-sm">Coming Soon</p>
         </div>
+        {renderBottomNav()}
       </div>
     )}
   </div>
