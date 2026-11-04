@@ -10,11 +10,31 @@ const question = new Schema({
   estimatedSeconds: { type: Number, required: true },
   sourceDocument: String, sourceVersion: String, page: String,
   status: { type: String, enum: ['draft', 'published', 'retired'], default: 'draft' },
+  active: { type: Boolean, default: true },
   reviewedBy: String, reviewedAt: Date,
 }, { timestamps: true });
 question.index({ questionId: 1, version: 1 }, { unique: true });
 question.index({ moduleId: 1, difficulty: 1, status: 1 });
 export const InterviewBank = model('AIInterviewQuestion', question);
+
+const interviewModule = new Schema({
+  id: { type: String, required: true, unique: true, match: /^[a-z0-9]+(?:-[a-z0-9]+)*$/ },
+  title: { type: String, required: true, trim: true, maxlength: 120 },
+}, { timestamps: true });
+export const InterviewModule = model('AIInterviewModule', interviewModule);
+
+const interviewUpload = new Schema({
+  fileName: { type: String, required: true, maxlength: 200 },
+  fileType: { type: String, enum: ['pdf', 'json'], required: true },
+  moduleId: { type: String, required: true },
+  questionCount: { type: Number, required: true, min: 0 },
+  uploadedBy: { type: String, required: true },
+  fileId: { type: Schema.Types.ObjectId },
+  contentType: { type: String },
+  fileSize: { type: Number },
+}, { timestamps: true });
+interviewUpload.index({ createdAt: -1 });
+export const InterviewUpload = model('AIInterviewUpload', interviewUpload);
 
 const session = new Schema({
   userId: { type: String, required: true }, requestId: { type: String, required: true },

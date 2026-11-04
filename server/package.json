@@ -11,6 +11,7 @@
     "typecheck": "npx tsc --noEmit",
     "start": "node dist/server.js",
     "dev": "nodemon src/server.ts",
+    "migrate:learn-content": "ts-node scripts/migrate-static-learn-content.ts",
     "test:auth": "node --test test/auth-signup.cjs",
     "nowdev-card:install-browser": "node node_modules/playwright/cli.js install chromium",
     "nowdev-card:test": "node nowdev-card/test/run-mocks.cjs"

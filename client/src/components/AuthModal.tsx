@@ -325,6 +325,55 @@ export function AuthModal() {
     }
   };
 
+  const handleResendResetCode = async () => {
+    if (!email.trim() || submittingRef.current) return;
+    submittingRef.current = true;
+    setIsLoading(true);
+    setError(null);
+    setSuccessMsg(null);
+    try {
+      const res = await axios.post(
+        `${url}/auth/forgot-password`,
+        { email: email.trim().toLowerCase() },
+        { timeout: AUTH_REQUEST_TIMEOUT_MS }
+      );
+      setSuccessMsg(res.data?.message || "A new reset code was sent. Check your email.");
+    } catch (err: any) {
+      setError(describeAuthFailure(err).message);
+    } finally {
+      submittingRef.current = false;
+      setIsLoading(false);
+    }
+  };
+
+  const renderOtpDeliveryHelp = (isEmailConfirmation: boolean) => (
+    <div className="mt-5 space-y-3">
+      <p className="text-center text-[12px] leading-[18px] text-gray-500">
+        Didn&apos;t receive the code? Check your spam or junk folder, then{" "}
+        <button
+          type="button"
+          onClick={isEmailConfirmation ? handleResendVerification : handleResendResetCode}
+          disabled={isLoading || settingsStatus !== "ready"}
+          className="text-indigo-600 font-semibold hover:underline disabled:opacity-60"
+        >
+          resend it
+        </button>
+        .
+      </p>
+      <div className="rounded-lg border border-indigo-100 bg-indigo-50/70 p-3">
+        <p className="text-center text-[12px] leading-[18px] text-indigo-900 mb-3">
+          If email delivery is unavailable, you can sign in with Google instead.
+        </p>
+        {settingsStatus === "ready" && (
+          <GoogleAuthButton
+            onSuccess={handleGoogleAuth}
+            onError={() => setError("Google Sign-In could not be completed. Please try again.")}
+          />
+        )}
+      </div>
+    </div>
+  );
+
   const renderContent = () => {
     switch (view) {
       case "forgot_password":
@@ -353,6 +402,7 @@ export function AuthModal() {
                 {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Verify Code"}
               </button>
             </form>
+            {renderOtpDeliveryHelp(false)}
           </motion.div>
         );
       case "verify_email":
@@ -367,14 +417,7 @@ export function AuthModal() {
                 {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Confirm Email"}
               </button>
             </form>
-            <button
-              type="button"
-              onClick={handleResendVerification}
-              disabled={isLoading || settingsStatus !== "ready"}
-              className="mt-6 text-sm text-indigo-600 font-semibold hover:underline mx-auto block disabled:opacity-60 disabled:cursor-not-allowed"
-            >
-              Resend confirmation code
-            </button>
+            {renderOtpDeliveryHelp(true)}
             <button onClick={() => setView("login")} className="mt-4 text-sm text-gray-600 hover:text-gray-900 mx-auto block">Back to Login</button>
           </motion.div>
         );
@@ -446,7 +489,12 @@ export function AuthModal() {
                 />
               )}
             </div>
-            <div className="text-center mt-8 text-[14px] text-gray-600">
+            {view === "login" && (
+              <p className="text-center text-[12px] leading-[18px] text-gray-500 mb-4">
+                Not receiving an email or OTP? You can continue securely with Google.
+              </p>
+            )}
+            <div className="text-center mt-6 sm:mt-8 text-[14px] text-gray-600">
               {view === "login" ? (
                 <>Don't have an account? <button onClick={() => setView("signup")} className="text-indigo-600 font-bold hover:underline">Sign up</button></>
               ) : (
@@ -464,9 +512,9 @@ export function AuthModal() {
         <>
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={closeModal} className="fixed inset-0 bg-gray-900/40 backdrop-blur-sm z-[100]" />
           <div className="fixed inset-0 flex items-center justify-center z-[101] pointer-events-none px-4">
-            <motion.div initial={{ opacity: 0, scale: 0.95, y: 10 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 10 }} transition={{ type: "spring", duration: 0.5, bounce: 0 }} className="relative w-full max-w-[420px] pointer-events-auto">
+            <motion.div initial={{ opacity: 0, scale: 0.95, y: 10 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 10 }} transition={{ type: "spring", duration: 0.5, bounce: 0 }} className="relative max-h-[calc(100dvh-1rem)] w-full max-w-[420px] overflow-y-auto pointer-events-auto sm:max-h-[calc(100dvh-2rem)]">
               {/* Glassmorphic Container */}
-              <div className="w-full bg-white/80 backdrop-blur-xl border border-white/40 rounded-2xl p-8 shadow-[0_8px_32px_rgba(0,0,0,0.08)] relative overflow-hidden">
+              <div className="w-full bg-white/80 backdrop-blur-xl border border-white/40 rounded-2xl p-5 sm:p-8 shadow-[0_8px_32px_rgba(0,0,0,0.08)] relative overflow-hidden">
                 {/* Decorative background gradient blobs */}
                 <div className="absolute top-[-50%] left-[-10%] w-[200px] h-[200px] bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
                 <div className="absolute bottom-[-50%] right-[-10%] w-[250px] h-[250px] bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />

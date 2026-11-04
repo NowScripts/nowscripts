@@ -52,7 +52,12 @@ const AdminCertificates = lazy(() => import("./pages/admin/AdminCertificates"));
 const CertificateStudio = lazy(() => import("./pages/admin/CertificateStudio"));
 const AdminUsers = lazy(() => import("./pages/admin/AdminUsers"));
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
+const AdminContent = lazy(() => import("./pages/admin/AdminContent"));
 const AdminInterviews = lazy(() => import("./pages/admin/AdminInterviews"));
+const AdminInterviewModules = lazy(() => import("./pages/admin/AdminInterviewModules"));
+const AdminInterviewUploads = lazy(() => import("./pages/admin/AdminInterviewUploads"));
+const AdminInterviewVouchers = lazy(() => import("./pages/admin/AdminInterviewVouchers"));
+const AdminInterviewsData = lazy(() => import("./pages/admin/AdminInterviewsData"));
 import AdminLayout from "./components/admin/AdminLayout";
 import AdminPlaceholder from "./pages/admin/AdminPlaceholder";
 const InterviewExperiences = lazy(() => import("./pages/InterviewExperiences"));
@@ -307,9 +312,14 @@ export default function App() {
               <Route path="/admin/live" element={<AdminPlaceholder title="Live Users" />} />
               <Route path="/admin/analytics" element={<AdminPlaceholder title="Analytics" />} />
               <Route path="/admin/revenue" element={<AdminPlaceholder title="Revenue" />} />
-              <Route path="/admin/learning" element={<AdminPlaceholder title="Learning Paths" />} />
+              <Route path="/admin/learning" element={<AdminContent />} />
               <Route path="/admin/copilot" element={<CopilotAdmin />} />
               <Route path="/admin/interviews" element={<AdminInterviews />} />
+              <Route path="/admin/interview-modules" element={<AdminInterviewModules />} />
+              <Route path="/admin/interview-uploads" element={<AdminInterviewUploads />} />
+              <Route path="/admin/interview-vouchers" element={<AdminInterviewVouchers />} />
+              <Route path="/admin/interviews-data" element={<AdminInterviewsData />} />
+              <Route path="/admin/interviews-data/:id" element={<AdminInterviewsData />} />
               <Route path="/admin/newsletter" element={<AdminPlaceholder title="Newsletter" />} />
               <Route path="/admin/notifications" element={<SystemNotifications />} />
               <Route path="/admin/search" element={<GlobalSearch />} />

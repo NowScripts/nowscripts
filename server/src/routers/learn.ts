@@ -6,15 +6,50 @@ import Quiz from "../models/quiz";
 import UserProgress from "../models/userProgress";
 import Bookmark from "../models/bookmark";
 import { cacheService } from "../utils/cache";
+import mongoose from "mongoose";
+import ContentAsset from "../models/contentAsset";
 
 const router = Router();
+
+router.get("/content/:categorySlug/:slug", async (req, res) => {
+  try {
+    const lesson = await Lesson.findOne({ categorySlug: req.params.categorySlug, slug: req.params.slug, status: "published" }).lean();
+    if (!lesson) return res.status(404).json({ success: false, message: "Published lesson not found." });
+    res.json({ success: true, data: lesson });
+  } catch (error: any) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+router.get("/assets/:id", async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id) || !mongoose.connection.db) return res.status(404).end();
+    const asset = await ContentAsset.findById(req.params.id).lean();
+    if (!asset) return res.status(404).end();
+    const bucket = new mongoose.mongo.GridFSBucket(mongoose.connection.db, { bucketName: "content_assets" });
+    res.setHeader("Content-Type", asset.contentType);
+    res.setHeader("Content-Disposition", `inline; filename="${asset.filename.replace(/["\\\r\n]/g, "_")}"`);
+    bucket.openDownloadStream(asset.fileId).on("error", () => { if (!res.headersSent) res.status(404).end(); }).pipe(res);
+  } catch {
+    res.status(404).end();
+  }
+});
 
 // Get all courses with modules
 router.get("/courses", async (req, res) => {
   try {
-    const courses = await cacheService.fetchWithCache('all_courses', () => 
-      Course.find().populate("modules").sort({ order: 1 }).lean()
-    , 300);
+    const courses = await cacheService.fetchWithCache('all_courses', async () => {
+      const courseData = await Course.find().populate("modules").sort({ order: 1 }).lean();
+      return Promise.all(courseData.map(async course => ({
+        ...course,
+        modules: await Promise.all((course.modules || []).map(async (module: any) => ({
+          ...module,
+          lesson: await Lesson.findOne({ moduleId: module._id, status: "published" })
+            .select("_id title slug categorySlug contentMarkdown status")
+            .lean(),
+        }))),
+      })));
+    }, 300);
     res.status(200).json({ success: true, data: courses });
   } catch (error: any) {
     res.status(500).json({ success: false, message: error.message });

@@ -6,6 +6,7 @@ const moduleSchema = new Schema({
     ref: "courses",
     required: true,
   },
+  trackSlug: { type: String, index: true },
   title: {
     type: String,
     required: true,

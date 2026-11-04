@@ -5,6 +5,13 @@ const courseSchema = new Schema({
     type: String,
     required: true,
   },
+  slug: {
+    type: String,
+    trim: true,
+    lowercase: true,
+    index: true,
+    sparse: true,
+  },
   description: {
     type: String,
   },

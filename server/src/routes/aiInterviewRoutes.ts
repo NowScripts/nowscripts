@@ -1,8 +1,8 @@
 import express, { Request, Response, NextFunction } from 'express';
-import { isValidObjectId } from 'mongoose';
+import mongoose, { isValidObjectId } from 'mongoose';
 import { randomUUID, createHash } from 'crypto';
 import { adminGuard } from '../middlewares/auth';
-import { InterviewBank, InterviewSession } from '../models/AIInterview';
+import { InterviewBank, InterviewModule, InterviewSession, InterviewUpload } from '../models/AIInterview';
 import { interviewCatalog } from '../services/ai/interviewCatalog';
 import { bankFields, bankProblems } from '../services/ai/interviewBankValidation';
 import { validSetup, selectQuestions, publicSession } from '../services/ai/interviewLogic';
@@ -17,6 +17,11 @@ const wrap = (fn: (req: Request, res: Response) => Promise<any>) => (req: Reques
   fn(req, res).catch(next);
 };
 const requestTimezone = (req: Request) => typeof req.headers['x-client-timezone'] === 'string' ? req.headers['x-client-timezone'] : undefined;
+const getInterviewModules = async () => {
+  const custom = await InterviewModule.find().sort({ title: 1 }).lean();
+  const customIds = new Set(custom.map(module => module.id));
+  return [...interviewCatalog.filter(module => !customIds.has(module.id)), ...custom.map(({ id, title }) => ({ id, title }))];
+};
 router.use((req, res, next) => {
   res.setHeader('Cache-Control', 'no-store');
   if (Buffer.byteLength(JSON.stringify(req.body || {})) > 180000) return res.status(413).json({ message: 'Interview payload too large.' });
@@ -39,9 +44,10 @@ async function expire(s: any) {
   return s;
 }
 router.get('/catalog', wrap(async (_req, res) => {
-  const counts = await InterviewBank.aggregate([{ $match: { status: 'published' } },
+  const counts = await InterviewBank.aggregate([{ $match: { status: 'published', active: { $ne: false } } },
     { $group: { _id: { moduleId: '$moduleId', difficulty: '$difficulty' }, count: { $sum: 1 } } }]);
-  res.json({ modules: interviewCatalog.map(m => ({ ...m, difficulties: counts.filter(c => c._id.moduleId === m.id).map(c => c._id.difficulty) })), evaluatorReady: evaluatorConfigured() });
+  const modules = await getInterviewModules();
+  res.json({ modules: modules.map(m => ({ ...m, difficulties: counts.filter(c => c._id.moduleId === m.id).map(c => c._id.difficulty) })), evaluatorReady: evaluatorConfigured() });
 }));
 router.get('/eligibility', wrap(async (req, res) => {
   res.json(await getInterviewEligibility(req.userId, requestTimezone(req)));
@@ -52,14 +58,14 @@ router.get('/sessions', wrap(async (req, res) => {
 }));
 router.post('/sessions', wrap(async (req, res) => {
   const { moduleId, duration, difficulty, requestId } = req.body;
-  const module = interviewCatalog.find(m => m.id === moduleId);
+  const module = (await getInterviewModules()).find(m => m.id === moduleId);
   if (!module || !validSetup(duration, difficulty) || typeof requestId !== 'string' || !/^[\w-]{16,80}$/.test(requestId)) fail('Invalid interview setup.');
   const existing = await InterviewSession.findOne({ userId: req.userId, $or: [{ requestId }, { activeKey: req.userId }] });
   if (existing) {
     if (existing.moduleId !== moduleId || existing.duration !== duration || existing.difficulty !== difficulty) fail('An interview with different settings already exists. Resume or cancel that setup before starting another.', 409);
     return res.json(publicSession(await expire(existing)));
   }
-  const bank = await InterviewBank.find({ moduleId, difficulty, status: 'published' })
+  const bank = await InterviewBank.find({ moduleId, difficulty, status: 'published', active: { $ne: false } })
     .select('_id questionId version question topic estimatedSeconds').sort({ updatedAt: -1 }).limit(2000).lean();
   const history = await InterviewSession.find({ userId: req.userId, moduleId }).sort({ createdAt: -1 }).limit(3).select('questions');
   const recent = new Set(history.flatMap(s => s.questions.map(q => q.questionId!)));
@@ -174,10 +180,84 @@ router.get('/bank', adminGuard, wrap(async (req, res) => {
   if (!Number.isSafeInteger(offset) || offset < 0) fail('Invalid bank offset.');
   res.json(await InterviewBank.find().sort({ updatedAt: -1, _id: -1 }).skip(offset).limit(200));
 }));
+router.get('/uploads', adminGuard, wrap(async (_req, res) => {
+  const uploads = await InterviewUpload.find().sort({ createdAt: -1 }).limit(200).lean();
+  const knownFiles = new Set(uploads.map(upload => upload.fileName));
+  const legacyUploads = await InterviewBank.aggregate([
+    { $match: { sourceDocument: { $type: 'string', $ne: '' } } },
+    { $group: {
+      _id: '$sourceDocument',
+      moduleId: { $first: '$moduleId' },
+      questionCount: { $sum: 1 },
+      createdAt: { $max: '$createdAt' },
+    } },
+    { $sort: { createdAt: -1 } },
+    { $limit: 200 },
+  ]);
+  const legacy = legacyUploads
+    .filter(upload => !knownFiles.has(upload._id))
+    .map(upload => ({
+      _id: `legacy-${upload._id}`,
+      fileName: upload._id,
+      fileType: /\.pdf$/i.test(upload._id) ? 'pdf' : 'json',
+      moduleId: upload.moduleId,
+      questionCount: upload.questionCount,
+      createdAt: upload.createdAt,
+      legacy: true,
+    }));
+  res.json({ uploads: [...uploads, ...legacy].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()) });
+}));
+router.get('/uploads/:id/file', adminGuard, wrap(async (req, res) => {
+  if (!isValidObjectId(req.params.id)) fail('Upload not found.', 404);
+  const upload = await InterviewUpload.findById(req.params.id).lean();
+  const record = upload as NonNullable<typeof upload>;
+  if (!record || !record.fileId || !mongoose.connection.db) fail('Original file is not available.', 404);
+  const fileId = record.fileId!;
+  const bucket = new mongoose.mongo.GridFSBucket(mongoose.connection.db, { bucketName: 'interview_uploads' });
+  res.setHeader('Content-Type', record.contentType || (record.fileType === 'pdf' ? 'application/pdf' : 'application/json'));
+  res.setHeader('Content-Disposition', `inline; filename="${record.fileName.replace(/["\\\r\n]/g, '_')}"`);
+  bucket.openDownloadStream(fileId).on('error', () => { if (!res.headersSent) res.status(404).json({ message: 'Original file is not available.' }); }).pipe(res);
+}));
+router.post('/uploads', adminGuard, wrap(async (req, res) => {
+  const { fileName, fileType, moduleId, questionCount, uploadId } = req.body || {};
+  if (typeof fileName !== 'string' || !fileName.trim() || fileName.length > 200
+    || !['pdf', 'json'].includes(fileType) || typeof moduleId !== 'string'
+    || !Number.isInteger(questionCount) || questionCount < 0 || questionCount > 200) {
+    fail('Invalid upload history details.');
+  }
+  if (!(interviewCatalog.some(module => module.id === moduleId) || await InterviewModule.exists({ id: moduleId }))) fail('Choose a valid module.');
+  if (uploadId && isValidObjectId(uploadId)) {
+    const updated = await InterviewUpload.findOneAndUpdate({ _id: uploadId, uploadedBy: req.userId }, { $set: { fileName: fileName.trim(), fileType, moduleId, questionCount } }, { new: true });
+    if (!updated) fail('Upload record not found.', 404);
+    return res.json(updated);
+  }
+  res.status(201).json(await InterviewUpload.create({ fileName: fileName.trim(), fileType, moduleId, questionCount, uploadedBy: req.userId }));
+}));
+router.post('/modules', adminGuard, wrap(async (req, res) => {
+  const id = typeof req.body?.id === 'string' ? req.body.id.trim().toLowerCase() : '';
+  const title = typeof req.body?.title === 'string' ? req.body.title.trim() : '';
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id) || !title || title.length > 120) fail('Provide a module name and a URL-safe module ID.');
+  if (interviewCatalog.some(module => module.id === id) || await InterviewModule.exists({ id })) fail('A module with this ID already exists.', 409);
+  if (interviewCatalog.some(module => module.title.toLowerCase() === title.toLowerCase()) || await InterviewModule.exists({ title: new RegExp(`^${title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') })) fail('A module with this name already exists.', 409);
+  res.status(201).json(await InterviewModule.create({ id, title }));
+}));
+router.post('/bank/:id/active', adminGuard, wrap(async (req, res) => {
+  if (!isValidObjectId(req.params.id) || typeof req.body?.active !== 'boolean') fail('Invalid question status.');
+  const question = await InterviewBank.findByIdAndUpdate(req.params.id, { $set: { active: req.body.active } }, { new: true });
+  if (!question) fail('Question not found.', 404);
+  res.json(question);
+}));
+router.delete('/bank/:id', adminGuard, wrap(async (req, res) => {
+  if (!isValidObjectId(req.params.id)) fail('Question not found.', 404);
+  const question = await InterviewBank.findByIdAndDelete(req.params.id);
+  if (!question) fail('Question not found.', 404);
+  res.json({ deleted: true });
+}));
 router.post('/bank', adminGuard, wrap(async (req, res) => {
   const q = req.body;
   const problems = bankProblems(q);
   if (problems.length) fail(problems.join(' '));
+  if (!(interviewCatalog.some(module => module.id === q.moduleId) || await InterviewModule.exists({ id: q.moduleId }))) fail('Choose a module from the catalogue.');
   const data = Object.fromEntries(bankFields.map(k => [k, q[k]]));
   const existing = await InterviewBank.findOne({ questionId: q.questionId, version: q.version });
   if (existing && existing.status !== 'draft') {

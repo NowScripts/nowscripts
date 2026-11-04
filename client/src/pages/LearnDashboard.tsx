@@ -16,6 +16,8 @@ import { CertificationPath } from "../components/learn/CertificationPath";
 import { PracticeViewer } from "../components/learn/PracticeViewer";
 import FloatingAIBotButton from "../components/FloatingAIBotButton";
 import { BrandLogo } from "../components/BrandLogo";
+import { httpRequest } from "../interceptor/axiosInterceptor";
+import { url } from "../baseUrl";
 
 const REDIRECT_MAP: Record<string, { categorySlug: string, lessonSlug: string }> = {
   'administration/user-interface': { categorySlug: 'fundamentals', lessonSlug: 'navigation-user-interface' },
@@ -136,18 +138,47 @@ export default function LearnDashboard() {
       }
     }
 
+    if (categorySlug) {
+      const requestedLesson: LessonData = {
+        type: "topic",
+        id: `${categorySlug}:${lessonSlug || "course"}`,
+        slug: lessonSlug || "course",
+        categorySlug,
+        title: "Loading course content...",
+        category: categorySlug,
+        duration: "5 min",
+        readingTime: "5 min read",
+        difficulty: "Beginner",
+        order: 0,
+        tags: [],
+        rawMarkdown: "",
+        subtopics: [],
+      };
+      return {
+        lesson: requestedLesson,
+        track: {
+          trackId: categorySlug,
+          slug: categorySlug,
+          title: "Loading course...",
+          sections: [],
+        },
+      };
+    }
+
     return { lesson: allTrackData[0].sections[0].lessons[0], track: allTrackData[0] };
   };
 
   const initial = getInitialLesson();
   const [activeTrack, setActiveTrack] = useState<TrackData>(initial.track);
   const [activeLesson, setActiveLesson] = useState<LessonData>(initial.lesson);
-  const [trackDropdownOpen, setTrackDropdownOpen] = useState(false);
 
   // Sync state whenever URL categorySlug or lessonSlug changes
   useEffect(() => {
     const resolved = getInitialLesson();
-    if (resolved && resolved.lesson) {
+    const isDynamicPlaceholder = categorySlug
+      && resolved.track.trackId === categorySlug
+      && resolved.track.sections.length === 0;
+    if (resolved && resolved.lesson && !isDynamicPlaceholder) {
       setActiveTrack(resolved.track);
       setActiveLesson(resolved.lesson);
       setExpandedSections(prev => ({
@@ -155,6 +186,33 @@ export default function LearnDashboard() {
         [resolved.lesson.category || resolved.track.sections[0]?.sectionTitle]: true
       }));
     }
+  }, [categorySlug, lessonSlug]);
+
+  useEffect(() => {
+    if (!categorySlug || !lessonSlug) return;
+    let active = true;
+    const loadPublishedLesson = async () => {
+      try {
+        const { data } = await httpRequest.get<{ success: boolean; data: { _id: string; title?: string; slug: string; categorySlug: string; contentMarkdown: string; status: string } }>(
+          `${url.replace(/\/$/, "")}/learn/content/${encodeURIComponent(categorySlug)}/${encodeURIComponent(lessonSlug)}`
+        );
+        if (!active || !data.success || data.data.status !== "published") return;
+        const published = data.data;
+        setActiveLesson(current => ({
+          ...current,
+          id: published._id,
+          slug: published.slug,
+          categorySlug: published.categorySlug,
+          title: published.title || current.title,
+          rawMarkdown: published.contentMarkdown,
+          subtopics: [],
+        }));
+      } catch (error: any) {
+        if (error?.response?.status !== 404) console.error("Unable to load published lesson content.", error);
+      }
+    };
+    void loadPublishedLesson();
+    return () => { active = false; };
   }, [categorySlug, lessonSlug]);
   const [searchQuery, setSearchQuery] = useState("");
   const [sidebarHidden, setSidebarHidden] = useState(false);
@@ -190,6 +248,102 @@ export default function LearnDashboard() {
  const [activeSubtopicId, setActiveSubtopicId] = useState<string>("");
  const [readingProgress, setReadingProgress] = useState(0);
 
+ useEffect(() => {
+   let active = true;
+   const loadPublishedTracks = async () => {
+     try {
+       const response = await httpRequest.get<{
+         success: boolean;
+         data: Array<{
+           _id: string;
+           slug?: string;
+           title: string;
+           modules: Array<{
+             _id: string;
+             title: string;
+             order?: number;
+             lesson?: {
+               _id: string;
+               title?: string;
+               slug?: string;
+               categorySlug?: string;
+               contentMarkdown?: string;
+               status?: string;
+             };
+           }>;
+         }>;
+       }>(`${url.replace(/\/$/, "")}/learn/courses`);
+       const customTracks = await Promise.all(response.data.data
+         .filter(course => course.slug && !allTrackData.some(track => track.slug === course.slug))
+         .map(async course => {
+           const sections = course.modules.map(module => {
+             const lesson = module.lesson;
+             if (!lesson?.slug || !lesson.categorySlug || lesson.status !== "published") {
+               const moduleSlug = `module-${generateSlug(module.title)}`;
+               const placeholder: LessonData = {
+                 type: "topic",
+                 id: `${course._id}:${module._id}`,
+                 slug: moduleSlug,
+                 categorySlug: course.slug!,
+                 title: module.title,
+                 category: module.title,
+                 duration: "5 min",
+                 readingTime: "5 min read",
+                 difficulty: "Beginner",
+                 order: module.order || 0,
+                 tags: [],
+                 rawMarkdown: "# Content coming soon\n\nThis module is being prepared.",
+                 subtopics: [],
+               };
+               return { sectionTitle: module.title, lessons: [placeholder] };
+             }
+             const lessonData: LessonData = {
+               type: "topic",
+               id: lesson._id,
+               slug: lesson.slug,
+               categorySlug: lesson.categorySlug,
+               title: lesson.title || module.title,
+               category: module.title,
+               duration: "5 min",
+               readingTime: "5 min read",
+               difficulty: "Beginner",
+               order: module.order || 0,
+               tags: [],
+               rawMarkdown: lesson.contentMarkdown || "",
+               subtopics: [],
+             };
+             return { sectionTitle: module.title, lessons: [lessonData] };
+           });
+           return {
+             trackId: course._id,
+             slug: course.slug!,
+             title: course.title,
+             sections: sections.filter((section): section is { sectionTitle: string; lessons: LessonData[] } => Boolean(section)),
+           };
+         }));
+       if (!active) return;
+       const tracks = [...allTrackData, ...customTracks];
+       const dynamicTrack = tracks.find(track =>
+         track.slug === categorySlug || track.trackId === categorySlug ||
+         track.sections.some(section => section.lessons.some(lesson => lesson.categorySlug === categorySlug && lesson.slug === lessonSlug))
+       );
+       if (dynamicTrack) {
+         const dynamicLesson = dynamicTrack.sections.flatMap(section => section.lessons)
+           .find(lesson => lesson.categorySlug === categorySlug && lesson.slug === lessonSlug)
+           || dynamicTrack.sections[0]?.lessons[0];
+         if (dynamicLesson) {
+           setActiveTrack(dynamicTrack);
+           setActiveLesson(dynamicLesson);
+         }
+       }
+     } catch (error) {
+       if (active) console.error("Unable to load published course content.", error);
+     }
+   };
+   void loadPublishedTracks();
+   return () => { active = false; };
+ }, [categorySlug, lessonSlug]);
+
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const isScrollingToHashRef = useRef<boolean>(false);
 
@@ -198,6 +352,15 @@ export default function LearnDashboard() {
   const currentIndex = activeLesson 
     ? allLessons.findIndex(l => l.id === activeLesson.id || (l.slug && l.slug === activeLesson.slug)) 
     : -1;
+  const navigationIndex = currentIndex >= 0
+    ? currentIndex
+    : activeLesson
+      ? allLessons.findIndex(lesson => lesson.slug === activeLesson.slug)
+      : -1;
+  const previousLesson = navigationIndex > 0 ? allLessons[navigationIndex - 1] : undefined;
+  const nextLesson = navigationIndex >= 0 && navigationIndex < allLessons.length - 1
+    ? allLessons[navigationIndex + 1]
+    : undefined;
 
   // Sync URL when activeLesson changes
   useEffect(() => {
@@ -363,62 +526,58 @@ export default function LearnDashboard() {
  };
 
  const goToNextLesson = () => {
-    if (currentIndex >= 0 && currentIndex < allLessons.length - 1) {
-      const nextLesson = allLessons[currentIndex + 1];
+    if (navigationIndex >= 0 && navigationIndex < allLessons.length - 1) {
+      const nextLesson = allLessons[navigationIndex + 1];
       if (isAuthenticated && !completedLessons[activeLesson.id]) {
         setCompletedLessons(prev => ({ ...prev, [activeLesson.id]: true }));
       }
       if (window.location.hash) {
         window.history.replaceState(null, "", window.location.pathname);
       }
-      setActiveLesson(nextLesson);
-      setActiveTab('tutorial');
-      window.scrollTo(0, 0);
-      if (scrollContainerRef.current) {
-        scrollContainerRef.current.scrollTo(0, 0);
-      }
-      navigate(`/learn/${nextLesson.categorySlug}/${nextLesson.slug}`);
+      window.location.assign(`/learn/${nextLesson.categorySlug}/${nextLesson.slug}`);
     }
   };
 
   const goToPrevLesson = () => {
-    if (currentIndex > 0) {
-      const prevLesson = allLessons[currentIndex - 1];
+    if (navigationIndex > 0) {
+      const prevLesson = allLessons[navigationIndex - 1];
       if (window.location.hash) {
         window.history.replaceState(null, "", window.location.pathname);
       }
-      setActiveLesson(prevLesson);
-      setActiveTab('tutorial');
-      window.scrollTo(0, 0);
-      if (scrollContainerRef.current) {
-        scrollContainerRef.current.scrollTo(0, 0);
-      }
-      navigate(`/learn/${prevLesson.categorySlug}/${prevLesson.slug}`);
+      window.location.assign(`/learn/${prevLesson.categorySlug}/${prevLesson.slug}`);
     }
   };
 
   const renderBottomNav = () => (
-    <div className="flex items-center justify-between font-sans mt-16 pt-8 border-t border-now-primary/20" style={{ fontFamily: '"Euclid Circular A", "Helvetica Neue", Helvetica, Arial, sans-serif' }}>
-      <button 
-        onClick={goToPrevLesson}
-        disabled={currentIndex <= 0}
-        className="flex items-center gap-2 text-[15px] font-normal text-[#001E2B] hover:text-now-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+    <div className="relative z-[60] flex items-center justify-between font-sans mt-16 pt-8 border-t border-now-primary/20" style={{ fontFamily: '"Euclid Circular A", "Helvetica Neue", Helvetica, Arial, sans-serif' }}>
+      <a
+        href={previousLesson ? `/learn/${previousLesson.categorySlug}/${previousLesson.slug}` : undefined}
+        aria-disabled={!previousLesson}
+        className={`group flex items-center gap-2 text-[15px] font-normal text-[#001E2B] hover:text-now-primary transition-colors ${previousLesson ? "cursor-pointer" : "pointer-events-none opacity-40"}`}
       >
-        <div className="w-8 h-8 rounded-full bg-now-primary text-white flex items-center justify-center shrink-0">
+        <div className="w-8 h-8 rounded-full bg-now-primary text-white flex items-center justify-center shrink-0 transition-colors group-hover:bg-[#E0484C]">
           <ChevronLeft className="w-4 h-4 text-white" />
         </div>
         Previous
-      </button>
-      <button 
-        onClick={goToNextLesson}
-        disabled={currentIndex >= allLessons.length - 1}
-        className="flex items-center gap-2 text-[15px] font-normal text-[#001E2B] hover:text-now-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+      </a>
+      <a
+        href={nextLesson ? `/learn/${nextLesson.categorySlug}/${nextLesson.slug}` : undefined}
+        aria-disabled={!nextLesson}
+        onClick={event => {
+          if (!nextLesson) {
+            event.preventDefault();
+            return;
+          }
+          event.preventDefault();
+          window.location.href = `/learn/${nextLesson.categorySlug}/${nextLesson.slug}`;
+        }}
+        className={`group flex items-center gap-2 text-[15px] font-normal text-[#001E2B] hover:text-now-primary transition-colors ${nextLesson ? "cursor-pointer" : "pointer-events-none opacity-40"}`}
       >
         Next
-        <div className="w-8 h-8 rounded-full bg-now-primary text-white flex items-center justify-center shrink-0">
+        <div className="w-8 h-8 rounded-full bg-now-primary text-white flex items-center justify-center shrink-0 transition-colors group-hover:bg-[#E0484C]">
           <IconNext className="w-4 h-4 text-white" />
         </div>
-      </button>
+      </a>
     </div>
   );
 
@@ -497,50 +656,6 @@ export default function LearnDashboard() {
           <Link to="/learn" className="h-full w-[48px] flex items-center justify-center bg-gray-50 hover:bg-gray-100 border-r border-gray-200 transition-colors shrink-0">
             <Home size={16} className="text-gray-500" />
           </Link>
-          <div className="relative">
-            <button 
-              onClick={() => setTrackDropdownOpen(prev => !prev)}
-              className="px-4 py-1.5 flex items-center gap-2 hover:bg-gray-100 rounded-md transition-colors text-[14px] md:text-[15px] font-bold text-now-primary whitespace-nowrap tracking-tight"
-            >
-              <span>{activeTrack.title}</span>
-              <ChevronDown size={14} className={`transition-transform duration-200 text-gray-500 ${trackDropdownOpen ? 'rotate-180' : ''}`} />
-            </button>
-            {trackDropdownOpen && (
-              <>
-                <div className="fixed inset-0 z-40" onClick={() => setTrackDropdownOpen(false)} />
-                <div className="absolute left-2 top-[100%] mt-1 w-80 bg-white rounded-xl shadow-2xl border border-gray-200 py-2 z-50 max-h-[80vh] overflow-y-auto">
-                  <div className="px-3 py-1.5 text-[11px] font-bold text-gray-400 uppercase tracking-wider border-b border-gray-100">
-                    Switch Course Track
-                  </div>
-                  {allTrackData.map(track => {
-                    const isCurrent = track.trackId === activeTrack.trackId;
-                    return (
-                      <button
-                        key={track.trackId}
-                        onClick={() => {
-                          setTrackDropdownOpen(false);
-                          setActiveTrack(track);
-                          const first = track.sections[0]?.lessons[0];
-                          if (first) {
-                            setActiveLesson(first);
-                            navigate(`/learn/${first.categorySlug}/${first.slug}`);
-                          }
-                        }}
-                        className={`w-full text-left px-3.5 py-2.5 text-[13px] flex items-center justify-between transition-colors ${
-                          isCurrent 
-                            ? 'bg-now-primary/10 text-now-primary font-bold' 
-                            : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900 font-medium'
-                        }`}
-                      >
-                        <span className="truncate">{track.title}</span>
-                        <span className="text-[11px] text-gray-400 ml-2 shrink-0">{track.sections.length} modules</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </>
-            )}
-          </div>
         </div>
   
         {/* Middle: Tabs Container */}
@@ -722,8 +837,8 @@ export default function LearnDashboard() {
         lessonData={labLessonForCurrentModule} 
         onPrev={goToPrevLesson}
         onNext={goToNextLesson}
-        hasPrev={currentIndex > 0}
-        hasNext={currentIndex < allLessons.length - 1}
+        hasPrev={navigationIndex > 0}
+        hasNext={navigationIndex >= 0 && navigationIndex < allLessons.length - 1}
       />
     ) : (
       <div className="flex flex-col items-center justify-center py-24 text-center">
@@ -742,10 +857,11 @@ export default function LearnDashboard() {
         {activeTab === 'tutorial' && (
           <>
             {activeLesson.videoUrl && (
-              <div className="w-full max-w-[1280px] mx-auto mb-8 rounded-2xl overflow-hidden shadow-lg border border-gray-200 bg-black aspect-video relative">
+              <div className="relative mx-auto mb-8 aspect-video w-full max-w-[1100px] overflow-hidden rounded-2xl border border-gray-200 bg-black shadow-lg">
                 <iframe 
                   src={activeLesson.videoUrl} 
                   className="absolute inset-0 w-full h-full"
+                  title={`${activeLesson.title} video`}
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
                 ></iframe>
@@ -755,15 +871,11 @@ export default function LearnDashboard() {
               content={contentToRender} 
               lessonData={activeLesson} 
               onPrev={goToPrevLesson}
-              onNext={() => {
-                if (isAuthenticated && !completedLessons[activeLesson.id]) {
-                  setCompletedLessons(prev => ({ ...prev, [activeLesson.id]: true }));
-                }
-                goToNextLesson();
-              }}
-              hasPrev={currentIndex > 0}
-              hasNext={currentIndex < allLessons.length - 1}
+              onNext={goToNextLesson}
+              hasPrev={navigationIndex > 0}
+              hasNext={navigationIndex >= 0 && navigationIndex < allLessons.length - 1}
             />
+            {renderBottomNav()}
           </>
         )}
       </>
@@ -823,18 +935,6 @@ export default function LearnDashboard() {
         {renderBottomNav()}
       </div>
     )}
-  </div>
-
-  {/* View Counter Badge */}
-  <div className="mt-8 flex justify-end">
-    <div className="flex items-center gap-2 bg-gray-50 border border-gray-100 rounded-md px-3 py-1.5 shadow-sm">
-      <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Page Views</span>
-      <img 
-        src={`https://api.visitorbadge.io/api/visitors?path=nowscripts.learn.${activeLesson.id}&countColor=%23FF5A5F`} 
-        alt="Views" 
-        className="h-[20px]" 
-      />
-    </div>
   </div>
 
  </motion.div>

@@ -1,5 +1,4 @@
-import React, { useEffect } from "react";
-import { useAppContext } from "../App";
+import React from "react";
 import { SEO } from "../components/SEO";
 import { DarkFooter } from "../components/landing/dark/DarkLandingComponents";
 import {
@@ -18,7 +17,7 @@ export default function LearnCatalog() {
         canonicalUrl="https://www.nowscripts.in/learn"
       />
       
-      <main className="flex-1 w-full relative z-0 pt-16">
+      <main className="flex-1 w-full relative z-0">
         {/* Hero with Search + Popular Training Cards (search state shared internally) */}
         <LearnHero />
         

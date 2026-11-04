@@ -35,7 +35,7 @@ if (isProduction) {
     ["SMTP_PORT", env.SMTP_PORT],
     ["SMTP_USER", env.SMTP_USER],
     ["SMTP_PASS", env.SMTP_PASS],
-    ["SMTP_FROM", env.SMTP_FROM],
+    ["SMTP_FROM", process.env.SMTP_FROM],
   ]
     .filter(([, value]) => !value)
     .map(([name]) => name);

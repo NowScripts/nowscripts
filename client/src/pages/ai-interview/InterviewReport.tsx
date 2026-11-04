@@ -29,7 +29,30 @@ export function InterviewReport({ session, onUpdate, onNew }: { session: Session
       transition={{ duration: 0.3, delay: 0.1 }}
     ><div className="flex items-start gap-3"><span aria-hidden="true" className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">✓</span><div><h2 className="text-2xl font-bold">Your practice report</h2><p className="mt-2">{session.moduleTitle} · {session.difficulty} · {session.duration} minutes</p><p className="mt-2 text-gray-600">{session.status === 'completed' ? `Completed · ${session.completion}` : `Preparing feedback · ${session.feedback.length} of ${session.questions.length} ready`}</p><p className="mt-3 text-sm text-gray-500">Independent practice feedback grounded in reviewed reference answers.</p></div></div></motion.section>
     {error && <div role="alert" className="rounded-md border border-amber-200 bg-amber-50 p-4"><p>{error} Your answers are saved; you do not need to repeat the interview.</p><button className={primary + ' mt-3'} aria-busy={busy} disabled={busy} onClick={next}>{busy ? 'Retrying…' : 'Retry feedback'}</button></div>}
-    {session.status === 'finalizing' && !error && <p role="status">{busy ? 'Reviewing your answer…' : 'Preparing the next answer…'}</p>}
+    {session.status === 'finalizing' && !error && <motion.section
+      role="status"
+      aria-live="polite"
+      className="relative overflow-hidden rounded-2xl border border-now-primary/20 bg-gradient-to-br from-white via-rose-50/40 to-slate-50 p-6 text-center shadow-sm sm:p-8"
+      initial={{ opacity: 0, scale: 0.98 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.3 }}
+    >
+      <div aria-hidden="true" className="absolute -right-12 -top-12 h-32 w-32 rounded-full bg-now-primary/10 blur-2xl" />
+      <div className="relative mx-auto flex max-w-lg flex-col items-center">
+        <div className="relative mb-5 flex h-16 w-16 items-center justify-center">
+          <span aria-hidden="true" className="absolute inset-0 animate-ping rounded-full bg-now-primary/20 motion-reduce:animate-none" />
+          <span aria-hidden="true" className="absolute inset-1 animate-pulse rounded-full border-4 border-now-primary/20 motion-reduce:animate-none" />
+          <span aria-hidden="true" className="relative h-8 w-8 animate-spin rounded-full border-4 border-now-primary/20 border-t-now-primary motion-reduce:animate-none" />
+        </div>
+        <h2 className="text-xl font-bold text-gray-950 sm:text-2xl">{busy ? 'Your score is being generated' : 'Your score is generating'}</h2>
+        <p className="mt-2 text-sm leading-relaxed text-gray-600 sm:text-base">Hang tight — we are reviewing your answers and preparing your personalized feedback.</p>
+        <div className="mt-4 flex items-center gap-1 text-sm font-medium text-now-primary" aria-hidden="true">
+          <span className="animate-bounce motion-reduce:animate-none">●</span>
+          <span className="animate-bounce [animation-delay:150ms] motion-reduce:animate-none">●</span>
+          <span className="animate-bounce [animation-delay:300ms] motion-reduce:animate-none">●</span>
+        </div>
+      </div>
+    </motion.section>}
     {session.questions.map((q, i) => {
       const answer = session.answers.find(a => a.questionId === q.questionId);
       const draft = session.draft?.questionId === q.questionId ? session.draft.text : '';

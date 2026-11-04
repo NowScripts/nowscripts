@@ -423,8 +423,10 @@ export const forgotPassword = asyncHandler(async (req, res, next) => {
 });
 
 export const verifyOTP = asyncHandler(async (req, res, next) => {
-  const { email, otp } = req.body;
+  const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
+  const otp = typeof req.body?.otp === "string" ? req.body.otp.trim() : "";
 
+  if (!email || !/^\d{6}$/.test(otp)) throw new ServerError(400, "Enter the 6-digit verification code.");
   const resetRecord = await PasswordReset.findOne({ email });
   if (!resetRecord) throw new ServerError(400, "OTP expired or invalid");
 
@@ -443,7 +445,9 @@ export const verifyOTP = asyncHandler(async (req, res, next) => {
 });
 
 export const resetPassword = asyncHandler(async (req, res, next) => {
-  const { email, otp, password } = req.body;
+  const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
+  const otp = typeof req.body?.otp === "string" ? req.body.otp.trim() : "";
+  const password = req.body?.password;
 
   const resetRecord = await PasswordReset.findOne({ email, otp });
   if (!resetRecord) throw new ServerError(400, "Invalid or expired request");

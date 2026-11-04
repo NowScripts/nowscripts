@@ -5,6 +5,7 @@ import Course from "../models/course";
 import Lesson from "../models/lesson";
 import Roadmap from "../models/roadmap";
 import InterviewPrepProgress from "../models/interviewPrepProgress";
+import { InterviewSession } from "../models/AIInterview";
 import Certificate from "../models/certificate";
 import ActivityLog from "../models/activity_log";
 import Newsletter from "../models/newsletter";
@@ -191,4 +192,76 @@ export const getRecentUsers = asyncHandler(async (req, res, next) => {
     .limit(limit).lean();
 
   res.json({ users: users.map(user => ({ ...user, avatar: avatarUrl(req.get("host"), user) })) });
+});
+
+// GET /api/admin/interviews
+export const getInterviewResults = asyncHandler(async (req, res, next) => {
+  const requestedLimit = Number(req.query.limit || 50);
+  const requestedOffset = Number(req.query.offset || 0);
+  const limit = Number.isSafeInteger(requestedLimit) ? Math.min(Math.max(requestedLimit, 1), 100) : 50;
+  const offset = Number.isSafeInteger(requestedOffset) ? Math.max(requestedOffset, 0) : 0;
+
+  const [sessions, total] = await Promise.all([
+    InterviewSession.find({ status: "completed" })
+      .sort({ updatedAt: -1 })
+      .skip(offset)
+      .limit(limit)
+      .lean(),
+    InterviewSession.countDocuments({ status: "completed" }),
+  ]);
+
+  const userIds = [...new Set(sessions.map(session => session.userId))];
+  const users = await User.find({ _id: { $in: userIds } })
+    .select("name username email")
+    .lean();
+  const usersById = new Map(users.map(user => [String(user._id), user]));
+
+  const results = sessions.map(session => {
+    const feedback = session.feedback || [];
+    const scores = feedback
+      .map(item => item.text?.match(/\bScore:\s*(\d+)\s*\/\s*100\b/i)?.[1])
+      .filter((score): score is string => Boolean(score))
+      .map(Number);
+    const score = scores.length ? Math.round(scores.reduce((sum, value) => sum + value, 0) / scores.length) : null;
+    const user = usersById.get(session.userId);
+
+    return {
+      id: String(session._id),
+      student: user ? {
+        id: String(user._id),
+        name: user.name,
+        username: user.username,
+        email: user.email,
+      } : {
+        id: session.userId,
+        name: "Unknown student",
+        username: undefined,
+        email: undefined,
+      },
+      moduleId: session.moduleId,
+      moduleTitle: session.moduleTitle,
+      difficulty: session.difficulty,
+      duration: session.duration,
+      status: session.status,
+      completion: session.completion,
+      score,
+      questionCount: session.questions.length,
+      answeredCount: session.answers.filter(answer => !answer.skipped && answer.text?.trim()).length,
+      startedAt: session.createdAt,
+      completedAt: session.updatedAt,
+      questions: session.questions.map(question => {
+        const answer = session.answers.find(item => item.questionId === question.questionId);
+        const review = feedback.find(item => item.questionId === question.questionId);
+        return {
+          questionId: question.questionId,
+          question: question.question,
+          answer: answer?.skipped ? "Not answered" : answer?.text || "Not answered",
+          feedback: review?.text || "Feedback unavailable",
+          feedbackStatus: review?.status || "unavailable",
+        };
+      }),
+    };
+  });
+
+  res.json({ results, total, hasMore: offset + results.length < total });
 });

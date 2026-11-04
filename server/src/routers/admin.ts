@@ -8,12 +8,14 @@ import {
   getActivityLogs
 } from "../controllers/admin.controller";
 import authGuard, { adminGuard, superAdminGuard } from "../middlewares/auth";
+import adminContentRouter from "./adminContent";
 
 const router = express.Router();
 
 // All admin routes require authentication and admin privileges
 router.use(authGuard);
 router.use(adminGuard);
+router.use("/content", adminContentRouter);
 
 // Admin Routes
 router.get("/users", getUsers);
@@ -29,6 +31,7 @@ import {
   getActivity,
   getRevenue,
   getRecentUsers,
+  getInterviewResults,
 } from "../controllers/admin.analytics.controller";
 
 // Admin Analytics Routes
@@ -40,6 +43,7 @@ router.get("/system-health", getSystemHealth);
 router.get("/activity", getActivity);
 router.get("/revenue", getRevenue);
 router.get("/recent-users", getRecentUsers);
+router.get("/interviews", getInterviewResults);
 
 // Super Admin Routes
 router.delete("/users/:userId", superAdminGuard, deleteUser);

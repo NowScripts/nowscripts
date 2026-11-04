@@ -229,31 +229,6 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, les
       </Markdown>
       </div>
 
-      {/* Navigation Controls (Bottom) */}
-      {lessonData && theme && (
-        <div className="flex items-center justify-between font-sans mt-16 pt-8 border-t border-now-primary/20" style={{ fontFamily: '"Euclid Circular A", "Helvetica Neue", Helvetica, Arial, sans-serif' }}>
-          <button 
-            onClick={onPrev}
-            disabled={!hasPrev}
-            className="flex items-center gap-2 text-[15px] font-normal text-[#001E2B] hover:text-now-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-          >
-            <div className="w-8 h-8 rounded-full bg-now-primary text-white flex items-center justify-center shrink-0">
-              <ChevronLeft className="w-4 h-4 text-white" />
-            </div>
-            Previous
-          </button>
-          <button 
-            onClick={onNext}
-            disabled={!hasNext}
-            className="flex items-center gap-2 text-[15px] font-normal text-[#001E2B] hover:text-now-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-          >
-            Next
-            <div className="w-8 h-8 rounded-full bg-now-primary text-white flex items-center justify-center shrink-0">
-              <ChevronRight className="w-4 h-4 text-white" />
-            </div>
-          </button>
-        </div>
-      )}
     </div>
   );
 };

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link, useLocation, Outlet } from "react-router-dom";
 import { 
-  LayoutDashboard, Users, Activity, BarChart2, BookOpen, Target, 
+  LayoutDashboard, Users, Activity, BarChart2, BookOpen, Target, ClipboardList, Ticket,
   Mail, MessageSquare, Award, Briefcase, DollarSign, Settings,
   Menu, X, Server, Shield, Bot
 } from "lucide-react";
@@ -24,8 +24,10 @@ const ADMIN_NAVIGATION = [
   {
     category: "Content",
     items: [
-      { name: "Learning", href: "/admin/learning", icon: BookOpen },
+      { name: "Content Studio", href: "/admin/learning", icon: BookOpen },
       { name: "Interview Prep", href: "/admin/interviews", icon: Target },
+      { name: "Interview Vouchers", href: "/admin/interview-vouchers", icon: Ticket },
+      { name: "Interviews Data", href: "/admin/interviews-data", icon: ClipboardList },
       { name: "Newsletter", href: "/admin/newsletter", icon: Mail },
       { name: "Certificates", href: "/admin/certificates", icon: Award },
     ]
@@ -94,7 +96,7 @@ export default function AdminLayout({ notificationsCount = 0 }: { notificationsC
                   </div>
                   <div className="space-y-1">
                     {group.items.map((item) => {
-                      const isActive = location.pathname.startsWith(item.href);
+                      const isActive = location.pathname === item.href || location.pathname.startsWith(`${item.href}/`);
                       const Icon = item.icon;
                       return (
                         <Link

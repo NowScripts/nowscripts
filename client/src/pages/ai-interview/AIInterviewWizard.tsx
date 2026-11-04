@@ -102,10 +102,26 @@ export function AIInterviewWizard() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}
           transition={{ duration: 0.25 }}
-          className="mb-4 flex items-center gap-3 rounded-xl border border-now-primary/20 bg-white p-4 text-sm font-semibold text-gray-700 shadow-sm motion-reduce:transition-none"
+          className="mb-4 overflow-hidden rounded-xl border border-now-primary/20 bg-white text-sm text-gray-700 shadow-sm motion-reduce:transition-none"
         >
-          <span aria-hidden="true" className="h-5 w-5 animate-spin rounded-full border-2 border-now-primary/20 border-t-now-primary motion-reduce:animate-none" />
-          <span>Preparing your interview… Your timer starts when the first question is ready.</span>
+          <div className="flex flex-col sm:flex-row sm:items-stretch">
+            <div className="relative h-40 shrink-0 overflow-hidden sm:h-auto sm:w-56">
+              <img
+                src="/images/developer_hero_bg.png"
+                alt="Candidate preparing for a technical interview"
+                className="h-full w-full object-cover"
+              />
+              <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-gray-950/45 to-transparent sm:bg-gradient-to-r" />
+              <span aria-hidden="true" className="absolute bottom-3 left-3 h-6 w-6 animate-spin rounded-full border-2 border-white/40 border-t-white motion-reduce:animate-none" />
+            </div>
+            <div className="flex items-center gap-3 p-4 sm:p-5">
+              <span aria-hidden="true" className="h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-now-primary/20 border-t-now-primary motion-reduce:animate-none" />
+              <div>
+                <p className="font-semibold text-gray-800">Preparing your interview…</p>
+                <p className="mt-1 text-sm font-normal text-gray-600">Your timer starts when the first question is ready.</p>
+              </div>
+            </div>
+          </div>
         </motion.div>}
       </AnimatePresence>
       {loading ? <p role="status">Loading saved interviews… A cold server may take a moment.</p> : session?.status === 'in_progress' ? <LiveInterview key={session.id} session={session} media={media} onUpdate={setSession} /> : session && ['finalizing', 'completed'].includes(session.status) ? <InterviewReport session={session} onUpdate={setSession} onNew={() => { setSession(null); requestId.current = crypto.randomUUID(); load(); }} /> : session?.status === 'ready' ? <section className="min-w-0 space-y-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6"><h2 className="text-xl font-bold">Your questions are ready</h2><p className="leading-relaxed text-gray-700">{session.moduleTitle} · {session.difficulty} · {session.duration} minutes. Your timer has not started.</p><div className="pt-1"><DeviceSetup media={media} /></div><div className="sticky bottom-3 z-10 -mx-1 flex flex-col gap-3 border-t border-gray-200 bg-white/95 px-1 pt-4 backdrop-blur sm:static sm:mx-0 sm:flex-row sm:border-0 sm:bg-transparent sm:px-0 sm:pt-0 sm:backdrop-blur-0"><button className={primary + ' w-full sm:w-auto'} aria-busy={busy} disabled={busy || !media.camera} onClick={() => start()}>{busy ? 'Starting interview…' : 'Start prepared interview'}</button><button className={button + ' w-full sm:w-auto'} disabled={busy} onClick={cancel}>{busy ? 'Cancelling…' : 'Cancel setup'}</button></div></section> : eligibility && !eligibility.allowed ? <DailyInterviewLimit eligibility={eligibility} user={user} onChanged={() => void load()} onRedeemed={() => setVoucherNotice('Voucher redeemed successfully. Your additional interview is ready.')} /> : <section className="min-w-0 rounded-2xl border border-gray-200 bg-white p-3 shadow-sm sm:p-5"><InterviewSetup modules={modules} evaluatorReady={evaluatorReady} media={media} onNext={start} busy={busy} /></section>}

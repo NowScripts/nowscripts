@@ -10,6 +10,11 @@ const lessonSchema = new Schema({
     type: String,
     required: true,
   },
+  title: String,
+  slug: { type: String, index: true },
+  categorySlug: { type: String, index: true },
+  status: { type: String, enum: ["draft", "published"], default: "draft", index: true },
+  publishedAt: Date,
   codeExamples: [{
     title: String,
     code: String,
@@ -24,5 +29,7 @@ const lessonSchema = new Schema({
 type lessonSchemaInferType = InferSchemaType<typeof lessonSchema>;
 
 lessonSchema.index({ moduleId: 1 });
+lessonSchema.index({ moduleId: 1, slug: 1 }, { unique: true, sparse: true });
+lessonSchema.index({ categorySlug: 1, slug: 1, status: 1 });
 
 export default model<lessonSchemaInferType>("lessons", lessonSchema);

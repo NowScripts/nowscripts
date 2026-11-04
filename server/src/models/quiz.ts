@@ -6,6 +6,9 @@ const quizSchema = new Schema({
     ref: "modules",
     required: true,
   },
+  title: String,
+  status: { type: String, enum: ["draft", "published"], default: "draft", index: true },
+  publishedAt: Date,
   questions: [{
     questionText: { type: String, required: true },
     options: [{ type: String, required: true }],

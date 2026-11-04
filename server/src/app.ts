@@ -12,6 +12,7 @@ import learnRouter from "./routers/learn";
 import roadmapRouter from "./routes/roadmapRoutes";
 import aiRoutes from "./routes/aiRoutes";
 import interviewPdfImport from "./routes/interviewPdfImport";
+import interviewUploadFile from "./routes/interviewUploadFile";
 import newsletterRouter from "./routes/newsletterRoutes";
 import certificateRouter from "./routes/certificateRoutes";
 import interviewPrepProgressRouter from "./routes/interviewPrepProgressRoutes";
@@ -88,6 +89,7 @@ app.use(compression());
 app.use(performanceMonitor);
 // Authenticate before reading PDF bytes; never run binary data through JSON sanitizers.
 app.use('/api/ai/interview/bank/import-pdf', interviewPdfImport);
+app.use('/api/ai/interview/uploads/file', interviewUploadFile);
 app.use('/api/ai/interview', express.json({ limit: '180kb' }));
 app.use(express.json({ limit: "50mb" }));
 app.use(express.urlencoded({ limit: "50mb", extended: true }));
