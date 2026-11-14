@@ -10,7 +10,7 @@
  * service-account credential.
  */
 
-const GOOGLE_CLIENT_ID_PATTERN = /^\d{6,}-[a-z0-9_-]+\.apps\.googleusercontent\.com$/i;
+const GOOGLE_CLIENT_ID_PATTERN = /^\d{6,}-[a-z0-9_-]{16,}\.apps\.googleusercontent\.com$/i;
 
 /** Values that indicate the variable was never replaced by a real client ID. */
 const PLACEHOLDER_VALUES = new Set([

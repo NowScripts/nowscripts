@@ -48,5 +48,6 @@ type userSchemaInferType = InferSchemaType<typeof userSchema>;
 userSchema.index({ userId: 1 });
 userSchema.index({ tags: 1 });
 userSchema.index({ createdAt: -1 });
+userSchema.index({ postType: 1, createdAt: -1 });
 
 export default model<userSchemaInferType>("posts", userSchema);

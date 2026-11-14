@@ -3,6 +3,7 @@ import {
   Calendar, 
   Eye, 
   ArrowLeft, 
+  ArrowRight,
   Clock, 
   BookOpen, 
   CheckCircle2, 
@@ -2904,8 +2905,539 @@ const BLOG_DATA: Record<string, BlogPost> = {
   }
 };
 
+export function OndaroBlogDetailView({ slug }: { slug?: string }) {
+  const [subscribed, setSubscribed] = React.useState(false);
+
+  // Look up post or default to Fortified Quarterly Issue #7
+  const defaultSlug = 'fortified-quarterly-issue-7';
+  const post = ONDARO_POSTS_INFO[slug || defaultSlug] || {
+    title: 'Fortified Quarterly Issue #7: Modernizing Public Health and Safety for Greater Readiness',
+    tags: ['Blog', 'Public Sector'],
+    date: 'Oct 5, 2026',
+    issueSubtitle: 'MAGAZINE ISSUE #7',
+    coverImage: '/fortified-quarterly-nowscripts.png',
+    p1: 'Public safety has always depended on one quiet assumption: when agencies show up to help each other, the people, data, and systems behind them will hold. That assumption is under pressure. Qualification records still live on paper. Veteran staff are retiring faster than agencies can replace them. Critical services run on tools that were never built to work together.',
+    p2: 'Modernizing Public Health and Safety for Greater Readiness looks at how agencies can replace that assumption with something they can actually verify. The contributors cover wildfire lines, transportation networks, and workers\' comp programs, and show how connected platforms and well-governed AI help public sector teams act with confidence. Inside this issue, you\'ll find:',
+    bulletItems: [
+      'A cover story from Ondaro Sr. Account Executive Matt Gramlet on the trust gap between agencies, and what CAL FIRE’s move to digital qualification records shows about closing it',
+      'James Haslam on why a retiring workforce may be a bigger public safety risk than crumbling roads, and what agencies should prioritize over the next 24 months',
+      'An expert Q&A with Ondaro Senior Architects Crystal Gallivan and Ty Higley on moving workers’ comp case management onto a single connected record while keeping human sign-off where it matters',
+      'A ServiceNow perspective from Steve Makoni on phased migration, listening to frontline workers, and the one question every CIO should ask a partner before signing'
+    ],
+    closing: 'At its heart, this issue is about people more than technology. It asks whether the people keeping communities safe can trust the information in front of them when it counts, and whether the systems behind them were built to extend that trust beyond their own walls.'
+  };
+
+  return (
+    <div className="bg-white min-h-screen text-[#171A1E] font-sans selection:bg-slate-900 selection:text-white">
+      <SEO 
+        title={`${post.title} | NowScripts Blog`}
+        description={post.p1}
+        canonicalUrl={`https://www.nowscripts.in/blogs/${slug || defaultSlug}`}
+      />
+
+      {/* =========================================================================
+          HERO / TITLE AREA (Soft Mint Green Background: #E8F5E9 fading into off-white)
+          ========================================================================= */}
+      <section className="bg-gradient-to-b from-[#E8F5E9] via-[#E8F5E9]/80 to-[#FAF9F6] pt-10 sm:pt-14 pb-14 sm:pb-20 border-b border-[#DCECDC]">
+        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
+          
+          {/* Back Navigation & Breadcrumb */}
+          <div className="mb-6 sm:mb-8">
+            <Link 
+              to="/blogs" 
+              className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-gray-700 hover:text-black transition-colors group"
+            >
+              <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
+              <span>Back to all articles</span>
+            </Link>
+          </div>
+
+          {/* Tags */}
+          <div className="flex items-center gap-2 mb-3">
+            {post.tags.map((tag, idx) => (
+              <span 
+                key={idx} 
+                className="bg-[#171A1E] text-white text-[11px] sm:text-xs font-semibold px-3 py-1 rounded"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+
+          {/* Date */}
+          <p className="text-xs sm:text-sm text-gray-600 font-medium mb-4">
+            {post.date}
+          </p>
+
+          {/* Title - Large, bold, black serif title */}
+          <h1 className="text-3xl sm:text-4xl lg:text-[44px] font-serif font-bold text-[#171A1E] tracking-tight leading-[1.2] max-w-4xl">
+            {post.title}
+          </h1>
+
+        </div>
+      </section>
+
+      {/* =========================================================================
+          MAIN CONTENT SECTION (White Background)
+          ========================================================================= */}
+      <main className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+        
+        {/* Top Two-Column Layout (Matching Reference: 16:9 Feature Image + Contact Box) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-stretch mb-14 sm:mb-18">
+          
+          {/* Left Column (Feature Magazine Image - 16:9 ratio, approx 66% width) */}
+          <div className="lg:col-span-8 rounded-2xl overflow-hidden shadow-xs border border-amber-200/60 bg-[#FFBB72] flex items-center justify-center">
+            <img 
+              src={post.coverImage || '/fortified-quarterly-nowscripts.png'} 
+              alt={post.title}
+              className="w-full h-full object-cover rounded-2xl"
+            />
+          </div>
+
+          {/* Right Column (Contact Box - approx 33% width, matching typography & styling) */}
+          <div className="lg:col-span-4 bg-[#FFECA0] rounded-2xl p-6 sm:p-7 md:p-8 flex flex-col justify-between relative overflow-hidden shadow-xs border border-amber-300/40">
+            {/* White Hand-drawn Doodle Swirl in Bottom Right */}
+            <svg
+              className="absolute -bottom-2 -right-2 w-32 h-32 pointer-events-none text-white/80"
+              viewBox="0 0 140 140"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M 125 10 C 90 5, 95 50, 110 65 C 122 76, 130 60, 118 42 C 102 18, 55 35, 60 85 C 64 110, 92 118, 100 125" />
+              <path d="M 86 123 L 100 125 L 96 110" />
+            </svg>
+
+            <div className="relative z-10">
+              <h3 className="text-xl sm:text-2xl font-bold text-[#171A1E] leading-snug mb-5 font-sans">
+                We’re with you for what comes next
+              </h3>
+              
+              <div className="space-y-4 text-xs sm:text-[13px] md:text-sm text-[#2D3139] leading-relaxed font-sans">
+                <p>
+                  You’re working in a rapidly shifting environment.
+                </p>
+                <p>
+                  Global dynamics, AI advancements, heavy competition—the only certainty is change.
+                </p>
+                <p>
+                  We get it. And we’re here to help you harness the full potential of ServiceNow to simplify transformation.
+                </p>
+                <p className="font-semibold text-[#171A1E]">
+                  Let’s navigate the future together.
+                </p>
+              </div>
+            </div>
+
+            <div className="relative z-10 pt-6">
+              <Link
+                to="/collaborate"
+                className="inline-flex items-center gap-2 bg-[#171A1E] hover:bg-black text-white px-5 py-2.5 rounded text-xs sm:text-sm font-semibold transition-all hover:gap-3 shadow-xs"
+              >
+                <span>Contact Us</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
+
+        </div>
+
+        {/* =========================================================================
+            ARTICLE BODY (Clean Left-Aligned Paragraphs)
+            ========================================================================= */}
+        <article className="max-w-4xl mx-auto mb-16 sm:mb-20">
+          
+          {/* Opening Paragraph */}
+          <p className="text-base sm:text-lg text-[#171A1E]/90 leading-relaxed font-normal mb-6">
+            {post.p1}
+          </p>
+
+          {/* Second Paragraph */}
+          <p className="text-base sm:text-lg text-[#171A1E]/90 leading-relaxed font-normal mb-8">
+            {post.p2}
+          </p>
+
+          {/* Bullet List of 4 Key Stories / Contributors */}
+          <div className="bg-[#FAF9F6] border border-[#EAE6DF] rounded-2xl p-6 sm:p-8 mb-8 space-y-4 shadow-2xs">
+            {post.bulletItems?.map((bullet, idx) => (
+              <div key={idx} className="flex items-start gap-3">
+                <span className="w-2 h-2 rounded-full bg-[#171A1E] mt-2.5 shrink-0" />
+                <p className="text-sm sm:text-base text-gray-800 leading-relaxed font-normal">
+                  {bullet}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          {/* Closing Paragraph */}
+          <p className="text-base sm:text-lg text-[#171A1E] leading-relaxed font-medium italic border-l-4 border-slate-900 pl-4 py-1">
+            "{post.closing}"
+          </p>
+
+        </article>
+
+        {/* =========================================================================
+            SUBSCRIBE SECTION (Centered, Light Background with Green Accent)
+            ========================================================================= */}
+        <section className="bg-[#F8F6F1] border border-[#EAE6DE] rounded-2xl p-6 sm:p-12 mb-18 sm:mb-24 relative overflow-hidden shadow-2xs">
+          {/* Decorative soft green dotted ring behind magazine */}
+          <div 
+            className="absolute -left-12 -top-12 w-64 h-64 rounded-full opacity-25 pointer-events-none"
+            style={{
+              backgroundImage: 'radial-gradient(#10B981 2px, transparent 2px)',
+              backgroundSize: '12px 12px'
+            }}
+          />
+
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center relative z-10">
+            
+            {/* Left: Magazine Thumbnail */}
+            <div className="md:col-span-4 flex justify-center">
+              <div className="w-36 sm:w-44 aspect-[3/4] bg-slate-900 rounded-xl overflow-hidden shadow-xl border-4 border-white transform -rotate-2 hover:rotate-0 transition-transform">
+                <img 
+                  src="https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=400&q=80" 
+                  alt="Fortified Magazine Preview"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </div>
+
+            {/* Right: Copy & Button */}
+            <div className="md:col-span-8 text-center md:text-left">
+              <h3 className="text-2xl sm:text-3xl font-serif font-bold text-[#171A1E] tracking-tight mb-2">
+                Subscribe to receive Fortified Quarterly
+              </h3>
+              <p className="text-sm sm:text-base text-gray-600 mb-6 max-w-xl">
+                Get full digital editions, executive technical insights, and ServiceNow architecture breakdowns delivered straight to your inbox every quarter.
+              </p>
+
+              {subscribed ? (
+                <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-emerald-50 text-emerald-800 text-sm font-semibold border border-emerald-200">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                  <span>Thank you for subscribing to Fortified Quarterly!</span>
+                </div>
+              ) : (
+                <button
+                  onClick={() => setSubscribed(true)}
+                  className="inline-flex items-center gap-2 bg-[#171A1E] hover:bg-black text-white px-6 py-3 rounded-lg text-sm font-semibold transition-all shadow-xs cursor-pointer"
+                >
+                  <span>Subscribe Now</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+
+          </div>
+        </section>
+
+        {/* =========================================================================
+            RECOMMENDED ARTICLES SECTION (3-Column Grid)
+            ========================================================================= */}
+        <section className="mb-8">
+          <div className="flex items-center justify-between mb-8 pb-4 border-b border-[#EAE6DE]">
+            <h3 className="text-2xl sm:text-3xl font-serif font-bold text-[#171A1E] tracking-tight">
+              Recommended Articles
+            </h3>
+            <Link 
+              to="/blogs" 
+              className="text-xs sm:text-sm font-semibold text-[#171A1E] hover:underline flex items-center gap-1 group"
+            >
+              <span>View all</span>
+              <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 items-stretch">
+            
+            {/* Card 1 */}
+            <article className="bg-white rounded-xl sm:rounded-2xl overflow-hidden shadow-[0_4px_20px_rgba(0,0,0,0.03)] border border-[#E8E4DD] flex flex-col justify-between transition-all hover:shadow-[0_8px_30px_rgba(0,0,0,0.08)] group">
+              <div>
+                <div className="relative aspect-[16/9] w-full overflow-hidden bg-stone-100">
+                  <img 
+                    src="https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=800&q=80" 
+                    alt="Why Law Firms Choose Ondaro as Their ServiceNow Partner" 
+                    className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                  />
+                  <div className="absolute bottom-3 right-3 flex items-center gap-1 flex-wrap z-10">
+                    <span className="bg-[#171A1E]/90 text-white text-[10px] font-semibold px-2 py-0.5 rounded">STRATEGY</span>
+                    <span className="bg-[#171A1E]/90 text-white text-[10px] font-semibold px-2 py-0.5 rounded">BLOG</span>
+                    <span className="bg-[#171A1E]/90 text-white text-[10px] font-semibold px-2 py-0.5 rounded">AI</span>
+                  </div>
+                </div>
+                <div className="p-6">
+                  <h4 className="text-lg sm:text-[20px] font-serif font-medium text-[#171A1E] leading-snug tracking-tight">
+                    Why Law Firms Choose Ondaro as Their ServiceNow Partner
+                  </h4>
+                </div>
+              </div>
+              <div className="p-6 pt-0">
+                <Link
+                  to="/blogs/why-law-firms-choose-servicenow-partner"
+                  className="inline-flex items-center gap-2 bg-[#171A1E] hover:bg-black text-white text-xs sm:text-sm font-semibold rounded-lg px-4 py-2.5 transition-all group-hover:gap-3"
+                >
+                  <span>Learn more</span>
+                  <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                </Link>
+              </div>
+            </article>
+
+            {/* Card 2 */}
+            <article className="bg-white rounded-xl sm:rounded-2xl overflow-hidden shadow-[0_4px_20px_rgba(0,0,0,0.03)] border border-[#E8E4DD] flex flex-col justify-between transition-all hover:shadow-[0_8px_30px_rgba(0,0,0,0.08)] group">
+              <div>
+                <div className="relative aspect-[16/9] w-full overflow-hidden bg-stone-100">
+                  <img 
+                    src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=800&q=80" 
+                    alt="Healthcare Runs on People. Your Systems Should Too." 
+                    className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                  />
+                  <div className="absolute bottom-3 right-3 flex items-center gap-1 flex-wrap z-10">
+                    <span className="bg-[#171A1E]/90 text-white text-[10px] font-semibold px-2 py-0.5 rounded">CRM</span>
+                  </div>
+                </div>
+                <div className="p-6">
+                  <h4 className="text-lg sm:text-[20px] font-serif font-medium text-[#171A1E] leading-snug tracking-tight">
+                    Healthcare Runs on People. Your Systems Should Too.
+                  </h4>
+                </div>
+              </div>
+              <div className="p-6 pt-0">
+                <Link
+                  to="/blogs/healthcare-systems-servicenow"
+                  className="inline-flex items-center gap-2 bg-[#171A1E] hover:bg-black text-white text-xs sm:text-sm font-semibold rounded-lg px-4 py-2.5 transition-all group-hover:gap-3"
+                >
+                  <span>Learn more</span>
+                  <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                </Link>
+              </div>
+            </article>
+
+            {/* Card 3 */}
+            <article className="bg-white rounded-xl sm:rounded-2xl overflow-hidden shadow-[0_4px_20px_rgba(0,0,0,0.03)] border border-[#E8E4DD] flex flex-col justify-between transition-all hover:shadow-[0_8px_30px_rgba(0,0,0,0.08)] group">
+              <div>
+                <div className="relative aspect-[16/9] w-full overflow-hidden bg-stone-100">
+                  <img 
+                    src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=800&q=80" 
+                    alt="CRM is a resolution problem, not a ticketing problem" 
+                    className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                  />
+                  <div className="absolute bottom-3 right-3 flex items-center gap-1 flex-wrap z-10">
+                    <span className="bg-[#171A1E]/90 text-white text-[10px] font-semibold px-2 py-0.5 rounded">BLOG</span>
+                    <span className="bg-[#171A1E]/90 text-white text-[10px] font-semibold px-2 py-0.5 rounded">CRM</span>
+                  </div>
+                </div>
+                <div className="p-6">
+                  <h4 className="text-lg sm:text-[20px] font-serif font-medium text-[#171A1E] leading-snug tracking-tight">
+                    CRM is a resolution problem, not a ticketing problem
+                  </h4>
+                </div>
+              </div>
+              <div className="p-6 pt-0">
+                <Link
+                  to="/blogs/crm-resolution-not-ticketing"
+                  className="inline-flex items-center gap-2 bg-[#171A1E] hover:bg-black text-white text-xs sm:text-sm font-semibold rounded-lg px-4 py-2.5 transition-all group-hover:gap-3"
+                >
+                  <span>Learn more</span>
+                  <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                </Link>
+              </div>
+            </article>
+
+          </div>
+        </section>
+
+      </main>
+
+      {/* Platform Dark Footer */}
+      <DarkFooterSimple />
+    </div>
+  );
+}
+
+const ONDARO_POSTS_INFO: Record<string, {
+  title: string;
+  tags: string[];
+  date: string;
+  issueSubtitle?: string;
+  coverImage?: string;
+  p1: string;
+  p2: string;
+  bulletItems: string[];
+  closing: string;
+}> = {
+  'fortified-quarterly-issue-7': {
+    title: 'Fortified Quarterly Issue #7: Modernizing Public Health and Safety for Greater Readiness',
+    tags: ['Blog', 'Public Sector'],
+    date: 'Oct 5, 2026',
+    issueSubtitle: 'MAGAZINE ISSUE #7',
+    coverImage: '/fortified-quarterly-nowscripts.png',
+    p1: 'Public safety has always depended on one quiet assumption: when agencies show up to help each other, the people, data, and systems behind them will hold. That assumption is under pressure. Qualification records still live on paper. Veteran staff are retiring faster than agencies can replace them. Critical services run on tools that were never built to work together.',
+    p2: 'Modernizing Public Health and Safety for Greater Readiness looks at how agencies can replace that assumption with something they can actually verify. The contributors cover wildfire lines, transportation networks, and workers\' comp programs, and show how connected platforms and well-governed AI help public sector teams act with confidence. Inside this issue, you\'ll find:',
+    bulletItems: [
+      'A cover story from Ondaro Sr. Account Executive Matt Gramlet on the trust gap between agencies, and what CAL FIRE’s move to digital qualification records shows about closing it',
+      'James Haslam on why a retiring workforce may be a bigger public safety risk than crumbling roads, and what agencies should prioritize over the next 24 months',
+      'An expert Q&A with Ondaro Senior Architects Crystal Gallivan and Ty Higley on moving workers’ comp case management onto a single connected record while keeping human sign-off where it matters',
+      'A ServiceNow perspective from Steve Makoni on phased migration, listening to frontline workers, and the one question every CIO should ask a partner before signing'
+    ],
+    closing: 'At its heart, this issue is about people more than technology. It asks whether the people keeping communities safe can trust the information in front of them when it counts, and whether the systems behind them were built to extend that trust beyond their own walls.'
+  },
+  'why-law-firms-choose-servicenow-partner': {
+    title: 'Why Law Firms Choose Ondaro as Their ServiceNow Partner',
+    tags: ['Strategy', 'Blog', 'AI'],
+    date: 'Oct 12, 2026',
+    issueSubtitle: 'STRATEGY BRIEFING',
+    coverImage: 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=800&q=80',
+    p1: 'The legal services landscape is undergoing unprecedented transformation. As enterprise clients demand faster response times, greater pricing transparency, and ironclad information security, law firms are turning to ServiceNow to modernize practice management, automate contract review, and streamline legal intake.',
+    p2: 'In this strategic review, we explore why premier legal enterprises choose specialized partner architects over generalist integrators. Key operational insights include:',
+    bulletItems: [
+      'Architecting secure, multi-tenant matter management and ethical walls on the ServiceNow Now Platform',
+      'Eliminating billable hour leakages with automated intake workflows and document assembly triggers',
+      'Deploying safe, governed Generative AI agents to triage inbound client inquiries without exposing sensitive matter data',
+      'Integrating ServiceNow seamlessly with core document management systems like iManage and NetDocuments'
+    ],
+    closing: 'For modern law firms, operational excellence is no longer just back-office efficiency—it is a competitive differentiator that wins business and protects firm reputation.'
+  },
+  'healthcare-systems-servicenow': {
+    title: 'Healthcare Runs on People. Your Systems Should Too.',
+    tags: ['CRM', 'Blog'],
+    date: 'Oct 10, 2026',
+    issueSubtitle: 'HEALTHCARE BRIEFING',
+    coverImage: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=800&q=80',
+    p1: 'Healthcare workers are under relentless pressure. Clinical teams navigate fragmented EHR interfaces, disjointed hospital communications, and manual scheduling bottlenecks that pull attention away from patient care.',
+    p2: 'Putting people at the center of healthcare technology means designing systems that anticipate clinical needs rather than adding administrative friction. Inside this analysis:',
+    bulletItems: [
+      'Streamlining patient intake, referrals, and scheduling onto unified clinician portals',
+      'Automating biomedical equipment tracking and maintenance with ServiceNow Healthcare Operations',
+      'Connecting frontline nursing staff directly with facilities, pharmacy, and central supply through mobile workspaces',
+      'Ensuring HIPAA-compliant data exchange and auditability across all patient interaction touchpoints'
+    ],
+    closing: 'When digital platforms empower caregivers with transparent, timely information, hospital operations thrive and patient care reaches its highest standard.'
+  },
+  'crm-resolution-not-ticketing': {
+    title: 'CRM is a resolution problem, not a ticketing problem',
+    tags: ['Blog', 'CRM'],
+    date: 'Sep 28, 2026',
+    issueSubtitle: 'CSM PERSPECTIVES',
+    coverImage: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=800&q=80',
+    p1: 'Traditional CRM applications were built to track customer contacts, log calls, and report ticket numbers. But in the modern enterprise, logging a ticket is not what customers want—they want their issue permanently resolved.',
+    p2: 'Moving from basic ticketing to true end-to-end resolution requires connecting customer engagement channels directly to the middle and back-office teams who actually fix the root problem. We explore:',
+    bulletItems: [
+      'Why isolated customer service desks create duplicate work and customer frustration',
+      'How ServiceNow Customer Service Management (CSM) orchestrates cross-department workflows from initial complaint to root-cause fix',
+      'Deploying automated proactive customer notices before service outages generate inbound support waves',
+      'Measuring real resolution velocity and First Contact Resolution (FCR) instead of arbitrary ticket close times'
+    ],
+    closing: 'Resolution-focused organizations stop treating customer complaints as numbers in a queue, turning service interactions into enduring customer loyalty.'
+  },
+  'tolerance-for-friction-enterprise-ai': {
+    title: 'The Tolerance for Friction Is Gone. Here’s What That Means for Enterprise AI',
+    tags: ['Strategy', 'Blog', 'AI'],
+    date: 'Sep 22, 2026',
+    issueSubtitle: 'AI ENTERPRISE PERSPECTIVES',
+    coverImage: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80',
+    p1: 'Consumer expectations for instant answers and conversational simplicity have permanently altered the enterprise landscape. Employees and customers no longer tolerate clunky multi-step forms or days-long approval lags.',
+    p2: 'Meeting zero-friction expectations requires enterprise AI that moves beyond chatbots into autonomous agentic action. Key themes explored in this issue:',
+    bulletItems: [
+      'Designing generative AI assistants with role-based guardrails and audited human validation checkpoints',
+      'Connecting ServiceNow Now Assist directly with enterprise data layers without copying sensitive PII',
+      'Automating complex cross-departmental approval chains that previously stalled in email queues',
+      'Benchmarking employee friction reduction across HR, IT service delivery, and legal intake'
+    ],
+    closing: 'Removing friction is not merely an optimization goal—it is the defining metric of successful modern enterprise transformation.'
+  },
+  'kellanova-employee-experience': {
+    title: 'From Fragmented to Foundational: How Kellanova Reimagined the Employee Experience',
+    tags: ['Blog', 'AI', 'HRSD'],
+    date: 'Sep 15, 2026',
+    issueSubtitle: 'HRSD CASE STUDY',
+    coverImage: 'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=800&q=80',
+    p1: 'Following its major corporate evolution, Kellanova faced the challenge of uniting tens of thousands of global employees across disparate regional portals, HR applications, and legacy intranets.',
+    p2: 'By deploying ServiceNow Employee Center as a unified front door, Kellanova transformed fragmented interactions into a seamless employee journey. Highlights from this transformation:',
+    bulletItems: [
+      'Consolidating 14 regional help portals into one localized, multilingual ServiceNow Employee Center',
+      'Empowering new hires with automated onboarding journeys that span HR, IT provision, and facilities setup',
+      'Integrating ServiceNow Virtual Agent with Microsoft Teams for instant self-service resolutions',
+      'Achieving a 40% reduction in routine HR inquiries within the first 90 days post-go-live'
+    ],
+    closing: 'A foundational employee experience platform turns corporate change into an opportunity for team empowerment and operational clarity.'
+  },
+  'ask-expert-designing-how-work-happens': {
+    title: 'Ask an Ondaro Expert: Designing for How Work Really Happens',
+    tags: ['Strategy', 'Blog', 'UI/UX'],
+    date: 'Sep 08, 2026',
+    issueSubtitle: 'EXPERT Q&A',
+    coverImage: 'https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=800&q=80',
+    p1: 'All too often, enterprise platforms are designed around rigid corporate hierarchies and theoretical processes that crumble under actual daily operational pressure.',
+    p2: 'Human-centered design in ServiceNow starts by observing how technicians, agents, and front-line workers actually communicate and solve problems. Expert principles covered:',
+    bulletItems: [
+      'Streamlining Workspace layouts to eliminate tab fatigue and repetitive context switching',
+      'Configuring contextual recommendations that present relevant knowledge base articles at the point of action',
+      'Auditing user interaction telemetry to identify where employees abandon forms or submit incomplete tickets',
+      'Balancing platform standardization with domain-specific flexibility for specialized technical teams'
+    ],
+    closing: 'When you design software around the reality of daily work, adoption ceases to be a challenge and efficiency becomes automatic.'
+  },
+  'ai-powered-future-consumer-innovation': {
+    title: 'AI-Powered Future of Work: Lessons from 20 Years of Consumer Innovation',
+    tags: ['Strategy', 'Blog', 'AI'],
+    date: 'Aug 30, 2026',
+    issueSubtitle: 'TECHNOLOGY BRIEFING',
+    coverImage: 'https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&w=800&q=80',
+    p1: 'Over the past two decades, consumer platforms like smartphones, streaming services, and ride-sharing apps conditioned billions of people to expect frictionless, one-click experiences.',
+    p2: 'Enterprise software is finally closing the consumer divide by leveraging AI to understand natural intent and execute tasks behind the scenes. This issue examines:',
+    bulletItems: [
+      'The transition from manual search to proactive algorithmic task completion in the enterprise',
+      'Why prompt-based conversational interfaces are replacing complex nested navigation menus',
+      'Training domain-specific AI models on ServiceNow platform data to predict incident severity accurately',
+      'Preparing enterprise change management protocols for an AI-augmented workforce'
+    ],
+    closing: 'The tools we use at work are finally catching up to the tools we use in life—and the productivity dividends are extraordinary.'
+  },
+  'reimagining-work-ai-platforms': {
+    title: 'Reimagining Work in the Age of AI, Expectations, and Intelligent Platforms',
+    tags: ['Blog', 'AI', 'HRSD'],
+    date: 'Aug 22, 2026',
+    issueSubtitle: 'STRATEGIC REPORT',
+    coverImage: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80',
+    p1: 'The convergence of artificial intelligence, intelligent orchestration platforms, and shifting workforce expectations is redefining what it means to run an efficient enterprise.',
+    p2: 'Leaders must navigate both the technological possibilities and the human organizational dynamics required to succeed. Insights inside this report:',
+    bulletItems: [
+      'Establishing cross-functional governance councils to evaluate and prioritize AI deployment use cases',
+      'Measuring platform ROI through end-to-end process acceleration rather than isolated labor displacement',
+      'Protecting proprietary enterprise data while leveraging state-of-the-art foundation models',
+      'Building continuous learning cultures that empower employees to build their own citizen developer automations'
+    ],
+    closing: 'Intelligent platforms do not replace human creativity—they liberate it from mundane operational friction.'
+  },
+  'slate-vs-employee-center-pro': {
+    title: 'Slate vs. Employee Center Pro: What’s Actually Different',
+    tags: ['Blog', 'AI', 'Employee Center'],
+    date: 'Aug 14, 2026',
+    issueSubtitle: 'TECHNICAL COMPARISON',
+    coverImage: 'https://images.unsplash.com/photo-1573496799652-408c2ac9fe98?auto=format&fit=crop&w=800&q=80',
+    p1: 'Organizations planning their ServiceNow portal roadmap frequently debate whether standard Employee Center or the upgraded Employee Center Pro license is necessary for their operational goals.',
+    p2: 'This comprehensive architectural breakdown analyzes the real feature differentials, licensing considerations, and business value drivers between both tiers:',
+    bulletItems: [
+      'Curated content campaigns, targeted communications, and audience segmentation in Employee Center Pro',
+      'Integration capabilities with external content management systems and corporate intranets',
+      'Mobile app feature parity, push notifications, and frontline worker experience management',
+      'Cost-benefit assessment framework for determining when to upgrade from standard Employee Center'
+    ],
+    closing: 'Selecting the right portal architecture ensures your digital workspace meets current employee demands while remaining cost-effective and scalable.'
+  }
+};
+
 export default function BlogView() {
   const { slug } = useParams<{ slug: string }>();
+
+  // If slug is explicitly one of the legacy certification guides, render legacy view
+  const isLegacyCertificationGuide = slug && ['csa-certification-guide-2026', 'cad-certification-guide-2026', 'data-foundations-cmdb-csdm-guide-2026'].includes(slug);
+
+  if (!isLegacyCertificationGuide) {
+    return <OndaroBlogDetailView slug={slug} />;
+  }
+
   const blog = slug ? BLOG_DATA[slug] : null;
   const [copied, setCopied] = React.useState(false);
   const [tocOpen, setTocOpen] = React.useState(false);

@@ -8,13 +8,17 @@ export default defineConfig({
     include: ['react', 'react-dom', 'react-router-dom', 'framer-motion', 'lucide-react', 'recharts']
   },
   build: {
-    target: 'es2018',
-    chunkSizeWarningLimit: 2000,
+    target: 'es2020',
+    chunkSizeWarningLimit: 2500,
     rollupOptions: {
       output: {
         manualChunks: {
-          vendor: ['react', 'react-dom', 'react-router-dom'],
-          ui: ['framer-motion', 'lucide-react', 'recharts']
+          'vendor-react': ['react', 'react-dom', 'react-router-dom'],
+          'vendor-ui': ['@mui/material', '@mui/icons-material', 'framer-motion', 'lucide-react'],
+          'vendor-charts': ['recharts'],
+          'vendor-mermaid': ['mermaid'],
+          'vendor-cytoscape': ['cytoscape'],
+          'vendor-pdf': ['jspdf', 'html2canvas'],
         }
       }
     }

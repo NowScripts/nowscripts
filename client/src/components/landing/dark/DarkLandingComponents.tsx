@@ -419,7 +419,7 @@ export function DarkFooter() {
           
           <div className="lg:col-span-2 flex flex-col items-start">
             <Link to="/" className="flex items-center gap-2 mb-4">
-              <BrandLogo textColor="text-white" dotColor="bg-[#ff4b2b]" hideTextOnMobile={false} className="h-6" />
+              <BrandLogo textColor="text-white" hideTextOnMobile={false} className="h-6" />
             </Link>
             <p className="text-gray-400 text-sm font-medium mb-6">Where ServiceNow Developers Connect.</p>
             <div className="flex items-center gap-4">

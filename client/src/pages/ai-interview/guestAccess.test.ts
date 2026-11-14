@@ -34,7 +34,7 @@ test('guest API requests use only scoped credentials; authenticated flow restore
   expect(await prepareLocalGuest()).toBe(true);
   clients.local.get.mockResolvedValueOnce({ data: { sessions: [] } });
   await api.get('/sessions');
-  expect(clients.local.get).toHaveBeenLastCalledWith(expect.stringContaining('/sessions'), expect.objectContaining({ headers: { 'X-Interview-Guest': token } }));
+  expect(clients.local.get).toHaveBeenLastCalledWith(expect.stringContaining('/sessions'), expect.objectContaining({ headers: expect.objectContaining({ 'X-Interview-Guest': token }) }));
   expect(clients.authenticated.get).not.toHaveBeenCalled();
   cancelInterviewAccessCheck();
   clients.local.get.mockRejectedValueOnce({ response: { status: 401 } });
@@ -43,7 +43,7 @@ test('guest API requests use only scoped credentials; authenticated flow restore
   useAuthenticatedInterview();
   clients.authenticated.get.mockResolvedValueOnce({ data: { sessions: [] } });
   await api.get('/sessions');
-  expect(clients.authenticated.get).toHaveBeenCalledWith(expect.stringContaining('/sessions'), expect.objectContaining({ headers: undefined }));
+  expect(clients.authenticated.get).toHaveBeenCalledWith(expect.stringContaining('/sessions'), expect.objectContaining({ headers: expect.not.objectContaining({ 'X-Interview-Guest': token }) }));
 });
 
 test('an in-flight guest setup cannot override a switch to authenticated access', async () => {

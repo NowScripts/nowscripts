@@ -64,7 +64,7 @@ export default function Navbar({
               <Menu size={24} />
             </button>
             <Link to="/" className="block">
-              <BrandLogo textColor={logoColor} dotColor={dotColor} hideTextOnMobile={true} />
+              <BrandLogo textColor={logoColor} hideTextOnMobile={true} className="h-5 sm:h-5.5 md:h-6" />
             </Link>
           </div>
           
@@ -108,7 +108,7 @@ export default function Navbar({
             className="fixed inset-y-0 left-0 w-[250px] bg-white border-r border-gray-200 z-[9999] flex flex-col shadow-2xl md:hidden"
           >
             <div className="flex items-center justify-between p-3 border-b border-gray-200">
-              <BrandLogo textColor="text-slate-900" hideTextOnMobile={false} className="scale-75 origin-left" />
+              <BrandLogo textColor="text-slate-900" hideTextOnMobile={false} className="h-5 scale-90 origin-left" />
               <button 
                 type="button" 
                 onClick={() => setIsMobileMenuOpen(false)} 

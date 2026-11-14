@@ -255,6 +255,8 @@ export default function App() {
               <Route path="/nowdev-card" element={<NowDevCard />} />
               <Route path="/blogs" element={<Blogs />} />
               <Route path="/blog" element={<Navigate to="/blogs" replace />} />
+              <Route path="/news" element={<Navigate to="/blogs" replace />} />
+              <Route path="/ebooks" element={<Navigate to="/blogs" replace />} />
               <Route path="/blogs/:slug" element={<BlogView />} />
               <Route path="certification-center" element={<CertificationCenter />} />
               <Route path="verify-certificate/:certificateId" element={<VerifyCertificate />} />

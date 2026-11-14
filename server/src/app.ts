@@ -32,6 +32,7 @@ import mongoose from "mongoose";
 import { performanceMonitor,
   getAverageResponseTime,
 } from "./middlewares/performanceMonitor";
+import { publicCache } from "./middlewares/cacheMiddleware";
 import { errorHandler } from "./middlewares/errorHandler";
 import requestId from "./middlewares/requestId";
 import { cacheService } from "./utils/cache";
@@ -85,7 +86,16 @@ app.use(
 );
 
 app.use(helmet());
-app.use(compression());
+app.use(
+  compression({
+    level: 6,
+    threshold: 1024,
+    filter: (req, res) => {
+      if (req.headers["x-no-compression"]) return false;
+      return compression.filter(req, res);
+    },
+  })
+);
 app.use(performanceMonitor);
 // Authenticate before reading PDF bytes; never run binary data through JSON sanitizers.
 app.use('/api/ai/interview/bank/import-pdf', interviewPdfImport);
@@ -390,12 +400,12 @@ app.use("/admin", adminRouter);
 app.use("/api/settings", settingsRouter);
 app.use("/search", searchRouter);
 app.use("/api/ai", aiRoutes);
-app.use("/learn", learnRouter);
-app.use("/roadmap", roadmapRouter);
-app.use("/newsletter", newsletterRouter);
+app.use("/learn", publicCache(120), learnRouter);
+app.use("/roadmap", publicCache(120), roadmapRouter);
+app.use("/newsletter", publicCache(300), newsletterRouter);
 app.use("/certificate", certificateRouter);
 app.use("/progress/interview-prep", interviewPrepProgressRouter);
-app.use("/interviews", interviewRouter);
+app.use("/interviews", publicCache(60), interviewRouter);
 app.use("/api/feedback", feedbackRouter);
 app.use("/api/copilot", copilotRouter);
 app.use("/api/global-search", globalSearchRouter);

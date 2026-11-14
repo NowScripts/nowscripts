@@ -3,7 +3,7 @@ import Markdown from 'markdown-to-jsx';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Clock, BookOpen, Settings, Target, Calendar, User, MessageSquare, Edit2, MoreVertical, ExternalLink, ChevronLeft, ChevronRight } from 'lucide-react';
-import { LessonData } from '../../utils/markdownParser';
+import type { LessonData } from '../../utils/markdownParser';
 
 import { getModuleTheme } from '../../utils/themeUtils';
 

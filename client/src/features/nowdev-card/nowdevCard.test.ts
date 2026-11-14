@@ -1,5 +1,9 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { HelmetProvider } from 'react-helmet-async';
+import NowDevCard from '../../pages/NowDevCard';
 import { EMPTY, nextCopy, numberText, progress, readJob } from './cardModel';
 import { CaptureClient } from './useCapture';
 import { downloadCard, renderCardCanvas } from './renderCard';
@@ -42,7 +46,8 @@ test('maps sample fields, normalizes incomplete data and rejects empty success',
   assert.throws(() => readJob(job('complete')), /no usable statistics/);
 });
 
-test('connects, clears caller credentials, receives a named partial capture and never uses storage', async t => {
+test('connects, clears caller credentials, receives a named partial capture and never uses storage', async ({ onTestFinished }) => {
+  const t = { after: onTestFinished };
   const originalLocal = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
   const originalSession = Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage');
   for (const key of ['localStorage', 'sessionStorage']) Object.defineProperty(globalThis, key, { configurable: true, get: () => { throw new Error('Persistent storage must not be accessed.'); } });
@@ -69,7 +74,8 @@ test('connects, clears caller credentials, receives a named partial capture and 
   assert.equal(requests.filter(request => request.url.endsWith('/start')).length, 1);
 });
 
-test('retains control through MFA and supports dashboard and confirmed cancellation', async t => {
+test('retains control through MFA and supports dashboard and confirmed cancellation', async ({ onTestFinished }) => {
+  const t = { after: onTestFinished };
   const { client, requests } = fixture(url => response(url.endsWith('/dashboard') ? { accepted: true } : job(url.endsWith('/cancel') ? 'cancelled' : url.endsWith('/start') ? 'starting' : 'waiting_for_user')));
   t.after(() => client.dispose());
   await client.connect(); await client.start({ email: 'fixture@example.test', password: 'pw', consent: true });
@@ -80,7 +86,8 @@ test('retains control through MFA and supports dashboard and confirmed cancellat
   assert.ok(requests.some(request => request.url.endsWith('/cancel')));
 });
 
-test('keeps job control after connection failures, then resumes status polling', async t => {
+test('keeps job control after connection failures, then resumes status polling', async ({ onTestFinished }) => {
+  const t = { after: onTestFinished };
   let offline = true;
   const { client } = fixture(url => {
     if (url.endsWith('/start')) return response(job());
@@ -94,7 +101,8 @@ test('keeps job control after connection failures, then resumes status polling',
   await until(() => !client.view.busy); assert.equal(client.view.job?.data?.points, 0);
 });
 
-test('stale poll responses cannot overwrite cancellation', async t => {
+test('stale poll responses cannot overwrite cancellation', async ({ onTestFinished }) => {
+  const t = { after: onTestFinished };
   let finishPoll!: (value: Response) => void;
   const { client } = fixture(url => {
     if (url.endsWith('/start')) return response(job());
@@ -108,7 +116,8 @@ test('stale poll responses cannot overwrite cancellation', async t => {
   assert.equal(client.view.job, null); assert.equal(client.view.busy, false);
 });
 
-test('cancels a job whose start response arrives after navigation', async t => {
+test('cancels a job whose start response arrives after navigation', async ({ onTestFinished }) => {
+  const t = { after: onTestFinished };
   let finishStart!: (value: Response) => void;
   const { client, requests } = fixture(url => url.endsWith('/start') ? new Promise(resolve => { finishStart = resolve; }) : response(job('cancelled')));
   t.after(() => client.dispose());
@@ -120,7 +129,8 @@ test('cancels a job whose start response arrives after navigation', async t => {
   assert.equal(new Headers(cancellations[0].init?.headers).get('Authorization'), `Bearer ${token}`);
 });
 
-test('failed cancellation keeps controls available and a confirmed cancel allows retry', async t => {
+test('failed cancellation keeps controls available and a confirmed cancel allows retry', async ({ onTestFinished }) => {
+  const t = { after: onTestFinished };
   let failCancel = true;
   const { client } = fixture(url => url.endsWith('/cancel') ? response(job('cancelled'), failCancel ? 503 : 200) : response(job('starting')));
   t.after(() => client.dispose());
@@ -131,7 +141,8 @@ test('failed cancellation keeps controls available and a confirmed cancel allows
   await client.cancel();
 });
 
-test('terminal errors allow a fresh capture and malformed config is rejected', async t => {
+test('terminal errors allow a fresh capture and malformed config is rejected', async ({ onTestFinished }) => {
+  const t = { after: onTestFinished };
   const { client, requests } = fixture(url => response(job(url.endsWith('/start') ? 'starting' : 'error')));
   t.after(() => client.dispose());
   await client.connect(); await client.start({ email: 'fixture@example.test', password: 'pw', consent: true });
@@ -156,14 +167,16 @@ function canvasFixture(t: { after: (callback: () => void) => void }) {
   return { labels, canvas, downloaded: () => downloaded, removed: () => removed };
 }
 
-test('canvas draws captured name, zero counts, missing markers and partial source at export resolution', async t => {
+test('canvas draws captured name, zero counts, missing markers and partial source at export resolution', async ({ onTestFinished }) => {
+  const t = { after: onTestFinished };
   const { labels } = canvasFixture(t);
   const canvas = await renderCardCanvas({ data: { ...EMPTY, points: 0, keys: 0 }, displayName: 'Asha Rao', partial: true, capturedAt: null });
   assert.equal(canvas.width, 1440); assert.equal(canvas.height, 1320);
   for (const label of ['Asha Rao', '0', '—', 'PARTIAL BROWSER CAPTURE']) assert.ok(labels.includes(label));
 });
 
-test('PNG export selects image/png, a safe filename, and releases its object URL', async t => {
+test('PNG export selects image/png, a safe filename, and releases its object URL', async ({ onTestFinished }) => {
+  const t = { after: onTestFinished };
   const f = canvasFixture(t);
   let blobType = '', revoked = false;
   const originalCreate = URL.createObjectURL, originalRevoke = URL.revokeObjectURL, originalTimeout = globalThis.setTimeout;
@@ -176,15 +189,12 @@ test('PNG export selects image/png, a safe filename, and releases its object URL
   assert.equal(blobType, 'image/png'); assert.equal(f.downloaded(), 'nowscripts-asha-rao-card.png'); assert.equal(f.removed(), true); assert.equal(revoked, true);
 });
 
-test('page renders empty statistics, capture controls and a disabled PNG action locally', t => {
+test('page renders empty statistics, capture controls and a disabled PNG action locally', ({ onTestFinished }) => {
+  const t = { after: onTestFinished };
   const original = Object.getOwnPropertyDescriptor(globalThis, 'window');
   Object.defineProperty(globalThis, 'window', { configurable: true, value: { location: { hostname: 'localhost' } } });
   t.after(() => { if (original) Object.defineProperty(globalThis, 'window', original); else Reflect.deleteProperty(globalThis, 'window'); });
-  const React = require('react');
-  const { renderToStaticMarkup } = require('react-dom/server');
-  const { HelmetProvider } = require('react-helmet-async');
-  const Page = loadPageForRender(t);
-  const html: string = renderToStaticMarkup(React.createElement(HelmetProvider, {}, React.createElement(Page)));
+  const html: string = renderToStaticMarkup(React.createElement(HelmetProvider, {}, React.createElement(NowDevCard)));
   assert.match(html, /Awaiting capture/);
   assert.doesNotMatch(html, /Local companion port|companion-port|Reconnect/);
   assert.match(html, /disabled=""[^>]*>[^]*?Download PNG/);
@@ -192,30 +202,18 @@ test('page renders empty statistics, capture controls and a disabled PNG action 
   assert.ok(!html.includes('2,890')); assert.ok(!html.includes('14,208'));
 });
 
-test('publicly hosted page explains local-only capture and disables submission', t => {
+test('publicly hosted page explains local-only capture and disables submission', ({ onTestFinished }) => {
+  const t = { after: onTestFinished };
   const original = Object.getOwnPropertyDescriptor(globalThis, 'window');
   Object.defineProperty(globalThis, 'window', { configurable: true, value: { location: { hostname: 'www.nowscripts.in' } } });
   t.after(() => { if (original) Object.defineProperty(globalThis, 'window', original); else Reflect.deleteProperty(globalThis, 'window'); });
-  const React = require('react');
-  const { renderToStaticMarkup } = require('react-dom/server');
-  const { HelmetProvider } = require('react-helmet-async');
-  const Page = require('../../pages/NowDevCard').default;
-  const html: string = renderToStaticMarkup(React.createElement(HelmetProvider, {}, React.createElement(Page)));
+  const html: string = renderToStaticMarkup(React.createElement(HelmetProvider, {}, React.createElement(NowDevCard)));
   assert.match(html, /This hosted page cannot start a ServiceNow login/);
   assert.match(html, /disabled=""[^>]*>[^]*?Sign in &amp; fetch achievements<\/button>/);
 });
 
-
-function loadPageForRender(t: { after: (callback: () => void) => void }) {
-  // Only substitute Vite's import.meta.env module in these in-process Node fixtures.
-  const filename = require.resolve('../../baseUrl.ts');
-  const previous = require.cache[filename];
-  require.cache[filename] = { id: filename, filename, loaded: true, exports: { url: 'http://localhost:5000' } } as NodeModule;
-  t.after(() => { if (previous) require.cache[filename] = previous; else delete require.cache[filename]; });
-  return require('../../pages/NowDevCard').default;
-}
-
-test('uses the configured backend endpoint and rejects public capture backends', async t => {
+test('uses the configured backend endpoint and rejects public capture backends', async ({ onTestFinished }) => {
+  const t = { after: onTestFinished };
   const urls: string[] = [];
   const request: typeof fetch = async input => { urls.push(String(input)); return response({ apiToken: token, mode: 'local-browser' }); };
   const client = new CaptureClient(request, 1, 'http://localhost:5007');

@@ -37,7 +37,7 @@ export default function AboutUs() {
     "@type": "Organization",
     "name": "NowScripts",
     "url": "https://www.nowscripts.in/",
-    "logo": "https://www.nowscripts.in/images/servicenow-logo.png",
+    "logo": "https://www.nowscripts.in/nowscripts-logo-dark.png",
     "founder": [
       {
         "@type": "Person",

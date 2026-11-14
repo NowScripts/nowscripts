@@ -145,9 +145,9 @@ export default function Contact() {
                 </svg>
               </a>
 
-              {/* LinkedIn / Google+ equivalent */}
+              {/* LinkedIn */}
               <a
-                href="https://www.linkedin.com/in/kanamramu581/"
+                href="https://www.linkedin.com/company/nowscripts"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:text-black transition-colors"

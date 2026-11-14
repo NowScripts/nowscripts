@@ -281,15 +281,19 @@ export const cancelIcon = (
 );
 
 export const completeLogo = (
-  <span style={{ fontWeight: "bold", fontSize: "36px", fontFamily: "serif", color: "black", letterSpacing: "-1.5px" }}>
-    NowScripts
-  </span>
+  <img 
+    src="/nowscripts-logo-dark.png" 
+    alt="NowScripts" 
+    className="h-9 w-auto object-contain select-none" 
+  />
 );
 
 export const whiteLogo = (
-  <span className="font-sans font-bold text-2xl text-white tracking-tight">
-    NowScripts
-  </span>
+  <img 
+    src="/nowscripts-logo-white.png" 
+    alt="NowScripts" 
+    className="h-8 w-auto object-contain select-none" 
+  />
 );
 
 export const tagImage = (

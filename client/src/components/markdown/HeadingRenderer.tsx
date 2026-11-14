@@ -1,5 +1,5 @@
 import React from 'react';
-import { generateSlug } from '../../utils/markdownParser';
+import { generateSlug } from '../../utils/slugify';
 import { Link2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 

@@ -124,6 +124,7 @@ const userSchema = new Schema(
 type userSchemaInferType = InferSchemaType<typeof userSchema>;
 
 // Indexes for performance
+userSchema.index({ googleId: 1 }, { sparse: true });
 userSchema.index({ role: 1 });
 userSchema.index({ createdAt: -1 });
 

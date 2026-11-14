@@ -104,7 +104,7 @@ export default function LandingNavbar({ notificationsCount = 0, forceBanner = fa
               </button>
               
               <Link to="/" className="flex items-center gap-2 group mr-4">
-                <BrandLogo textColor={logoTextColor} dotColor="bg-[#ff4b2b]" hideTextOnMobile={false} className="" />
+                <BrandLogo textColor={logoTextColor} hideTextOnMobile={false} className="h-5 sm:h-5.5 md:h-6" />
               </Link>
               
               {/* Desktop Nav Links */}
@@ -244,7 +244,7 @@ export default function LandingNavbar({ notificationsCount = 0, forceBanner = fa
             className={`fixed inset-y-0 left-0 w-[280px] ${mobileDrawerBg} border-r z-[9999] flex flex-col shadow-2xl md:hidden`}
           >
             <div className={`flex items-center justify-between p-4 border-b ${isDark ? 'border-white/10' : 'border-gray-200'}`}>
-              <BrandLogo textColor={logoTextColor} dotColor="bg-[#ff4b2b]" hideTextOnMobile={false} className="scale-90 origin-left" />
+              <BrandLogo textColor={logoTextColor} hideTextOnMobile={false} className="h-5 scale-90 origin-left" />
               <button 
                 type="button" 
                 onClick={() => setIsMobileMenuOpen(false)} 

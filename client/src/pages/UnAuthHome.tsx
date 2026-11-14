@@ -27,7 +27,7 @@ export default function UnAuthHome() {
   return (
     <div className={`min-h-screen font-sans selection:bg-[#ff416c]/20 selection:text-[#ff416c] overflow-x-hidden text-white ${isStandardView ? 'bg-[#09090b]' : 'bg-[#050505]'}`}>
       <SEO 
-        title="Master ServiceNow with Real Interview Questions & Hands-on Practice"
+        title="NowScripts : ServiceNow Development for Impact"
         description="Join thousands of learners on NowScripts. Fast-track your career with structured roadmaps, 253+ real-world interview questions, and 100+ practice labs."
         canonicalUrl="https://www.nowscripts.in/"
         keywords="ServiceNow, ServiceNow training, ServiceNow interview questions, CSA, CAD, CIS, ServiceNow courses, ServiceNow developer"

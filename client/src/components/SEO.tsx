@@ -11,8 +11,8 @@ interface SEOProps {
 }
 
 export const SEO = ({ 
-  title = "NowScripts - Master ServiceNow | Interview Questions & Practice Labs", 
-  description = "Premium ServiceNow learning platform. Master CSA, CAD, and ITSM with real interview questions, hands-on practice labs, and interactive roadmaps. Start learning for free.", 
+  title = "NowScripts : ServiceNow Development for Impact", 
+  description = "NowScripts : ServiceNow Development for Impact. Master CSA, CAD, and ITSM with structured roadmaps, hands-on practice labs, and interactive interview preparation.", 
   canonicalUrl = "https://www.nowscripts.in",
   ogImage = "https://www.nowscripts.in/og-image.png",
   keywords,

@@ -43,9 +43,8 @@ export type TrackData = {
 /**
  * Generates an ID from a string, e.g., "What is Cloud Computing" -> "what-is-cloud-computing"
  */
-export function generateSlug(text: string): string {
-  return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
-}
+import { generateSlug } from './slugify';
+export { generateSlug };
 
 const INTERVIEW_FOLDER_TO_CATEGORY: Record<string, string> = {
   'csa': 'CSA Questions',
