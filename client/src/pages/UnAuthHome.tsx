@@ -4,8 +4,6 @@ import { SEO } from "../components/SEO";
 import { 
   DarkHero, 
   LearningJourney,
-  LearningAreas,
-  TechnologySection,
   AISection,
   FinalCTA,
   DarkFooter 
@@ -16,7 +14,7 @@ import { NowScriptsCopilot } from "../components/landing/NowScriptsCopilot";
 
 export default function UnAuthHome() {
   const { hideNavbar } = useAppContext();
-  const [isStandardView, setIsStandardView] = useState(false);
+  const [isStandardView, setIsStandardView] = useState(true);
   
   useEffect(() => {
     hideNavbar(true);
@@ -41,8 +39,6 @@ export default function UnAuthHome() {
         <>
           <DarkHero />
           <LearningJourney />
-          <LearningAreas />
-          <TechnologySection />
           <AISection />
           <FinalCTA />
           <DarkFooter />

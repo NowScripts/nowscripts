@@ -259,7 +259,7 @@ export function TechnologySection() {
 
 export function AISection() {
   return (
-    <section className="py-24 bg-[#09090b] relative z-10">
+    <section className="py-24 bg-[#09090b] border-t border-white/5 relative z-10">
       <div className="max-w-[1440px] mx-auto px-4 lg:px-8 grid grid-cols-1 xl:grid-cols-[1fr_2.5fr] gap-12 items-center">
         
         <div>
