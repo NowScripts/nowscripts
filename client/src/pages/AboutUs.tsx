@@ -97,41 +97,6 @@ function OpenSourceIllustration({ className = "w-20 h-20" }: { className?: strin
   );
 }
 
-function OdinMascotIllustration({ className = "h-64 sm:h-72 w-auto" }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 240 280" fill="none" xmlns="http://www.w3.org/2000/svg">
-      {/* Cape */}
-      <path d="M45 130L30 250H170L155 130Z" fill="#991B1B" />
-      {/* Body Armor */}
-      <path d="M55 110L45 220C45 240 70 250 100 250C130 250 155 240 155 220L145 110Z" fill="#D97706" stroke="#92400E" strokeWidth="3" />
-      <rect x="70" y="140" width="60" height="30" rx="4" fill="#B45309" />
-      <circle cx="65" cy="125" r="8" fill="#FDE68A" stroke="#92400E" strokeWidth="2" />
-      <circle cx="135" cy="125" r="8" fill="#FDE68A" stroke="#92400E" strokeWidth="2" />
-      {/* Helmet & Horns */}
-      <path d="M60 70C60 70 40 40 30 50C25 60 45 80 55 90" fill="#F59E0B" stroke="#92400E" strokeWidth="3" />
-      <path d="M140 70C140 70 160 40 170 50C175 60 155 80 145 90" fill="#F59E0B" stroke="#92400E" strokeWidth="3" />
-      <path d="M55 75C55 50 75 40 100 40C125 40 145 50 145 75V105H55V75Z" fill="#F59E0B" stroke="#92400E" strokeWidth="3" />
-      {/* Face & Eyes */}
-      <rect x="68" y="75" width="64" height="40" fill="#FDE68A" />
-      <circle cx="85" cy="90" r="5" fill="#1E293B" /> {/* Good Eye */}
-      <path d="M110 85L120 95M120 85L110 95" stroke="#1E293B" strokeWidth="3" strokeLinecap="round" /> {/* Eyepatch / Scar */}
-      {/* Beard */}
-      <path d="M60 105C60 165 100 185 100 185C100 185 140 165 140 105H60Z" fill="#E2E8F0" stroke="#94A3B8" strokeWidth="2.5" />
-      <path d="M85 105V150M100 105V165M115 105V150" stroke="#CBD5E1" strokeWidth="2" />
-      {/* Staff with Code Trident </ > */}
-      <rect x="180" y="50" width="8" height="200" rx="4" fill="#94A3B8" />
-      {/* Hexagonal Head */}
-      <path d="M184 25L205 37V61L184 73L163 61V37L184 25Z" fill="#FEF3C7" stroke="#D97706" strokeWidth="3.5" />
-      {/* Code Brackets in Staff */}
-      <path d="M176 49L170 44L176 39" stroke="#B45309" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M181 54L187 34" stroke="#B45309" strokeWidth="2.5" strokeLinecap="round" />
-      <path d="M192 39L198 44L192 49" stroke="#B45309" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-      {/* Left Hand Holding Staff */}
-      <ellipse cx="184" cy="140" rx="9" ry="7" fill="#FDE68A" stroke="#92400E" strokeWidth="2" />
-    </svg>
-  );
-}
-
 export default function AboutUs() {
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -291,7 +256,7 @@ export default function AboutUs() {
               
               <div className="bg-white dark:bg-gray-800 rounded-lg p-8 text-center shadow-xs border border-gray-100 dark:border-gray-700">
                 <p className="font-bold text-3xl sm:text-4xl text-gray-900 dark:text-white tracking-tight">
-                  15,000+
+                  1000+
                 </p>
                 <p className="text-gray-500 dark:text-gray-400 mt-2 text-sm sm:text-base font-medium">
                   Learners
@@ -300,16 +265,16 @@ export default function AboutUs() {
 
               <div className="bg-white dark:bg-gray-800 rounded-lg p-8 text-center shadow-xs border border-gray-100 dark:border-gray-700">
                 <p className="font-bold text-3xl sm:text-4xl text-gray-900 dark:text-white tracking-tight">
-                  500+
+                  10+
                 </p>
                 <p className="text-gray-500 dark:text-gray-400 mt-2 text-sm sm:text-base font-medium">
-                  Contributors &amp; Guides
+                  Contributors
                 </p>
               </div>
 
               <div className="bg-white dark:bg-gray-800 rounded-lg p-8 text-center shadow-xs border border-gray-100 dark:border-gray-700">
                 <p className="font-bold text-3xl sm:text-4xl text-gray-900 dark:text-white tracking-tight">
-                  2024
+                  2026
                 </p>
                 <p className="text-gray-500 dark:text-gray-400 mt-2 text-sm sm:text-base font-medium">
                   Founded
@@ -335,7 +300,7 @@ export default function AboutUs() {
                       <a href="https://www.linkedin.com/in/kanamramu581/" target="_blank" rel="noopener noreferrer" className="font-semibold text-gray-900 dark:text-white underline hover:no-underline">
                         Kanam Ramu
                       </a>{' '}
-                      founded NowScripts in 2024. Currently it is maintained and continually improved by an active team of ServiceNow professionals and volunteers, many of whom learned and built with us.
+                      founded NowScripts in 2026. Currently it is maintained and continually improved by an active team of ServiceNow professionals and volunteers, many of whom learned and built with us.
                     </p>
                     <p>
                       Many find success from NowScripts&apos; curriculum because of its hands-on approach with learning and emphasis on building real projects. The curriculum is meticulously curated to ensure the content is up-to-date with current releases including Washington DC and Xanadu.
@@ -349,7 +314,7 @@ export default function AboutUs() {
                 <div>
                   <div className="flex items-center gap-3 mb-5">
                     <a 
-                      href="https://github.com/kRamu581/nowscripts" 
+                      href="https://github.com/NowScripts" 
                       target="_blank" 
                       rel="noopener noreferrer" 
                       className="text-gray-900 dark:text-white hover:opacity-80 transition-opacity"
@@ -370,9 +335,14 @@ export default function AboutUs() {
                     </p>
                     <p>
                       NowScripts would not be possible without the hard work of contributors from all across the world. If you&apos;re interested in helping us make NowScripts better, please find out{' '}
-                      <Link to="/community" className="font-semibold text-gray-900 dark:text-white underline hover:no-underline">
+                      <a 
+                        href="https://github.com/NowScripts" 
+                        target="_blank" 
+                        rel="noopener noreferrer" 
+                        className="font-semibold text-gray-900 dark:text-white underline hover:no-underline"
+                      >
                         how to contribute.
-                      </Link>
+                      </a>
                     </p>
                   </div>
                 </div>
@@ -493,26 +463,32 @@ export default function AboutUs() {
                 Global Contributors
               </h3>
               <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                500+ Engineers Worldwide
+                10+ Contributors &amp; Growing
               </p>
-              <Link 
-                to="/community" 
+              <a 
+                href="https://github.com/NowScripts" 
+                target="_blank" 
+                rel="noopener noreferrer" 
                 className="inline-flex items-center gap-1 mt-4 text-[12px] font-semibold text-teal-700 dark:text-teal-300 hover:underline"
               >
                 Join the team <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
+              </a>
             </div>
 
           </div>
         </section>
 
-        {/* ── 5. WANT TO CONTACT US? SECTION (Exact Odin Card with Mascot) ── */}
+        {/* ── 5. WANT TO CONTACT US? SECTION (with NowScripts Mascot) ── */}
         <section id="contact-us" className="max-w-4xl mx-auto px-6 mb-16">
           <div className="bg-white dark:bg-gray-800 rounded-xl shadow-xs border border-gray-200 dark:border-gray-700 p-8 sm:p-12 flex flex-col md:flex-row items-center gap-8 md:gap-12">
             
-            {/* Left: Mascot Illustration */}
+            {/* Left: Mascot Image */}
             <div className="flex-1 flex justify-center">
-              <OdinMascotIllustration />
+              <img 
+                src="/images/nowscripts-mascot.png" 
+                alt="NowScripts Mascot" 
+                className="h-64 sm:h-72 w-auto object-contain drop-shadow-md"
+              />
             </div>
 
             {/* Right: Contact Copy and Actions */}
@@ -521,7 +497,16 @@ export default function AboutUs() {
                 Want to contact us?
               </h2>
               <p className="text-gray-600 dark:text-gray-300 text-[15px] sm:text-[16px] leading-relaxed mb-8">
-                Connect with our friendly community on Discord, a chat and networking platform, or{' '}
+                Connect with our friendly community on{' '}
+                <a 
+                  href="https://discord.gg/22ubf5fVR" 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  className="font-semibold underline hover:no-underline text-gray-900 dark:text-white"
+                >
+                  Discord
+                </a>
+                , a chat and networking platform, or{' '}
                 <a 
                   href="mailto:kanamram@gmail.com" 
                   className="font-medium underline hover:no-underline text-gray-900 dark:text-white"
@@ -532,12 +517,14 @@ export default function AboutUs() {
               </p>
 
               <div>
-                <Link
-                  to="/community"
+                <a
+                  href="https://discord.gg/22ubf5fVR"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center justify-center px-6 py-2.5 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 font-semibold text-gray-800 dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors shadow-xs text-sm"
                 >
                   Chat on Discord
-                </Link>
+                </a>
               </div>
             </div>
 
@@ -551,12 +538,14 @@ export default function AboutUs() {
               If you want to give back to our community, you can do so by contributing to our open source projects, or by supporting our educational mission.
             </p>
             <div className="flex items-center justify-center gap-4">
-              <Link
-                to="/community"
+              <a
+                href="https://github.com/NowScripts"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="px-5 py-2.5 bg-[#0c6655] hover:bg-[#0a5547] text-white font-semibold text-sm rounded-md transition-colors shadow-xs"
               >
                 Contribute
-              </Link>
+              </a>
               <Link
                 to="/support"
                 className="px-5 py-2.5 bg-[#0c6655] hover:bg-[#0a5547] text-white font-semibold text-sm rounded-md transition-colors shadow-xs"
