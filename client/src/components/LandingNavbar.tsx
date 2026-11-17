@@ -1,16 +1,23 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, Search, Globe, ChevronDown } from "lucide-react";
+import { Menu, X, Search, ChevronDown } from "lucide-react";
 import { useAuth } from "../contexts/Auth";
 import AvatarMenu from "./AvatarMenu";
 import { BrandLogo } from "./BrandLogo";
 import { useAuthModal } from "../contexts/AuthModalContext";
+import { useTheme } from "../contexts/ThemeContext";
 
 export default function LandingNavbar({ notificationsCount = 0, forceBanner = false }: { notificationsCount?: number, forceBanner?: boolean }) {
   const { isAuthenticated } = useAuth();
   const { openModal } = useAuthModal();
+  const { actualTheme, setTheme } = useTheme();
   const navigate = useNavigate();
+  const isDarkMode = actualTheme === 'dark';
+
+  const toggleTheme = () => {
+    setTheme(isDarkMode ? 'light' : 'dark');
+  };
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -134,11 +141,40 @@ export default function LandingNavbar({ notificationsCount = 0, forceBanner = fa
                 <Search className="w-[18px] h-[18px]" />
               </button>
               
-              <div className={`hidden sm:flex items-center gap-1.5 text-[14px] font-medium ${textColorClass} ${textHoverClass} transition-colors cursor-pointer mr-2 group`}>
-                <Globe className="w-[18px] h-[18px]" />
-                <span>Eng</span>
-                <ChevronDown className={`w-3.5 h-3.5 ${iconColorClass} ${iconHoverClass} transition-colors`} />
-              </div>
+              {/* Theme Toggle matching The Odin Project */}
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}
+                title={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}
+                className={`p-2 rounded-md ${textColorClass} ${textHoverClass} hover:bg-black/5 dark:hover:bg-white/10 transition-colors flex items-center justify-center`}
+              >
+                {isDarkMode ? (
+                  <svg 
+                    className="w-5 h-5 text-gray-300 hover:text-white transition-colors" 
+                    fill="none" 
+                    viewBox="0 0 24 24" 
+                    stroke="currentColor" 
+                    strokeWidth="1.5"
+                    role="img"
+                  >
+                    <title>Switch to light mode</title>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+                  </svg>
+                ) : (
+                  <svg 
+                    className="w-5 h-5 text-gray-500 hover:text-gray-800 transition-colors" 
+                    fill="none" 
+                    viewBox="0 0 24 24" 
+                    stroke="currentColor" 
+                    strokeWidth="1.5"
+                    role="img"
+                  >
+                    <title>Switch to dark mode</title>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+                  </svg>
+                )}
+              </button>
 
               <Link 
                 to="/support" 
@@ -296,6 +332,29 @@ export default function LandingNavbar({ notificationsCount = 0, forceBanner = fa
                     {item.label}
                   </Link>
                 ))}
+                <div className="pt-2 border-t border-gray-100 dark:border-white/10 mt-2">
+                  <button
+                    type="button"
+                    onClick={toggleTheme}
+                    className={`w-full flex items-center gap-3 px-4 py-3 text-[15px] font-medium rounded-lg transition-colors ${mobileLinkColor}`}
+                  >
+                    {isDarkMode ? (
+                      <>
+                        <svg className="w-5 h-5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+                        </svg>
+                        <span>Light mode</span>
+                      </>
+                    ) : (
+                      <>
+                        <svg className="w-5 h-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+                        </svg>
+                        <span>Dark mode</span>
+                      </>
+                    )}
+                  </button>
+                </div>
               </nav>
             </div>
           </motion.div>
