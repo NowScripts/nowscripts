@@ -12,6 +12,7 @@ import {
   Layers,
   Sparkles,
   ExternalLink,
+  ChevronRight,
 } from 'lucide-react';
 import { roadmaps } from '../data/roadmapsData';
 import { RoadmapFlowChart, RoadmapLegend } from '../components/roadmap/RoadmapFlowChart';
@@ -240,10 +241,16 @@ export default function RoadmapViewer() {
                 <div className="p-3 sm:p-4 space-y-1">
                   {section.items.map((node) => {
                     const badge = getNodeBadge(node);
+                    const lessonSlug = node.label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+                    const targetUrl = roadmap.slug === 'now-assist-ai-agent' && node.id === 'n1'
+                      ? `/paths/${roadmap.slug}/lessons/how-this-course-will-work`
+                      : `/paths/${roadmap.slug}/lessons/${lessonSlug}`;
+
                     return (
-                      <div
+                      <Link
                         key={node.id}
-                        className="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 transition-colors group"
+                        to={targetUrl}
+                        className="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 transition-colors group cursor-pointer"
                       >
                         <div className="flex items-center gap-3.5 grow min-w-0 pr-3">
                           <div className="flex-shrink-0">
@@ -254,12 +261,15 @@ export default function RoadmapViewer() {
                           </span>
                         </div>
 
-                        <span
-                          className={`text-xs px-2.5 py-0.5 rounded-full border font-medium whitespace-nowrap flex-shrink-0 ${badge.tagClass}`}
-                        >
-                          {badge.label}
-                        </span>
-                      </div>
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`text-xs px-2.5 py-0.5 rounded-full border font-medium whitespace-nowrap flex-shrink-0 ${badge.tagClass}`}
+                          >
+                            {badge.label}
+                          </span>
+                          <ChevronRight className="w-4 h-4 text-gray-400 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
+                        </div>
+                      </Link>
                     );
                   })}
                 </div>

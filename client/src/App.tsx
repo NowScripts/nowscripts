@@ -40,6 +40,7 @@ const LearnDashboard = lazy(() => import("./pages/LearnDashboard"));
 const InterviewPrepDashboard = lazy(() => import("./pages/InterviewPrepDashboard"));
 const RoadmapDashboard = lazy(() => import("./pages/RoadmapDashboard"));
 const RoadmapViewer = lazy(() => import("./pages/RoadmapViewer"));
+const PathLessonViewer = lazy(() => import("./pages/PathLessonViewer"));
 const CertificationCenter = lazy(() => import("./pages/CertificationCenter"));
 const Newsletter = lazy(() => import("./pages/Newsletter"));
 const NowDevCard = lazy(() => import("./pages/NowDevCard"));
@@ -252,6 +253,9 @@ export default function App() {
               <Route path="/about-us" element={<AboutUs />} />
               <Route path="/paths" element={<RoadmapDashboard />} />
               <Route path="/paths/:slug" element={<RoadmapViewer />} />
+              <Route path="/paths/:slug/lessons/:lessonSlug" element={<PathLessonViewer />} />
+              <Route path="/paths/:slug/lessons" element={<PathLessonViewer />} />
+              <Route path="/lessons/:lessonSlug" element={<PathLessonViewer />} />
               <Route path="/roadmaps" element={<Navigate to="/paths" replace />} />
               <Route path="/roadmaps/:slug" element={<RoadmapRedirect />} />
               <Route path="/certifications" element={<CertificationCenter />} />
