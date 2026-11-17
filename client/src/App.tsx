@@ -25,6 +25,7 @@ import { BrandIconOnly } from "./components/BrandLogo";
 
 const UnAuthHome = lazy(() => import("./pages/UnAuthHome"));
 const AboutUs = lazy(() => import("./pages/AboutUs"));
+const Community = lazy(() => import("./pages/Community"));
 const CommunityFeed = lazy(() => import("./pages/Home"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const AuthRedirect = lazy(() => import("./pages/AuthRedirect"));
@@ -276,7 +277,9 @@ export default function App() {
               <Route path="/learn/:categorySlug/:lessonSlug" element={<LearnDashboard />} />
               <Route path="/interview-prep" element={<InterviewPrepDashboard />} />
               <Route path="/interview-prep/:categoryId" element={<InterviewPrepDashboard />} />
-              <Route path="/community" element={<CommunityFeed />} />
+              <Route path="/community" element={<Community />} />
+              <Route path="/community/feed" element={<CommunityFeed />} />
+              <Route path="/discussions" element={<CommunityFeed />} />
               <Route path="/tag/:tag" element={<CommunityFeed />} />
               <Route path="/projects" element={<Projects />} />
               <Route path="/projects/:id" element={<ProjectDetail />} />

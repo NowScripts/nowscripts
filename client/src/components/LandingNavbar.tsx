@@ -114,6 +114,7 @@ export default function LandingNavbar({ notificationsCount = 0, forceBanner = fa
                   { label: 'All Paths', href: '/paths' },
                   { label: 'Projects', href: '/projects' },
                   { label: 'Resources', href: '/resources' },
+                  { label: 'Community', href: '/community' },
                 ].map((item) => (
                   <Link key={item.label} to={item.href} className={`text-[14px] font-medium ${textColorClass} ${textHoverClass} transition-colors flex items-center gap-1 group`}>
                     {item.label} <ChevronDown className={`w-3.5 h-3.5 ${iconColorClass} ${iconHoverClass} transition-colors`} />
@@ -283,6 +284,7 @@ export default function LandingNavbar({ notificationsCount = 0, forceBanner = fa
                   { label: 'All Paths', href: '/paths' },
                   { label: 'Projects', href: '/projects' },
                   { label: 'Resources', href: '/resources' },
+                  { label: 'Community', href: '/community' },
                   { label: 'Support', href: '/support' },
                 ].map((item) => (
                   <Link 

@@ -45,10 +45,11 @@ export function FooterV2() {
           <div>
             <h4 className="font-bold text-gray-900 mb-6 text-sm tracking-wider uppercase">Community</h4>
             <ul className="space-y-4 text-gray-600 text-sm font-medium">
+              <li><Link to="/community" className="hover:text-now-primary transition-colors flex items-center gap-2 group">Community <ArrowRight className="w-3 h-3 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-now-primary" /></Link></li>
+              <li><Link to="/discussions" className="hover:text-now-primary transition-colors flex items-center gap-2 group">Discussions Feed <ArrowRight className="w-3 h-3 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-now-primary" /></Link></li>
               <li><Link to="/interview-prep" className="hover:text-now-primary transition-colors flex items-center gap-2 group">Interview Prep <ArrowRight className="w-3 h-3 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-now-primary" /></Link></li>
-              <li><Link to="/community" className="hover:text-now-primary transition-colors flex items-center gap-2 group">Forums <ArrowRight className="w-3 h-3 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-now-primary" /></Link></li>
-              <li><a href="#" className="hover:text-now-primary transition-colors flex items-center gap-2 group">Blog <ArrowRight className="w-3 h-3 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-now-primary" /></a></li>
-              <li><a href="#" className="hover:text-now-primary transition-colors flex items-center gap-2 group">Help Center <ArrowRight className="w-3 h-3 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-now-primary" /></a></li>
+              <li><Link to="/blogs" className="hover:text-now-primary transition-colors flex items-center gap-2 group">Blog <ArrowRight className="w-3 h-3 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-now-primary" /></Link></li>
+              <li><Link to="/support" className="hover:text-now-primary transition-colors flex items-center gap-2 group">Help Center <ArrowRight className="w-3 h-3 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-now-primary" /></Link></li>
             </ul>
           </div>
 

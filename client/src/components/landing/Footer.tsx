@@ -32,10 +32,10 @@ export const Footer = () => {
         <div>
           <h4 className="text-white font-bold mb-4">Community</h4>
           <ul className="space-y-2">
-            <li><Link to="#community" className="text-gray-400 hover:text-now-primary text-sm">Discussions</Link></li>
-            <li><Link to="#" className="text-gray-400 hover:text-now-primary text-sm">Blogs</Link></li>
-            <li><Link to="/certifications" className="text-gray-400 hover:text-now-primary text-sm">Certifications</Link></li>
-            <li><Link to="#" className="text-gray-400 hover:text-now-primary text-sm">Knowledge Base</Link></li>
+            <li><Link to="/community" className="text-gray-400 hover:text-now-primary text-sm">Join Community</Link></li>
+            <li><Link to="/discussions" className="text-gray-400 hover:text-now-primary text-sm">Discussions Feed</Link></li>
+            <li><Link to="/blogs" className="text-gray-400 hover:text-now-primary text-sm">Blogs & News</Link></li>
+            <li><Link to="/paths" className="text-gray-400 hover:text-now-primary text-sm">All Paths</Link></li>
           </ul>
         </div>
 
