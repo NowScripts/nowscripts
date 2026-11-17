@@ -7,7 +7,6 @@ import {
   LearningAreas,
   TechnologySection,
   AISection,
-  ProjectsSection,
   FinalCTA,
   DarkFooter 
 } from "../components/landing/dark/DarkLandingComponents";
@@ -45,7 +44,6 @@ export default function UnAuthHome() {
           <LearningAreas />
           <TechnologySection />
           <AISection />
-          <ProjectsSection />
           <FinalCTA />
           <DarkFooter />
         </>

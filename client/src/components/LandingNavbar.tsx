@@ -119,7 +119,6 @@ export default function LandingNavbar({ notificationsCount = 0, forceBanner = fa
                 {[
                   { label: 'Learn', href: '/learn' },
                   { label: 'All Paths', href: '/paths' },
-                  { label: 'Projects', href: '/projects' },
                   { label: 'Resources', href: '/resources' },
                   { label: 'Community', href: '/community' },
                 ].map((item) => (
@@ -318,7 +317,6 @@ export default function LandingNavbar({ notificationsCount = 0, forceBanner = fa
                   { label: 'Home', href: '/' },
                   { label: 'Learn', href: '/learn' },
                   { label: 'All Paths', href: '/paths' },
-                  { label: 'Projects', href: '/projects' },
                   { label: 'Resources', href: '/resources' },
                   { label: 'Community', href: '/community' },
                   { label: 'Support', href: '/support' },

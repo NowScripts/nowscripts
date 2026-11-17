@@ -74,7 +74,7 @@ export function DarkHeroCentered({ onSwitch }: { onSwitch: () => void }) {
 
           {/* Quick Suggestion Pills */}
           <div className="flex flex-wrap items-center justify-center gap-2 md:gap-3 mt-5 mb-8">
-            {["CSA Prep", "CAD Prep", "Learning Roadmaps", "Project Ideas", "Interview Questions"].map((pill, idx) => (
+            {["CSA Prep", "CAD Prep", "All Paths", "Now Assist AI", "Interview Questions"].map((pill, idx) => (
               <button 
                 key={idx}
                 className="px-4 py-1.5 rounded-full border border-white/10 bg-white/5 text-gray-300 text-[12px] md:text-[13px] font-medium hover:border-white/30 hover:text-white transition-colors"

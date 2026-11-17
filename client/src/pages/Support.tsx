@@ -71,8 +71,8 @@ const GUIDES: GuideItem[] = [
     title: 'Real-World ITOM & ITSM Hands-On Projects',
     summary: 'How to build and test portfolio projects: Discovery, MID Server setup, Event Management, and Service Mapping.',
     fullAnswer: 'Theory alone won\'t land high-paying roles; enterprise hiring managers look for verifiable implementation experience. NowScripts provides 80+ end-to-end project blueprints spanning Discovery MID Server installations on Windows/Linux, IRE identification rules, automated event-to-incident routing, and CSDM 4.0 dependency mapping. Each project includes prerequisites, step-by-step implementation notes, verification queries, and resume bullet points.',
-    linkText: 'Browse Hands-on Projects',
-    linkUrl: '/projects',
+    linkText: 'Browse Learning Paths',
+    linkUrl: '/paths',
     category: 'itom'
   },
   {
@@ -126,7 +126,7 @@ const CATEGORIES = [
     title: 'ITOM & Enterprise Labs',
     desc: 'Discovery, MID Server, IRE, CMDB, and Service Mapping.',
     icon: Layers,
-    link: '/projects'
+    link: '/paths'
   },
   {
     id: 'ai',

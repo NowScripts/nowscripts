@@ -91,9 +91,9 @@ const STEPS: StepData[] = [
       'Hands-on MID Server, Discovery, and Service Mapping labs',
       'Portfolio documentation templates to showcase on LinkedIn & GitHub'
     ],
-    primaryBtnText: 'BROWSE PROJECTS',
-    primaryBtnAction: 'projects',
-    primaryBtnUrl: '/projects',
+    primaryBtnText: 'EXPLORE ALL PATHS',
+    primaryBtnAction: 'paths',
+    primaryBtnUrl: '/paths',
     secondaryBtnText: 'ITOM LABS',
     secondaryBtnUrl: '/learn'
   },

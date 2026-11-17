@@ -71,7 +71,7 @@ export default function Navbar({
           <div className="flex items-center gap-6 h-full">
             <Link to="/dashboard" className={`hidden md:block text-sm font-medium ${textColor} ${hoverColor} transition-colors`}>Dashboard</Link>
             <Link to="/learn" className={`hidden md:block text-sm font-medium ${textColor} ${hoverColor} transition-colors`}>Learn</Link>
-            <Link to="/projects" className={`hidden lg:block text-sm font-medium ${textColor} ${hoverColor} transition-colors`}>Projects</Link>
+            <Link to="/paths" className={`hidden md:block text-sm font-medium ${textColor} ${hoverColor} transition-colors`}>All Paths</Link>
             <Link to="/interview-prep" className={`hidden md:block text-sm font-medium ${textColor} ${hoverColor} transition-colors`}>Interview Prep</Link>
 
             <div className="flex items-center">
@@ -123,7 +123,7 @@ export default function Navbar({
                 <Link to="/" onClick={() => setIsMobileMenuOpen(false)} className="px-3 py-2.5 text-sm text-gray-600 hover:bg-gray-50 hover:text-gray-900 rounded-md font-medium transition-colors">Home</Link>
                 <Link to="/dashboard" onClick={() => setIsMobileMenuOpen(false)} className="px-3 py-2.5 text-sm text-gray-600 hover:bg-gray-50 hover:text-gray-900 rounded-md font-medium transition-colors">Dashboard</Link>
                 <Link to="/learn" onClick={() => setIsMobileMenuOpen(false)} className="px-3 py-2.5 text-sm text-gray-600 hover:bg-gray-50 hover:text-gray-900 rounded-md font-medium transition-colors">Learn</Link>
-                <Link to="/projects" onClick={() => setIsMobileMenuOpen(false)} className="px-3 py-2.5 text-sm text-gray-600 hover:bg-gray-50 hover:text-gray-900 rounded-md font-medium transition-colors">Projects</Link>
+                <Link to="/paths" onClick={() => setIsMobileMenuOpen(false)} className="px-3 py-2.5 text-sm text-gray-600 hover:bg-gray-50 hover:text-gray-900 rounded-md font-medium transition-colors">All Paths</Link>
                 <Link to="/interview-prep" onClick={() => setIsMobileMenuOpen(false)} className="px-3 py-2.5 text-sm text-gray-600 hover:bg-gray-50 hover:text-gray-900 rounded-md font-medium transition-colors">Interview Prep</Link>
               </nav>
             </div>

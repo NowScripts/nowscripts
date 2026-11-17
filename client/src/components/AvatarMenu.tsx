@@ -152,13 +152,6 @@ export default function AvatarMenu({ isScrolled = false }: { isScrolled?: boolea
                       <FileText className="w-5 h-5 text-gray-400 group-hover:text-[#FF5A5F]" />
                       <span className="text-[14px] font-medium text-gray-700 group-hover:text-gray-900">Interview Prep</span>
                     </a>
-                    <a
-                      href="/projects"
-                      className="flex items-center gap-3 px-5 py-2.5 hover:bg-gray-50 transition-colors group"
-                    >
-                      <Briefcase className="w-5 h-5 text-gray-400 group-hover:text-[#FF5A5F]" />
-                      <span className="text-[14px] font-medium text-gray-700 group-hover:text-gray-900">Projects</span>
-                    </a>
                   </div>
 
                   <div className="h-px bg-gray-100 mx-5 my-1" />

@@ -281,8 +281,8 @@ export default function App() {
               <Route path="/community/feed" element={<CommunityFeed />} />
               <Route path="/discussions" element={<CommunityFeed />} />
               <Route path="/tag/:tag" element={<CommunityFeed />} />
-              <Route path="/projects" element={<Projects />} />
-              <Route path="/projects/:id" element={<ProjectDetail />} />
+              <Route path="/projects" element={<Navigate to="/paths" replace />} />
+              <Route path="/projects/:id" element={<Navigate to="/paths" replace />} />
               <Route path="/ai-interview" element={<AIInterviewWizard />} />
               <Route path="/suggestions" element={<Suggestions />} />
               <Route path="/global-search" element={<GlobalSearchResults />} />
