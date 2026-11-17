@@ -84,8 +84,8 @@ export function PopularLearningPaths() {
               Structured roadmaps designed to take you from beginner to certified professional. Build real projects at every step.
             </p>
           </div>
-          <Link to="/roadmaps" className="flex items-center gap-2 text-now-primary font-bold hover:text-now-accent transition-colors">
-            View All Roadmaps <ArrowRight className="w-5 h-5" />
+          <Link to="/paths" className="flex items-center gap-2 text-now-primary font-bold hover:text-now-accent transition-colors">
+            View All Paths <ArrowRight className="w-5 h-5" />
           </Link>
         </div>
 
@@ -99,7 +99,7 @@ export function PopularLearningPaths() {
               transition={{ duration: 0.5, delay: i * 0.1 }}
             >
               <Link 
-                to={`/roadmaps/${path.id}`}
+                to={`/paths/${path.id}`}
                 className="group block h-full bg-white rounded-[2rem] border border-gray-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-[0_20px_40px_rgb(0,0,0,0.08)] transition-all duration-300 overflow-hidden hover:-translate-y-2 relative"
               >
                 {/* Decorative Background Gradient */}

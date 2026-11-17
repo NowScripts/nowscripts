@@ -101,7 +101,7 @@ export default function Hero() {
             <button
               onClick={() => {
                 if (isAuthenticated) {
-                  navigate("/roadmaps");
+                  navigate("/paths");
                 } else {
                   openModal('signup');
                 }
@@ -112,10 +112,10 @@ export default function Hero() {
               <span className="relative z-10 group-hover:text-white transition-colors duration-300">Start Building Free</span>
             </button>
             <Link
-              to="/roadmaps"
+              to="/paths"
               className="px-8 py-4 text-base font-bold text-white bg-[#0F172A]/80 backdrop-blur-md border border-[rgba(255,255,255,0.08)] hover:border-[rgba(255,255,255,0.2)] hover:bg-[#111827] transition-all duration-300 rounded-full text-center"
             >
-              Explore Roadmaps
+              Explore All Paths
             </Link>
           </motion.div>
 

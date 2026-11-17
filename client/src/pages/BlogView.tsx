@@ -3709,10 +3709,10 @@ export default function BlogView() {
             Explore comprehensive role-based roadmaps, hands-on enterprise ITOM labs, and blueprint study guides.
           </p>
           <Link 
-            to="/roadmaps" 
+            to="/paths" 
             className="inline-flex items-center gap-2 px-7 py-3 bg-white text-[#D94F45] hover:bg-stone-50 rounded-full font-bold text-sm shadow-md transition-all active:scale-95"
           >
-            Explore Developer Roadmaps →
+            Explore All Paths →
           </Link>
         </div>
       </section>

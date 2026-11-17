@@ -84,7 +84,12 @@ const Contact = lazy(() => import("./pages/Contact"));
 const Careers = lazy(() => import("./pages/Careers"));
 const CareerDetail = lazy(() => import("./pages/CareerDetail"));
 const ApplyJob = lazy(() => import("./pages/ApplyJob"));
-import { Routes, Route, Outlet, Navigate, useLocation } from "react-router-dom";
+import { Routes, Route, Outlet, Navigate, useLocation, useParams } from "react-router-dom";
+
+function RoadmapRedirect() {
+  const { slug } = useParams();
+  return <Navigate to={slug ? `/paths/${slug}` : '/paths'} replace />;
+}
 import { useAuth } from "./contexts/Auth";
 import ProtectedRoute from "./router/Authentication";
 import { AuthModalProvider } from "./contexts/AuthModalContext";
@@ -244,8 +249,10 @@ export default function App() {
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/about" element={<AboutUs />} />
               <Route path="/about-us" element={<AboutUs />} />
-              <Route path="/roadmaps" element={<RoadmapDashboard />} />
-              <Route path="/roadmaps/:slug" element={<RoadmapViewer />} />
+              <Route path="/paths" element={<RoadmapDashboard />} />
+              <Route path="/paths/:slug" element={<RoadmapViewer />} />
+              <Route path="/roadmaps" element={<Navigate to="/paths" replace />} />
+              <Route path="/roadmaps/:slug" element={<RoadmapRedirect />} />
               <Route path="/certifications" element={<CertificationCenter />} />
               <Route path="/newsletter" element={<Newsletter />} />
               <Route path="/resources" element={<Resources />} />

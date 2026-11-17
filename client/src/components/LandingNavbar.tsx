@@ -109,9 +109,14 @@ export default function LandingNavbar({ notificationsCount = 0, forceBanner = fa
               
               {/* Desktop Nav Links */}
               <div className="hidden lg:flex items-center gap-6 ml-6">
-                {['Learn', 'Roadmaps', 'Projects', 'Resources'].map((item) => (
-                  <Link key={item} to={`/${item.toLowerCase()}`} className={`text-[14px] font-medium ${textColorClass} ${textHoverClass} transition-colors flex items-center gap-1 group`}>
-                    {item} <ChevronDown className={`w-3.5 h-3.5 ${iconColorClass} ${iconHoverClass} transition-colors`} />
+                {[
+                  { label: 'Learn', href: '/learn' },
+                  { label: 'All Paths', href: '/paths' },
+                  { label: 'Projects', href: '/projects' },
+                  { label: 'Resources', href: '/resources' },
+                ].map((item) => (
+                  <Link key={item.label} to={item.href} className={`text-[14px] font-medium ${textColorClass} ${textHoverClass} transition-colors flex items-center gap-1 group`}>
+                    {item.label} <ChevronDown className={`w-3.5 h-3.5 ${iconColorClass} ${iconHoverClass} transition-colors`} />
                   </Link>
                 ))}
               </div>
@@ -272,14 +277,21 @@ export default function LandingNavbar({ notificationsCount = 0, forceBanner = fa
             </div>
             <div className="flex-1 overflow-y-auto py-4">
               <nav className="flex flex-col space-y-1 px-4">
-                {['Home', 'Learn', 'Roadmaps', 'Projects', 'Resources', 'Support'].map((item) => (
+                {[
+                  { label: 'Home', href: '/' },
+                  { label: 'Learn', href: '/learn' },
+                  { label: 'All Paths', href: '/paths' },
+                  { label: 'Projects', href: '/projects' },
+                  { label: 'Resources', href: '/resources' },
+                  { label: 'Support', href: '/support' },
+                ].map((item) => (
                   <Link 
-                    key={item} 
-                    to={item === 'Home' ? '/' : `/${item.toLowerCase()}`} 
+                    key={item.label} 
+                    to={item.href} 
                     onClick={() => setIsMobileMenuOpen(false)} 
                     className={`px-4 py-3 text-[15px] font-medium rounded-lg transition-colors ${mobileLinkColor}`}
                   >
-                    {item}
+                    {item.label}
                   </Link>
                 ))}
               </nav>

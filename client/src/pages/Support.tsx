@@ -81,8 +81,8 @@ const GUIDES: GuideItem[] = [
     title: 'Platform access and free pricing explained',
     summary: 'NowScripts pricing in plain terms: 100% free with no setup fees, subscriptions, or credit card requirements.',
     fullAnswer: 'NowScripts is 100% free to access. All learning roadmaps, chapter lessons, interview question banks, and lab instructions are openly available to everyone without subscription paywalls. Our mission is to democratize high-level enterprise ServiceNow engineering education and help developers land their dream roles.',
-    linkText: 'Explore Developer Roadmaps',
-    linkUrl: '/roadmaps',
+    linkText: 'Explore All Paths',
+    linkUrl: '/paths',
     category: 'basics'
   },
   {

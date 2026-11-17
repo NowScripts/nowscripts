@@ -17,7 +17,7 @@ export function AmberFooter() {
       title: "Discover",
       links: [
         { name: "Start Learning", url: "/learn" },
-        { name: "Roadmaps", url: "/roadmaps" },
+        { name: "All Paths", url: "/paths" },
         { name: "Projects", url: "/projects" },
         { name: "Interview Prep", url: "/interview-prep" }
       ]

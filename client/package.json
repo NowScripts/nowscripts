@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "build:render": "vite build && npm run sitemap",
-    "postbuild": "npm run sitemap && react-snap",
+    "postbuild": "npm run sitemap",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",

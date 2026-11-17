@@ -84,10 +84,10 @@ export function InteractiveRoadmap() {
 
         <div className="text-center mt-16 relative z-10">
           <Link 
-            to="/roadmaps" 
+            to="/paths" 
             className="inline-flex items-center gap-2 px-8 py-4 bg-white border border-gray-200 hover:bg-gray-50 text-gray-900 font-bold rounded-xl transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5"
           >
-            Explore Detailed Roadmaps <ArrowRight className="w-5 h-5" />
+            Explore All Paths <ArrowRight className="w-5 h-5" />
           </Link>
         </div>
       </div>

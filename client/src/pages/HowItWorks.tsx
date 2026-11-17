@@ -31,7 +31,7 @@ interface StepData {
   paragraph2: string;
   highlights: string[];
   primaryBtnText: string;
-  primaryBtnAction: 'register' | 'roadmaps' | 'projects' | 'interview';
+  primaryBtnAction: 'register' | 'roadmaps' | 'paths' | 'projects' | 'interview';
   primaryBtnUrl?: string;
   secondaryBtnText: string;
   secondaryBtnUrl: string;
@@ -71,9 +71,9 @@ const STEPS: StepData[] = [
       'Structured 4-Week Study Plans with cut-score exam insights',
       'Step-by-step PDI setup, hibernation management, and update sets'
     ],
-    primaryBtnText: 'EXPLORE ROADMAPS',
-    primaryBtnAction: 'roadmaps',
-    primaryBtnUrl: '/roadmaps',
+    primaryBtnText: 'EXPLORE ALL PATHS',
+    primaryBtnAction: 'paths',
+    primaryBtnUrl: '/paths',
     secondaryBtnText: 'EXAM BLUEPRINTS',
     secondaryBtnUrl: '/blogs'
   },
@@ -134,7 +134,7 @@ export default function HowItWorks() {
   const handlePrimaryClick = () => {
     if (activeStep.primaryBtnAction === 'register') {
       if (isAuthenticated) {
-        navigate('/roadmaps');
+        navigate('/paths');
       } else {
         openModal('signup');
       }

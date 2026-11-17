@@ -23,7 +23,7 @@ export const Footer = () => {
           <h4 className="text-white font-bold mb-4">Platform</h4>
           <ul className="space-y-2">
             <li><Link to="/learn" className="text-gray-400 hover:text-now-primary text-sm">Learn</Link></li>
-            <li><Link to="/roadmaps" className="text-gray-400 hover:text-now-primary text-sm">Roadmaps</Link></li>
+            <li><Link to="/paths" className="text-gray-400 hover:text-now-primary text-sm">All Paths</Link></li>
             <li><Link to="#" className="text-gray-400 hover:text-now-primary text-sm">Projects</Link></li>
             <li><Link to="#" className="text-gray-400 hover:text-now-primary text-sm">Interview Prep</Link></li>
           </ul>

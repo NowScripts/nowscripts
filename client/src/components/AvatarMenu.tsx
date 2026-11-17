@@ -139,11 +139,11 @@ export default function AvatarMenu({ isScrolled = false }: { isScrolled?: boolea
                       <span className="text-[14px] font-medium text-gray-700 group-hover:text-gray-900">Learn</span>
                     </a>
                     <a
-                      href="/roadmaps"
+                      href="/paths"
                       className="flex items-center gap-3 px-5 py-2.5 hover:bg-gray-50 transition-colors group"
                     >
                       <Map className="w-5 h-5 text-gray-400 group-hover:text-[#FF5A5F]" />
-                      <span className="text-[14px] font-medium text-gray-700 group-hover:text-gray-900">Roadmaps</span>
+                      <span className="text-[14px] font-medium text-gray-700 group-hover:text-gray-900">All Paths</span>
                     </a>
                     <a
                       href="/interview-prep"
@@ -212,7 +212,7 @@ export default function AvatarMenu({ isScrolled = false }: { isScrolled?: boolea
                       <span className="text-[13px] font-medium text-gray-700 group-hover:text-gray-900">Profile</span>
                     </a>
                     <a
-                      href="/roadmaps"
+                      href="/dashboard"
                       className="flex items-center gap-3 px-5 py-2 hover:bg-gray-50 transition-colors group"
                     >
                       <LayoutDashboard className="w-5 h-5 text-gray-400 group-hover:text-now-primary" />
