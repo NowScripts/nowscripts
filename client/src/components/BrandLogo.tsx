@@ -14,6 +14,7 @@ export const BrandLogo = ({
   const isLightText = textColor.includes('text-white') || 
                       textColor.includes('text-gray-100') || 
                       textColor.includes('text-slate-100') ||
+                      textColor.includes('E8DCCF') ||
                       textColor === 'white';
 
   const hasExplicitHeight = className.includes('h-');

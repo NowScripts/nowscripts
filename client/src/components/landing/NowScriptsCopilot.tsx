@@ -90,19 +90,19 @@ export const NowScriptsCopilot = () => {
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
             onClick={() => setIsOpen(true)}
-            className="fixed bottom-4 right-4 md:bottom-8 md:right-8 w-12 h-12 md:w-14 md:h-14 rounded-full bg-white shadow-[0_8px_30px_rgb(0,0,0,0.15)] flex items-center justify-center p-[2px] z-50 group hover:scale-105 transition-transform"
+            className="fixed bottom-4 right-4 md:bottom-8 md:right-8 w-12 h-12 md:w-14 md:h-14 rounded-full bg-[#211C19] shadow-[0_8px_30px_rgba(0,0,0,0.3)] flex items-center justify-center p-[2px] z-50 group hover:scale-105 transition-transform"
             style={{
-              background: "linear-gradient(to right, #FFB800, #FF5A5F, #C92A8D)"
+              background: "linear-gradient(to right, #D99A62, #C98276)"
             }}
           >
-            <div className="bg-white w-full h-full rounded-full flex items-center justify-center relative overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-br from-orange-50 to-pink-50 opacity-0 group-hover:opacity-100 transition-opacity" />
-              {/* Abstract bot icon to mimic the screenshot */}
+            <div className="bg-[#211C19] w-full h-full rounded-full flex items-center justify-center relative overflow-hidden border border-[#2e2621]">
+              <div className="absolute inset-0 bg-gradient-to-br from-[#D99A62]/10 to-[#C98276]/10 opacity-0 group-hover:opacity-100 transition-opacity" />
+              {/* Abstract bot icon */}
               <div className="grid grid-cols-2 gap-[2px] w-6 h-6 md:w-7 md:h-7 transform rotate-45 group-hover:rotate-90 transition-transform duration-500">
-                <div className="bg-[#FFB800] rounded-tl-full rounded-bl-full" />
-                <div className="bg-[#FF5A5F] rounded-tr-full rounded-br-full" />
-                <div className="bg-[#FF5A5F] rounded-bl-full rounded-br-full" />
-                <div className="bg-[#C92A8D] rounded-tl-full rounded-tr-full" />
+                <div className="bg-[#D99A62] rounded-tl-full rounded-bl-full" />
+                <div className="bg-[#C98276] rounded-tr-full rounded-br-full" />
+                <div className="bg-[#D99A62] rounded-bl-full rounded-br-full" />
+                <div className="bg-[#C98276] rounded-tl-full rounded-tr-full" />
               </div>
             </div>
           </motion.button>
@@ -247,7 +247,7 @@ export const NowScriptsCopilot = () => {
             <div className="p-4 bg-[#FAFAFA]">
               <form 
                 onSubmit={(e) => { e.preventDefault(); handleSend(inputValue); }}
-                className="relative rounded-[20px] border border-[#FF5A5F]/40 overflow-hidden focus-within:border-[#FF5A5F] transition-colors bg-white shadow-sm"
+                className="relative rounded-[20px] border border-[#D99A62]/40 overflow-hidden focus-within:border-[#D99A62] transition-colors bg-white shadow-sm"
               >
                 <textarea
                   value={inputValue}

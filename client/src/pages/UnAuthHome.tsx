@@ -52,7 +52,7 @@ export default function UnAuthHome({ initialStandard = false }: { initialStandar
   };
 
   return (
-    <div className={`min-h-screen font-sans selection:bg-[#ff416c]/20 selection:text-[#ff416c] overflow-x-hidden text-white ${isStandardView ? 'bg-[#09090b]' : 'bg-[#050505]'}`}>
+    <div className="min-h-screen font-sans selection:bg-[#D99A62]/20 selection:text-[#D99A62] overflow-x-hidden text-[#E8DCCF] bg-[#171513]">
       <SEO 
         title="NowScripts : ServiceNow Development for Impact"
         description="Join thousands of learners on NowScripts. Fast-track your career with structured roadmaps, 253+ real-world interview questions, and 100+ practice labs."
@@ -75,10 +75,10 @@ export default function UnAuthHome({ initialStandard = false }: { initialStandar
           <FinalCTA />
 
           {/* Switcher back to Landing Page 1 (Centered Homepage) */}
-          <div className="w-full flex justify-center py-10 bg-[#050505] border-t border-white/5">
+          <div className="w-full flex justify-center py-12 bg-[#171513] border-t border-[#2e2621]">
             <button 
               onClick={handleSwitchToCentered}
-              className="flex items-center gap-2 border border-[#ff4b2b]/30 text-[#ff4b2b] hover:border-[#ff4b2b] bg-[#ff4b2b]/5 hover:bg-[#ff4b2b]/10 transition-colors rounded-full px-6 py-3 text-sm font-semibold shadow-lg"
+              className="flex items-center gap-2 border border-[#2e2621] text-[#D99A62] hover:border-[#D99A62] bg-[#211C19] hover:bg-[#28221f] transition-all rounded-full px-6 py-3 text-sm font-semibold shadow-md"
             >
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
               Go to Centered Homepage

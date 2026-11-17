@@ -11,6 +11,14 @@ export default {
         sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'system-ui', 'sans-serif'],
       },
       colors: {
+        warm: {
+          charcoal: '#171513',
+          darkbrown: '#211C19',
+          amber: '#D99A62',
+          rose: '#C98276',
+          white: '#E8DCCF',
+          border: '#2e2621',
+        },
         now: {
           primary: '#FF5A5F', // Logo dot color (Amber/Pink-Red)
           background: '#F8F9FB', // Light gray background

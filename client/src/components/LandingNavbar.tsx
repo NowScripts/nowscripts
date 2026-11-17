@@ -24,7 +24,7 @@ export default function LandingNavbar({ notificationsCount = 0, forceBanner = fa
   const searchInputRef = useRef<HTMLInputElement>(null);
   const location = useLocation();
   const [isScrolled, setIsScrolled] = useState(false);
-  const isHome = location.pathname === '/';
+  const isHome = location.pathname === '/' || location.pathname === '/standard';
   
   const showBanner = isHome || forceBanner;
   const isDark = isHome || isDarkMode;
@@ -72,29 +72,29 @@ export default function LandingNavbar({ notificationsCount = 0, forceBanner = fa
   };
 
   const navBgClass = isDark
-    ? (isScrolled ? 'bg-[#09090b]/95 backdrop-blur-md border-b border-white/10' : 'bg-[#09090b] border-b border-transparent')
+    ? (isScrolled ? 'bg-[#171513]/95 backdrop-blur-md border-b border-[#2e2621]' : 'bg-[#171513] border-b border-transparent')
     : (isScrolled ? 'bg-white/95 backdrop-blur-md border-b border-gray-200 shadow-sm' : 'bg-white border-b border-gray-100');
 
-  const textColorClass = isDark ? 'text-gray-300' : 'text-gray-600';
-  const textHoverClass = isDark ? 'hover:text-white' : 'hover:text-gray-900';
-  const iconColorClass = isDark ? 'text-gray-500' : 'text-gray-400';
-  const iconHoverClass = isDark ? 'group-hover:text-white' : 'group-hover:text-gray-900';
-  const logoTextColor = isDark ? 'text-white' : 'text-slate-900';
-  const signInBorderClass = isDark ? 'border-white/20 text-white hover:bg-white/5' : 'border-gray-200 text-gray-800 hover:bg-gray-50 hover:border-gray-300';
-  const menuIconColor = isDark ? 'text-gray-400 hover:text-white' : 'text-gray-600 hover:text-gray-900';
+  const textColorClass = isDark ? 'text-[#E8DCCF]/80' : 'text-gray-600';
+  const textHoverClass = isDark ? 'hover:text-[#E8DCCF]' : 'hover:text-gray-900';
+  const iconColorClass = isDark ? 'text-[#E8DCCF]/50' : 'text-gray-400';
+  const iconHoverClass = isDark ? 'group-hover:text-[#E8DCCF]' : 'group-hover:text-gray-900';
+  const logoTextColor = isDark ? 'text-[#E8DCCF]' : 'text-slate-900';
+  const signInBorderClass = isDark ? 'border-[#2e2621] text-[#E8DCCF] hover:bg-[#211C19] hover:border-[#D99A62]/40' : 'border-gray-200 text-gray-800 hover:bg-gray-50 hover:border-gray-300';
+  const menuIconColor = isDark ? 'text-[#E8DCCF]/70 hover:text-[#E8DCCF]' : 'text-gray-600 hover:text-gray-900';
   
-  const mobileDrawerBg = isDark ? 'bg-[#09090b] border-white/10' : 'bg-white border-gray-200';
-  const mobileLinkColor = isDark ? 'text-gray-300 hover:bg-white/5 hover:text-white' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900';
-  const mobileCloseIconColor = isDark ? 'text-gray-400 hover:text-white hover:bg-white/10' : 'text-gray-500 hover:text-gray-900 hover:bg-gray-100';
+  const mobileDrawerBg = isDark ? 'bg-[#171513] border-[#2e2621]' : 'bg-white border-gray-200';
+  const mobileLinkColor = isDark ? 'text-[#E8DCCF]/80 hover:bg-[#211C19] hover:text-[#E8DCCF]' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900';
+  const mobileCloseIconColor = isDark ? 'text-[#E8DCCF]/70 hover:text-[#E8DCCF] hover:bg-[#211C19]' : 'text-gray-500 hover:text-gray-900 hover:bg-gray-100';
 
   return (
     <>
-      <header className={`w-full fixed top-0 left-0 z-[100] transition-all duration-300 ${isScrolled && isDark ? 'shadow-md shadow-black/50' : ''}`}>
+      <header className={`w-full fixed top-0 left-0 z-[100] transition-all duration-300 ${isScrolled && isDark ? 'shadow-md shadow-black/40' : ''}`}>
         {/* Top Announcement Banner */}
         {showBanner && (
-          <div className="w-full bg-gradient-to-r from-[#ff4b2b] via-[#ff416c] to-[#401220] text-white text-[11px] md:text-[13px] font-medium py-2 px-4 flex items-center justify-center gap-3 cursor-pointer hover:opacity-95 transition-opacity relative z-[101]">
-            <span className="bg-white/20 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider backdrop-blur-sm shadow-sm border border-white/20">NEW</span>
-            <span>Power your ServiceNow journey with AI — <span className="font-bold underline ml-1">Explore Now Assist Learning Path &gt;</span></span>
+          <div className="w-full bg-[#211C19] border-b border-[#2e2621] text-[#E8DCCF] text-[11px] md:text-[13px] font-medium py-2 px-4 flex items-center justify-center gap-3 cursor-pointer hover:bg-[#28221f] transition-colors relative z-[101]">
+            <span className="bg-[#D99A62]/15 text-[#D99A62] text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider backdrop-blur-sm shadow-sm border border-[#D99A62]/30">NEW</span>
+            <span>Power your ServiceNow journey with AI — <span className="font-bold underline ml-1 text-[#D99A62] hover:text-[#C98276] transition-colors">Explore Now Assist Learning Path &gt;</span></span>
           </div>
         )}
 
@@ -182,7 +182,7 @@ export default function LandingNavbar({ notificationsCount = 0, forceBanner = fa
                 <div className="flex items-center gap-3">
                   <button 
                     onClick={() => navigate('/learn')}
-                    className="hidden md:flex items-center justify-center text-[14px] font-bold bg-gradient-to-r from-[#ff4b2b] to-[#ff416c] hover:opacity-90 text-white rounded-md px-5 py-2.5 transition-all shadow-[0_0_15px_rgba(255,65,108,0.4)] border-none"
+                    className="hidden md:flex items-center justify-center text-[14px] font-bold bg-gradient-to-r from-[#D99A62] to-[#C98276] hover:opacity-90 text-[#171513] rounded-md px-5 py-2.5 transition-all shadow-[0_2px_12px_rgba(217,154,98,0.25)] border-none"
                   >
                     Get Started
                   </button>
