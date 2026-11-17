@@ -52,7 +52,7 @@ export default function UnAuthHome({ initialStandard = false }: { initialStandar
   };
 
   return (
-    <div className="min-h-screen font-sans selection:bg-[#737373]/30 selection:text-[#F5F5F5] overflow-x-hidden text-[#F5F5F5] bg-[#090909]">
+    <div className="min-h-screen font-sans selection:bg-[#737373]/30 selection:text-[#F5F5F5] overflow-x-hidden text-[#090909] dark:text-[#F5F5F5] bg-white dark:bg-[#090909] transition-colors duration-200">
       <SEO 
         title="NowScripts : ServiceNow Development for Impact"
         description="Join thousands of learners on NowScripts. Fast-track your career with structured roadmaps, 253+ real-world interview questions, and 100+ practice labs."
@@ -75,10 +75,10 @@ export default function UnAuthHome({ initialStandard = false }: { initialStandar
           <FinalCTA />
 
           {/* Switcher back to Landing Page 1 (Centered Homepage) */}
-          <div className="w-full flex justify-center py-12 bg-[#090909] border-t border-[#303030]">
+          <div className="w-full flex justify-center py-12 bg-gray-50 dark:bg-[#090909] border-t border-gray-200 dark:border-[#303030]">
             <button 
               onClick={handleSwitchToCentered}
-              className="flex items-center gap-2 border border-[#303030] text-[#D4D4D4] hover:text-[#F5F5F5] hover:border-[#737373] bg-[#171717] hover:bg-[#262626] transition-all rounded-full px-6 py-3 text-sm font-semibold shadow-md"
+              className="flex items-center gap-2 border border-gray-200 dark:border-[#303030] text-gray-800 dark:text-[#D4D4D4] hover:text-black dark:hover:text-[#F5F5F5] hover:border-gray-400 dark:hover:border-[#737373] bg-white dark:bg-[#171717] hover:bg-gray-50 dark:hover:bg-[#262626] transition-all rounded-full px-6 py-3 text-sm font-semibold shadow-sm"
             >
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
               Go to Centered Homepage

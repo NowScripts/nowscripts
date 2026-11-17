@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { Menu, X, Sun, Moon } from "lucide-react";
 import {
   carrotIcon,
   mediumLogo,
@@ -10,6 +10,7 @@ import {
 } from "../assets/icons";
 import { useAuth } from "../contexts/Auth";
 import { useAuthModal } from "../contexts/AuthModalContext";
+import { useTheme } from "../contexts/ThemeContext";
 import AvatarMenu from "./AvatarMenu";
 
 import { BrandLogo } from "./BrandLogo";
@@ -24,6 +25,12 @@ export default function Navbar({
   const isHome = location.pathname === '/';
 
   const [isScrolled, setIsScrolled] = useState(!isHome);
+  const { actualTheme, setTheme } = useTheme();
+  const isDarkMode = actualTheme === 'dark';
+
+  const toggleTheme = () => {
+    setTheme(isDarkMode ? 'light' : 'dark');
+  };
 
   useEffect(() => {
     setIsMobileMenuOpen(false);
@@ -45,12 +52,13 @@ export default function Navbar({
   const { isAuthenticated } = useAuth();
   const { openModal } = useAuthModal();
 
-  const bgColor = isScrolled ? "bg-white border-b border-gray-200" : "bg-transparent border-b border-transparent";
-  const textColor = isScrolled ? "text-gray-600" : "text-white/90";
-  const hoverColor = isScrolled ? "hover:text-gray-900" : "hover:text-white";
+  const bgColor = isScrolled 
+    ? "bg-white/95 dark:bg-[#090909]/95 backdrop-blur-md border-b border-gray-200 dark:border-[#303030] shadow-sm" 
+    : "bg-transparent border-b border-transparent";
+  const textColor = isScrolled ? "text-gray-600 dark:text-[#D4D4D4]" : "text-white/90";
+  const hoverColor = isScrolled ? "hover:text-gray-900 dark:hover:text-[#F5F5F5]" : "hover:text-white";
   const positionClass = isHome ? "fixed top-0" : "relative";
-  const logoColor = isScrolled ? "text-slate-900" : "text-white";
-  const dotColor = isScrolled ? "bg-[#FF5A5F]" : "bg-white";
+  const logoColor = isScrolled ? "text-slate-900 dark:text-[#F5F5F5]" : "text-white";
 
   return (
     <>
@@ -59,7 +67,8 @@ export default function Navbar({
           <div className="flex items-center gap-4 flex-shrink-0">
             <button
               onClick={() => setIsMobileMenuOpen(true)}
-              className={`md:hidden flex items-center justify-center p-1 ${isScrolled ? 'text-gray-600 hover:text-gray-900' : 'text-white/90 hover:text-white'} transition-colors`}
+              className={`md:hidden flex items-center justify-center p-1 ${isScrolled ? 'text-gray-600 dark:text-[#D4D4D4] hover:text-gray-900 dark:hover:text-[#F5F5F5]' : 'text-white/90 hover:text-white'} transition-colors`}
+              aria-label="Open menu"
             >
               <Menu size={24} />
             </button>
@@ -68,11 +77,25 @@ export default function Navbar({
             </Link>
           </div>
           
-          <div className="flex items-center gap-6 h-full">
+          <div className="flex items-center gap-5 sm:gap-6 h-full">
             <Link to="/dashboard" className={`hidden md:block text-sm font-medium ${textColor} ${hoverColor} transition-colors`}>Dashboard</Link>
             <Link to="/learn" className={`hidden md:block text-sm font-medium ${textColor} ${hoverColor} transition-colors`}>Learn</Link>
             <Link to="/paths" className={`hidden md:block text-sm font-medium ${textColor} ${hoverColor} transition-colors`}>All Paths</Link>
             <Link to="/interview-prep" className={`hidden md:block text-sm font-medium ${textColor} ${hoverColor} transition-colors`}>Interview Prep</Link>
+
+            {/* Theme Toggle Button */}
+            <button
+              onClick={toggleTheme}
+              className={`p-2 rounded-lg transition-colors ${
+                isDarkMode 
+                  ? 'text-[#A3A3A3] hover:text-[#F5F5F5] hover:bg-[#171717]' 
+                  : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+              }`}
+              title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              aria-label="Toggle theme"
+            >
+              {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
 
             <div className="flex items-center">
               <Link
@@ -93,7 +116,6 @@ export default function Navbar({
       </nav>
 
       {/* Mobile Drawer */}
-      {/* Mobile Drawer */}
       {isMobileMenuOpen && (
         <>
           <div
@@ -105,27 +127,39 @@ export default function Navbar({
             initial={{ x: "-100%" }}
             animate={{ x: 0 }}
             transition={{ type: "spring", bounce: 0, duration: 0.3 }}
-            className="fixed inset-y-0 left-0 w-[250px] bg-white border-r border-gray-200 z-[9999] flex flex-col shadow-2xl md:hidden"
+            className="fixed inset-y-0 left-0 w-[260px] bg-white dark:bg-[#090909] border-r border-gray-200 dark:border-[#303030] z-[9999] flex flex-col shadow-2xl md:hidden"
           >
-            <div className="flex items-center justify-between p-3 border-b border-gray-200">
-              <BrandLogo textColor="text-slate-900" hideTextOnMobile={false} className="h-5 scale-90 origin-left" />
+            <div className="flex items-center justify-between p-3 border-b border-gray-200 dark:border-[#303030]">
+              <BrandLogo textColor="text-slate-900 dark:text-[#F5F5F5]" hideTextOnMobile={false} className="h-5 scale-90 origin-left" />
               <button 
                 type="button" 
                 onClick={() => setIsMobileMenuOpen(false)} 
                 onTouchStart={() => setIsMobileMenuOpen(false)}
-                className="p-2 -mr-1 text-gray-500 hover:text-gray-900 rounded-md hover:bg-gray-100 transition-colors z-[10000]"
+                className="p-2 -mr-1 text-gray-500 dark:text-[#A3A3A3] hover:text-gray-900 dark:hover:text-[#F5F5F5] rounded-md hover:bg-gray-100 dark:hover:bg-[#171717] transition-colors z-[10000]"
               >
                 <X size={20} />
               </button>
             </div>
             <div className="flex-1 overflow-y-auto py-3">
               <nav className="flex flex-col space-y-1 px-3">
-                <Link to="/" onClick={() => setIsMobileMenuOpen(false)} className="px-3 py-2.5 text-sm text-gray-600 hover:bg-gray-50 hover:text-gray-900 rounded-md font-medium transition-colors">Home</Link>
-                <Link to="/dashboard" onClick={() => setIsMobileMenuOpen(false)} className="px-3 py-2.5 text-sm text-gray-600 hover:bg-gray-50 hover:text-gray-900 rounded-md font-medium transition-colors">Dashboard</Link>
-                <Link to="/learn" onClick={() => setIsMobileMenuOpen(false)} className="px-3 py-2.5 text-sm text-gray-600 hover:bg-gray-50 hover:text-gray-900 rounded-md font-medium transition-colors">Learn</Link>
-                <Link to="/paths" onClick={() => setIsMobileMenuOpen(false)} className="px-3 py-2.5 text-sm text-gray-600 hover:bg-gray-50 hover:text-gray-900 rounded-md font-medium transition-colors">All Paths</Link>
-                <Link to="/interview-prep" onClick={() => setIsMobileMenuOpen(false)} className="px-3 py-2.5 text-sm text-gray-600 hover:bg-gray-50 hover:text-gray-900 rounded-md font-medium transition-colors">Interview Prep</Link>
+                <Link to="/" onClick={() => setIsMobileMenuOpen(false)} className="px-3 py-2.5 text-sm text-gray-600 dark:text-[#D4D4D4] hover:bg-gray-50 dark:hover:bg-[#171717] hover:text-gray-900 dark:hover:text-[#F5F5F5] rounded-md font-medium transition-colors">Home</Link>
+                <Link to="/dashboard" onClick={() => setIsMobileMenuOpen(false)} className="px-3 py-2.5 text-sm text-gray-600 dark:text-[#D4D4D4] hover:bg-gray-50 dark:hover:bg-[#171717] hover:text-gray-900 dark:hover:text-[#F5F5F5] rounded-md font-medium transition-colors">Dashboard</Link>
+                <Link to="/learn" onClick={() => setIsMobileMenuOpen(false)} className="px-3 py-2.5 text-sm text-gray-600 dark:text-[#D4D4D4] hover:bg-gray-50 dark:hover:bg-[#171717] hover:text-gray-900 dark:hover:text-[#F5F5F5] rounded-md font-medium transition-colors">Learn</Link>
+                <Link to="/paths" onClick={() => setIsMobileMenuOpen(false)} className="px-3 py-2.5 text-sm text-gray-600 dark:text-[#D4D4D4] hover:bg-gray-50 dark:hover:bg-[#171717] hover:text-gray-900 dark:hover:text-[#F5F5F5] rounded-md font-medium transition-colors">All Paths</Link>
+                <Link to="/interview-prep" onClick={() => setIsMobileMenuOpen(false)} className="px-3 py-2.5 text-sm text-gray-600 dark:text-[#D4D4D4] hover:bg-gray-50 dark:hover:bg-[#171717] hover:text-gray-900 dark:hover:text-[#F5F5F5] rounded-md font-medium transition-colors">Interview Prep</Link>
               </nav>
+            </div>
+            <div className="p-3 border-t border-gray-200 dark:border-[#303030]">
+              <button
+                onClick={toggleTheme}
+                className="w-full flex items-center justify-between px-3 py-2 text-sm font-medium text-gray-700 dark:text-[#D4D4D4] hover:bg-gray-100 dark:hover:bg-[#171717] rounded-md transition-colors"
+              >
+                <span>Theme</span>
+                <span className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-[#A3A3A3]">
+                  {isDarkMode ? <Sun size={14} /> : <Moon size={14} />}
+                  {isDarkMode ? 'Dark' : 'Light'}
+                </span>
+              </button>
             </div>
           </motion.div>
         </>

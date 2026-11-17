@@ -94,7 +94,7 @@ export default function RoadmapDashboard() {
   }));
 
   return (
-    <div className="bg-gray-50 min-h-screen font-sans selection:bg-orange-500/20 selection:text-orange-900 pb-32 pt-20">
+    <div className="bg-gray-50 dark:bg-[#090909] min-h-screen font-sans selection:bg-gray-300 dark:selection:bg-gray-700 pb-32 pt-20 transition-colors duration-200">
       <SEO
         title="All Paths | ServiceNow University Learning Paths"
         description="Structured ServiceNow learning paths modeled on the official ServiceNow University curriculum. Master System Administration, CAD, AI, and 35+ Implementer specializations."
@@ -104,7 +104,7 @@ export default function RoadmapDashboard() {
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* ── Breadcrumb Navigation ── */}
-        <div className="mb-4 text-gray-500">
+        <div className="mb-4 text-gray-500 dark:text-[#A3A3A3]">
           <Breadcrumbs />
         </div>
 
@@ -115,30 +115,30 @@ export default function RoadmapDashboard() {
           transition={{ duration: 0.35 }}
           className="mt-6 mb-12 text-center"
         >
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-medium text-gray-800 tracking-tight">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-medium text-gray-800 dark:text-[#F5F5F5] tracking-tight">
             All Paths
           </h1>
         </motion.div>
 
-        {/* ── Foundations Hero Card (White Odin Project Style) ── */}
+        {/* ── Foundations Hero Card (Monochrome Odin Style) ── */}
         {matchesFoundation && (
           <motion.div
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4 }}
-            className="w-full bg-white shadow-sm rounded-lg border border-gray-200 overflow-hidden hover:shadow-md transition-shadow"
+            className="w-full bg-white dark:bg-[#171717] shadow-sm rounded-lg border border-gray-200 dark:border-[#303030] overflow-hidden hover:shadow-md hover:border-gray-400 dark:hover:border-[#737373] transition-all"
           >
             {/* Top Row: Circular Badge, Title, and Explore Button */}
-            <div className="p-8 pb-6 border-b border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div className="p-8 pb-6 border-b border-gray-200 dark:border-[#303030] flex flex-col sm:flex-row items-center justify-between gap-6">
               <div className="flex flex-col sm:flex-row items-center gap-6 text-center sm:text-left">
                 <OdinBadge type="foundations" size={96} />
                 <div>
-                  <h2 className="text-2xl sm:text-3xl font-medium text-gray-800">
+                  <h2 className="text-2xl sm:text-3xl font-medium text-gray-800 dark:text-[#F5F5F5]">
                     <Link to={`/paths/${foundationPath.slug}`} className="hover:underline">
                       Foundations
                     </Link>
                   </h2>
-                  <p className="text-xs font-semibold text-orange-700 uppercase tracking-wider mt-1">
+                  <p className="text-xs font-semibold text-gray-500 dark:text-[#A3A3A3] uppercase tracking-wider mt-1">
                     {foundationPath.title} • {foundationPath.moduleCount} Core Courses
                   </p>
                 </div>
@@ -146,7 +146,7 @@ export default function RoadmapDashboard() {
 
               <Link
                 to={`/paths/${foundationPath.slug}`}
-                className="w-full sm:w-auto inline-flex items-center justify-center px-10 sm:px-12 py-3 rounded text-sm font-medium bg-[#2b3544] hover:bg-[#1f2937] text-white transition-colors flex-shrink-0 shadow-sm"
+                className="w-full sm:w-auto inline-flex items-center justify-center px-10 sm:px-12 py-3 rounded text-sm font-semibold bg-[#2b3544] hover:bg-[#1f2937] dark:bg-[#F5F5F5] dark:hover:bg-[#E5E5E5] text-white dark:text-[#090909] transition-colors flex-shrink-0 shadow-sm"
               >
                 Explore
               </Link>
@@ -154,7 +154,7 @@ export default function RoadmapDashboard() {
 
             {/* Bottom Row: Foundations Description */}
             <div className="p-8">
-              <p className="text-gray-600 text-[15px] sm:text-base leading-relaxed">
+              <p className="text-gray-600 dark:text-[#A3A3A3] text-[15px] sm:text-base leading-relaxed">
                 This is where it all begins! A comprehensive hands-on introduction to platform fundamentals, administration, and essential tools you'll need to master ServiceNow. You'll learn what ServiceNow professionals actually do, core workflows, automated testing, and the critical knowledge required for the Certified System Administrator (CSA) credential — the bedrock requirement for all subsequent tracks.
               </p>
             </div>
@@ -164,10 +164,10 @@ export default function RoadmapDashboard() {
         {/* ── Structural Visual Section Divider ── */}
         <div className="relative my-14 sm:my-16">
           <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-gray-300"></div>
+            <div className="w-full border-t border-gray-300 dark:border-[#303030]"></div>
           </div>
           <div className="relative flex justify-center">
-            <span className="px-4 bg-gray-50 text-2xl font-medium text-gray-800">
+            <span className="px-4 bg-gray-50 dark:bg-[#090909] text-2xl font-medium text-gray-800 dark:text-[#F5F5F5] transition-colors">
               Then choose a learning path:
             </span>
           </div>
@@ -177,18 +177,18 @@ export default function RoadmapDashboard() {
         <div className="mb-10 space-y-4">
           {/* Search Bar */}
           <div className="relative max-w-md mx-auto sm:mx-0">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-[#737373] pointer-events-none" />
             <input
               type="text"
               value={query}
               onChange={e => setQuery(e.target.value)}
               placeholder="Search paths (e.g. CAD, ITSM, Now Assist, GRC)..."
-              className="w-full pl-11 pr-10 py-2.5 text-sm border border-gray-300 rounded-md bg-white text-gray-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 transition-all placeholder:text-gray-400"
+              className="w-full pl-11 pr-10 py-2.5 text-sm border border-gray-300 dark:border-[#303030] rounded-md bg-white dark:bg-[#171717] text-gray-800 dark:text-[#F5F5F5] shadow-sm focus:outline-none focus:ring-2 focus:ring-gray-400 dark:focus:ring-gray-600 focus:border-gray-500 transition-all placeholder:text-gray-400 dark:placeholder:text-[#737373]"
             />
             {query && (
               <button
                 onClick={() => setQuery('')}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 transition-colors"
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 dark:text-[#737373] hover:text-gray-700 dark:hover:text-[#F5F5F5] transition-colors"
                 aria-label="Clear search"
               >
                 <X className="w-4 h-4" />
@@ -204,8 +204,8 @@ export default function RoadmapDashboard() {
                 onClick={() => setActiveCategory(cat.id)}
                 className={`px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors border ${
                   activeCategory === cat.id
-                    ? 'bg-teal-50 text-teal-800 border-teal-300 font-semibold shadow-xs'
-                    : 'bg-white text-gray-600 border-gray-200 hover:text-gray-900 hover:border-gray-300'
+                    ? 'bg-gray-900 text-white dark:bg-[#F5F5F5] dark:text-[#090909] border-gray-900 dark:border-[#F5F5F5] font-semibold shadow-xs'
+                    : 'bg-white dark:bg-[#171717] text-gray-600 dark:text-[#A3A3A3] border-gray-200 dark:border-[#303030] hover:text-gray-900 dark:hover:text-[#F5F5F5] hover:border-gray-300 dark:hover:border-[#404040]'
                 }`}
               >
                 {cat.label}
@@ -219,24 +219,24 @@ export default function RoadmapDashboard() {
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="text-center py-20 bg-white rounded-lg border border-gray-200 shadow-sm"
+            className="text-center py-20 bg-white dark:bg-[#171717] rounded-lg border border-gray-200 dark:border-[#303030] shadow-sm"
           >
             <p className="text-4xl mb-3">🔍</p>
-            <p className="text-gray-800 font-semibold text-lg">No learning paths match "{query}"</p>
-            <p className="text-gray-500 text-sm mt-1">Try another keyword or reset your filter.</p>
+            <p className="text-gray-800 dark:text-[#F5F5F5] font-semibold text-lg">No learning paths match "{query}"</p>
+            <p className="text-gray-500 dark:text-[#A3A3A3] text-sm mt-1">Try another keyword or reset your filter.</p>
             <button
               onClick={() => {
                 setQuery('');
                 setActiveCategory('all');
               }}
-              className="mt-5 px-5 py-2 text-xs font-semibold rounded bg-[#2b3544] hover:bg-[#1f2937] text-white transition-colors"
+              className="mt-5 px-5 py-2 text-xs font-semibold rounded bg-[#2b3544] hover:bg-[#1f2937] dark:bg-[#F5F5F5] dark:hover:bg-[#E5E5E5] text-white dark:text-[#090909] transition-colors"
             >
               Reset Filters
             </button>
           </motion.div>
         )}
 
-        {/* ── 2-Column Responsive Track Cards Grid (White Odin Project Style) ── */}
+        {/* ── 2-Column Responsive Track Cards Grid (Monochrome Odin Style) ── */}
         {filteredSpecializations.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {filteredSpecializations.map((roadmap, i) => (
@@ -246,53 +246,53 @@ export default function RoadmapDashboard() {
         )}
 
         {/* ── ServiceNow University Legend & Pricing Reference ── */}
-        <div className="mt-20 pt-12 border-t border-gray-200">
-          <div className="bg-white rounded-lg border border-gray-200 p-6 sm:p-8 shadow-sm">
+        <div className="mt-20 pt-12 border-t border-gray-200 dark:border-[#303030]">
+          <div className="bg-white dark:bg-[#171717] rounded-lg border border-gray-200 dark:border-[#303030] p-6 sm:p-8 shadow-sm">
             <div className="flex items-center gap-3 mb-4">
-              <Award className="w-5 h-5 text-orange-600 flex-shrink-0" />
-              <h3 className="text-lg font-medium text-gray-800">
+              <Award className="w-5 h-5 text-gray-700 dark:text-[#D4D4D4] flex-shrink-0" />
+              <h3 className="text-lg font-medium text-gray-800 dark:text-[#F5F5F5]">
                 ServiceNow University Course Legend & Accreditation Guide
               </h3>
             </div>
-            <p className="text-xs text-gray-500 mb-6">
+            <p className="text-xs text-gray-500 dark:text-[#A3A3A3] mb-6">
               Source: ServiceNow University Learning Paths (© 2026). Courses follow strict official prerequisites. Pricing effective Feb 4, 2025.
             </p>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
-              <div className="p-3.5 rounded-lg bg-emerald-50/70 border border-emerald-100">
-                <span className="font-bold text-emerald-800 block mb-1">O (On-Demand)</span>
-                <span className="text-emerald-700">No-charge on-demand self-paced training</span>
+              <div className="p-3.5 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-800/40">
+                <span className="font-bold text-emerald-800 dark:text-emerald-400 block mb-1">O (On-Demand)</span>
+                <span className="text-emerald-700 dark:text-emerald-300">No-charge on-demand self-paced training</span>
               </div>
-              <div className="p-3.5 rounded-lg bg-sky-50/70 border border-sky-100">
-                <span className="font-bold text-sky-800 block mb-1">2D / 3D ILT</span>
-                <span className="text-sky-700">2-day (1,900 LC) / 3-day (2,700 LC) Instructor-Led Training</span>
+              <div className="p-3.5 rounded-lg bg-sky-50/70 dark:bg-sky-950/20 border border-sky-100 dark:border-sky-800/40">
+                <span className="font-bold text-sky-800 dark:text-sky-400 block mb-1">2D / 3D ILT</span>
+                <span className="text-sky-700 dark:text-sky-300">2-day (1,900 LC) / 3-day (2,700 LC) Instructor-Led Training</span>
               </div>
-              <div className="p-3.5 rounded-lg bg-amber-50/70 border border-amber-100">
-                <span className="font-bold text-amber-800 block mb-1">Cert / Micro</span>
-                <span className="text-amber-700">Mainline Certification or Micro-Certification Exam</span>
+              <div className="p-3.5 rounded-lg bg-amber-50/70 dark:bg-amber-950/20 border border-amber-100 dark:border-amber-800/40">
+                <span className="font-bold text-amber-800 dark:text-amber-400 block mb-1">Cert / Micro</span>
+                <span className="text-amber-700 dark:text-amber-300">Mainline Certification or Micro-Certification Exam</span>
               </div>
-              <div className="p-3.5 rounded-lg bg-teal-50/70 border border-teal-100">
-                <span className="font-bold text-teal-800 block mb-1">Accred / Delta</span>
-                <span className="text-teal-700">Partner Delivery Accreditation & Ongoing Delta testing</span>
+              <div className="p-3.5 rounded-lg bg-teal-50/70 dark:bg-teal-950/20 border border-teal-100 dark:border-teal-800/40">
+                <span className="font-bold text-teal-800 dark:text-teal-400 block mb-1">Accred / Delta</span>
+                <span className="text-teal-700 dark:text-teal-300">Partner Delivery Accreditation & Ongoing Delta testing</span>
               </div>
             </div>
 
             {/* Additional Resources: Training Bundles & Career Journeys */}
-            <div className="mt-6 pt-6 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="mt-6 pt-6 border-t border-gray-100 dark:border-[#303030] grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="flex items-start gap-3">
-                <Layers className="w-5 h-5 text-orange-600 mt-0.5 flex-shrink-0" />
+                <Layers className="w-5 h-5 text-gray-700 dark:text-[#D4D4D4] mt-0.5 flex-shrink-0" />
                 <div>
-                  <h4 className="text-sm font-medium text-gray-800">Training Bundles</h4>
-                  <p className="text-xs text-gray-500 mt-0.5">
+                  <h4 className="text-sm font-medium text-gray-800 dark:text-[#F5F5F5]">Training Bundles</h4>
+                  <p className="text-xs text-gray-500 dark:text-[#A3A3A3] mt-0.5">
                     Curated Digital, In-Person, and Blended learning bundles designed to accelerate organizational time to value.
                   </p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <Sparkles className="w-5 h-5 text-orange-600 mt-0.5 flex-shrink-0" />
+                <Sparkles className="w-5 h-5 text-gray-700 dark:text-[#D4D4D4] mt-0.5 flex-shrink-0" />
                 <div>
-                  <h4 className="text-sm font-medium text-gray-800">Career Journeys</h4>
-                  <p className="text-xs text-gray-500 mt-0.5">
+                  <h4 className="text-sm font-medium text-gray-800 dark:text-[#F5F5F5]">Career Journeys</h4>
+                  <p className="text-xs text-gray-500 dark:text-[#A3A3A3] mt-0.5">
                     Job-level credential mappings: AI System Admin, AI Application Developer, AI Implementer, AI Business Process Analyst, AI Platform Owner, and AI Support Specialist.
                   </p>
                 </div>

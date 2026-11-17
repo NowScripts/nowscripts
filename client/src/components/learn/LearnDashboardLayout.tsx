@@ -44,28 +44,28 @@ function LearnHeroWithSearch() {
 
   return (
     <>
-      {/* Original Dark Hero Section */}
-      <div className="bg-[#1c1c1e] text-white pt-[104px] pb-6 relative overflow-hidden">
-        <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-[#ff416c]/5 to-transparent pointer-events-none opacity-50"></div>
+      {/* Dark Hero Section */}
+      <div className="bg-[#171717] dark:bg-[#090909] text-white pt-[104px] pb-6 relative overflow-hidden border-b border-[#303030]">
+        <div className="absolute top-0 left-0 w-full h-full bg-white/[0.02] pointer-events-none"></div>
         <div className="max-w-[1000px] mx-auto px-4 text-center relative z-10 flex flex-col items-center">
           <h1 className="text-xl md:text-2xl lg:text-3xl font-black mb-3 tracking-tight uppercase">
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#ff4b2b] to-[#ff416c]">LEARN SERVICENOW</span> AND ADVANCE YOUR CAREER.
+            <span className="text-[#F5F5F5]">LEARN SERVICENOW</span> <span className="text-[#D4D4D4]">AND ADVANCE YOUR CAREER.</span>
           </h1>
-          <p className="text-[14px] md:text-[15px] text-gray-400 mb-6 max-w-xl mx-auto font-medium">
+          <p className="text-[14px] md:text-[15px] text-[#A3A3A3] mb-6 max-w-xl mx-auto font-medium">
             Build skills for your future. Learn to get the most from NowScripts with our labs, courses and real-world scenarios.
           </p>
-          <div className="relative w-full max-w-[600px] mx-auto flex bg-white rounded-md p-1.5 shadow-lg">
+          <div className="relative w-full max-w-[600px] mx-auto flex bg-white dark:bg-[#171717] rounded-md p-1.5 shadow-lg border border-gray-200 dark:border-[#303030]">
             <input
               type="text"
               placeholder="Search for content..."
               value={query}
               onChange={(e) => { setQuery(e.target.value); setSubmitted(e.target.value.trim()); }}
               onKeyDown={handleKeyDown}
-              className="flex-1 h-11 pl-4 bg-transparent text-gray-900 focus:outline-none text-[14px]"
+              className="flex-1 h-11 pl-4 bg-transparent text-gray-900 dark:text-[#F5F5F5] placeholder:text-gray-400 dark:placeholder:text-[#737373] focus:outline-none text-[14px]"
             />
             <button
               onClick={handleSearch}
-              className="px-6 bg-[#1c1c1e] hover:bg-[#2c2c2e] text-white font-bold rounded text-[13px] transition-colors"
+              className="px-6 bg-[#090909] hover:bg-gray-800 dark:bg-[#262626] dark:hover:bg-[#303030] text-white font-bold rounded text-[13px] transition-colors"
             >
               Search
             </button>
@@ -105,7 +105,7 @@ export function PopularTrainingCards({ searchQuery = "" }: { searchQuery?: strin
   const tabs = ['Popular Training', 'Skills', 'Self-paced Learning', 'Instructor-led Training', 'Labs', 'Community'];
 
   return (
-    <div className="pt-6 pb-20 px-4 bg-[#fcfaf6]">
+    <div className="pt-6 pb-20 px-4 bg-[#fcfaf6] dark:bg-[#090909] transition-colors duration-200">
       <div className="max-w-[1200px] mx-auto">
           <div className="mb-8">
             <div className="flex items-center justify-center gap-2 md:gap-4 mb-6 overflow-x-auto pb-2 hide_scroll -mx-4 px-4 md:mx-0 md:px-0">
@@ -118,8 +118,8 @@ export function PopularTrainingCards({ searchQuery = "" }: { searchQuery?: strin
                   }}
                   className={`whitespace-nowrap shrink-0 px-4 py-2.5 rounded-full text-[14px] font-bold transition-colors ${
                     activeTab === tab 
-                      ? "bg-gray-900 text-white shadow-sm" 
-                      : "bg-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50"
+                      ? "bg-gray-900 text-white dark:bg-[#F5F5F5] dark:text-[#090909] shadow-sm" 
+                      : "bg-transparent text-gray-600 dark:text-[#A3A3A3] hover:text-gray-900 dark:hover:text-[#F5F5F5] hover:bg-gray-100 dark:hover:bg-[#171717]"
                   }`}
                 >
                 {tab}
@@ -128,14 +128,14 @@ export function PopularTrainingCards({ searchQuery = "" }: { searchQuery?: strin
           </div>
 
           {filtered.length === 0 ? (
-            <div className="text-center py-20 text-gray-500">
-              <Search className="w-10 h-10 mx-auto mb-4 text-gray-300" />
-              <p className="text-lg font-medium">No courses found for <span className="text-gray-800">{activeTab}</span> {q && `matching "${q}"`}</p>
+            <div className="text-center py-20 text-gray-500 dark:text-[#A3A3A3]">
+              <Search className="w-10 h-10 mx-auto mb-4 text-gray-300 dark:text-[#737373]" />
+              <p className="text-lg font-medium">No courses found for <span className="text-gray-800 dark:text-[#F5F5F5]">{activeTab}</span> {q && `matching "${q}"`}</p>
             </div>
           ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {displayCourses.map((course, i) => (
-                    <div key={i} className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex flex-col hover:shadow-md transition-shadow">
+                    <div key={i} className="bg-white dark:bg-[#171717] rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-[#303030] flex flex-col hover:shadow-md hover:border-gray-300 dark:hover:border-[#737373] transition-all">
                       <div className="mb-4">
                         <span className={`text-[10px] font-bold px-2 py-1 rounded tracking-widest uppercase ${course.badgeColor}`}>
                           {course.badge}
@@ -144,14 +144,14 @@ export function PopularTrainingCards({ searchQuery = "" }: { searchQuery?: strin
                       
                       <div className="flex items-start gap-3 mb-3">
                         <course.icon className={`w-7 h-7 flex-shrink-0 mt-0.5 ${course.iconColor}`} />
-                        <h3 className="font-bold text-gray-900 text-[17px] leading-tight">{course.title}</h3>
+                        <h3 className="font-bold text-gray-900 dark:text-[#F5F5F5] text-[17px] leading-tight">{course.title}</h3>
                       </div>
                       
-                      <p className="text-[14px] text-gray-500 leading-relaxed mb-6">{course.desc}</p>
+                      <p className="text-[14px] text-gray-500 dark:text-[#A3A3A3] leading-relaxed mb-6">{course.desc}</p>
                       
-                      <div className="mt-auto pt-4 flex justify-between items-center border-t border-gray-50">
-                        <span className="text-[13px] font-medium text-gray-500">Free</span>
-                        <Link to={course.href || "#"} className="text-[13px] font-bold text-gray-900 flex items-center gap-1 hover:gap-1.5 transition-all">
+                      <div className="mt-auto pt-4 flex justify-between items-center border-t border-gray-50 dark:border-[#262626]">
+                        <span className="text-[13px] font-medium text-gray-500 dark:text-[#A3A3A3]">Free</span>
+                        <Link to={course.href || "#"} className="text-[13px] font-bold text-gray-900 dark:text-[#F5F5F5] flex items-center gap-1 hover:gap-1.5 transition-all">
                           Get Started <ChevronRight className="w-4 h-4" />
                         </Link>
                       </div>
@@ -164,7 +164,7 @@ export function PopularTrainingCards({ searchQuery = "" }: { searchQuery?: strin
             <div className="mt-12 text-center">
               <button 
                 onClick={() => setShowAll(!showAll)}
-                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-gradient-to-r from-[#ff4b2b] to-[#ff416c] hover:opacity-90 transition-opacity text-white font-bold rounded-lg shadow-md cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-gray-900 hover:bg-gray-800 dark:bg-[#F5F5F5] dark:hover:bg-[#E5E5E5] text-white dark:text-[#090909] font-bold rounded-lg shadow-md cursor-pointer transition-colors"
               >
                 {showAll ? "Show Less" : "View Full Learning Catalog"} <ChevronRight className={`w-4 h-4 transition-transform ${showAll ? "rotate-90" : ""}`} />
               </button>
@@ -206,22 +206,22 @@ const certs = [
   
   export function CertificationsSection() {
     return (
-      <div className="bg-[#fcfaf6] w-full border-t border-gray-200/60 pb-16 pt-16">
+      <div className="bg-[#fcfaf6] dark:bg-[#090909] w-full border-t border-gray-200/60 dark:border-[#303030] pb-16 pt-16 transition-colors duration-200">
         <div className="max-w-[1440px] mx-auto px-4 lg:px-8">
-          <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-8">Certifications</h2>
+          <h2 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-[#F5F5F5] mb-8">Certifications</h2>
           
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {certs.map((cert, i) => (
-              <Link key={i} to="#" className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex flex-col hover:shadow-md transition-shadow group">
+              <Link key={i} to="#" className="bg-white dark:bg-[#171717] rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-[#303030] flex flex-col hover:shadow-md hover:border-gray-300 dark:hover:border-[#737373] transition-all group">
                 <div className="mb-4">
-                  <span className="text-[10px] font-bold px-2 py-1 rounded tracking-widest uppercase bg-[#e0f2fe] text-[#0369a1]">
+                  <span className="text-[10px] font-bold px-2 py-1 rounded tracking-widest uppercase bg-[#e0f2fe] dark:bg-sky-950/40 text-[#0369a1] dark:text-sky-300">
                     {cert.badge}
                   </span>
                 </div>
                 
                 <div className="flex items-start gap-3 mt-1">
                   <CertificateIcon className="w-8 h-8 flex-shrink-0" />
-                  <h3 className="font-bold text-gray-900 text-[17px] leading-tight">{cert.title}</h3>
+                  <h3 className="font-bold text-gray-900 dark:text-[#F5F5F5] text-[17px] leading-tight">{cert.title}</h3>
                 </div>
               </Link>
             ))}
@@ -234,11 +234,11 @@ const certs = [
 function SkillClockIcon() {
   return (
     <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M24 10A14 14 0 1 1 10 24" stroke="#111827" strokeWidth="1.5" strokeLinecap="round" />
-      <path d="M10 24L6 20M10 24L14 20" stroke="#111827" strokeWidth="1.5" strokeLinecap="round" />
-      <circle cx="28" cy="28" r="10" fill="#ff4b2b" />
-      <path d="M28 22V28L32 30" stroke="#111827" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="28" cy="28" r="10" stroke="#111827" strokeWidth="1.5" />
+      <path d="M24 10A14 14 0 1 1 10 24" stroke="currentColor" className="text-gray-900 dark:text-[#F5F5F5]" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M10 24L6 20M10 24L14 20" stroke="currentColor" className="text-gray-900 dark:text-[#F5F5F5]" strokeWidth="1.5" strokeLinecap="round" />
+      <circle cx="28" cy="28" r="10" fill="#737373" />
+      <path d="M28 22V28L32 30" stroke="currentColor" className="text-gray-900 dark:text-[#090909]" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="28" cy="28" r="10" stroke="currentColor" className="text-gray-900 dark:text-[#F5F5F5]" strokeWidth="1.5" />
     </svg>
   );
 }
@@ -246,12 +246,12 @@ function SkillClockIcon() {
 function SkillTrophyIcon() {
   return (
     <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M16 10H32V20C32 24.4183 28.4183 28 24 28C19.5817 28 16 24.4183 16 20V10Z" fill="#ff4b2b" stroke="#111827" strokeWidth="1.5" />
-      <path d="M16 14H12C10.8954 14 10 14.8954 10 16V18C10 21.3137 12.6863 24 16 24" stroke="#111827" strokeWidth="1.5" strokeLinecap="round" />
-      <path d="M32 14H36C37.1046 14 38 14.8954 38 16V18C38 21.3137 35.3137 24 32 24" stroke="#111827" strokeWidth="1.5" strokeLinecap="round" />
-      <path d="M24 28V36" stroke="#111827" strokeWidth="1.5" strokeLinecap="round" />
-      <path d="M18 36H30" stroke="#111827" strokeWidth="1.5" strokeLinecap="round" />
-      <path d="M24 14L25.5 17L28.5 17.5L26 19.5L27 22.5L24 21L21 22.5L22 19.5L19.5 17.5L22.5 17L24 14Z" fill="#fcfaf6" stroke="#111827" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M16 10H32V20C32 24.4183 28.4183 28 24 28C19.5817 28 16 24.4183 16 20V10Z" fill="#737373" stroke="currentColor" className="text-gray-900 dark:text-[#F5F5F5]" strokeWidth="1.5" />
+      <path d="M16 14H12C10.8954 14 10 14.8954 10 16V18C10 21.3137 12.6863 24 16 24" stroke="currentColor" className="text-gray-900 dark:text-[#F5F5F5]" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M32 14H36C37.1046 14 38 14.8954 38 16V18C38 21.3137 35.3137 24 32 24" stroke="currentColor" className="text-gray-900 dark:text-[#F5F5F5]" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M24 28V36" stroke="currentColor" className="text-gray-900 dark:text-[#F5F5F5]" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M18 36H30" stroke="currentColor" className="text-gray-900 dark:text-[#F5F5F5]" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M24 14L25.5 17L28.5 17.5L26 19.5L27 22.5L24 21L21 22.5L22 19.5L19.5 17.5L22.5 17L24 14Z" fill="#fcfaf6" stroke="currentColor" className="text-gray-900 dark:text-[#F5F5F5]" strokeWidth="1.5" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -259,10 +259,10 @@ function SkillTrophyIcon() {
 function SkillChecklistIcon() {
   return (
     <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M34 16L34 38C34 39.1046 33.1046 40 32 40H12C10.8954 40 10 39.1046 10 38V12C10 10.8954 10.8954 10 12 10H24" stroke="#111827" strokeWidth="1.5" strokeLinecap="round" />
-      <path d="M22 10L34 22V16H28V10H22Z" fill="#ff4b2b" stroke="#111827" strokeWidth="1.5" strokeLinejoin="round" />
-      <path d="M16 22L20 26L28 18" stroke="#111827" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M16 32H28" stroke="#111827" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M34 16L34 38C34 39.1046 33.1046 40 32 40H12C10.8954 40 10 39.1046 10 38V12C10 10.8954 10.8954 10 12 10H24" stroke="currentColor" className="text-gray-900 dark:text-[#F5F5F5]" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M22 10L34 22V16H28V10H22Z" fill="#737373" stroke="currentColor" className="text-gray-900 dark:text-[#F5F5F5]" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M16 22L20 26L28 18" stroke="currentColor" className="text-gray-900 dark:text-[#F5F5F5]" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M16 32H28" stroke="currentColor" className="text-gray-900 dark:text-[#F5F5F5]" strokeWidth="1.5" strokeLinecap="round" />
     </svg>
   );
 }
@@ -270,24 +270,24 @@ function SkillChecklistIcon() {
 function SkillGlobeIcon() {
   return (
     <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="24" cy="20" r="10" fill="#ff4b2b" stroke="#111827" strokeWidth="1.5" />
-      <path d="M24 10C24 10 19 14 19 20C19 26 24 30 24 30C24 30 29 26 29 20C29 14 24 10 24 10Z" stroke="#111827" strokeWidth="1.5" strokeLinejoin="round" />
-      <path d="M14 20H34" stroke="#111827" strokeWidth="1.5" strokeLinecap="round" />
+      <circle cx="24" cy="20" r="10" fill="#737373" stroke="currentColor" className="text-gray-900 dark:text-[#F5F5F5]" strokeWidth="1.5" />
+      <path d="M24 10C24 10 19 14 19 20C19 26 24 30 24 30C24 30 29 26 29 20C29 14 24 10 24 10Z" stroke="currentColor" className="text-gray-900 dark:text-[#F5F5F5]" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M14 20H34" stroke="currentColor" className="text-gray-900 dark:text-[#F5F5F5]" strokeWidth="1.5" strokeLinecap="round" />
       <path d="M18 38C18 35 20.6863 32 24 32C27.3137 32 30 35 30 38H18Z" stroke="#fcfaf6" fill="#fcfaf6" />
-      <path d="M12 36C12 33.7909 13.7909 32 16 32V32C17.0673 32 18.0371 32.4179 18.756 33.102C19.5376 31.8653 20.8809 31 22.4116 31H25.5884C27.1191 31 28.4624 31.8653 29.244 33.102C29.9629 32.4179 30.9327 32 32 32V32C34.2091 32 36 33.7909 36 36H12Z" fill="#fcfaf6" stroke="#111827" strokeWidth="1.5" strokeLinejoin="round" />
-      <circle cx="24" cy="27" r="3" fill="#fcfaf6" stroke="#111827" strokeWidth="1.5" />
-      <circle cx="16" cy="29" r="2.5" fill="#fcfaf6" stroke="#111827" strokeWidth="1.5" />
-      <circle cx="32" cy="29" r="2.5" fill="#fcfaf6" stroke="#111827" strokeWidth="1.5" />
+      <path d="M12 36C12 33.7909 13.7909 32 16 32V32C17.0673 32 18.0371 32.4179 18.756 33.102C19.5376 31.8653 20.8809 31 22.4116 31H25.5884C27.1191 31 28.4624 31.8653 29.244 33.102C29.9629 32.4179 30.9327 32 32 32V32C34.2091 32 36 33.7909 36 36H12Z" fill="#fcfaf6" stroke="currentColor" className="text-gray-900 dark:text-[#F5F5F5]" strokeWidth="1.5" strokeLinejoin="round" />
+      <circle cx="24" cy="27" r="3" fill="#fcfaf6" stroke="currentColor" className="text-gray-900 dark:text-[#F5F5F5]" strokeWidth="1.5" />
+      <circle cx="16" cy="29" r="2.5" fill="#fcfaf6" stroke="currentColor" className="text-gray-900 dark:text-[#F5F5F5]" strokeWidth="1.5" />
+      <circle cx="32" cy="29" r="2.5" fill="#fcfaf6" stroke="currentColor" className="text-gray-900 dark:text-[#F5F5F5]" strokeWidth="1.5" />
     </svg>
   );
 }
 
 export function SkillsProgram() {
   return (
-    <div className="bg-[#fcfaf6] w-full py-20 border-t border-gray-200/60">
+    <div className="bg-[#fcfaf6] dark:bg-[#090909] w-full py-20 border-t border-gray-200/60 dark:border-[#303030] transition-colors duration-200">
       <div className="max-w-[1000px] mx-auto px-4 lg:px-8">
         
-        <h2 className="text-3xl md:text-4xl font-black text-gray-900 text-center mb-16 uppercase tracking-tight">Explore our New Skills Program</h2>
+        <h2 className="text-3xl md:text-4xl font-black text-gray-900 dark:text-[#F5F5F5] text-center mb-16 uppercase tracking-tight">Explore our New Skills Program</h2>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-y-16 gap-x-12">
           <div className="flex gap-5">
@@ -295,8 +295,8 @@ export function SkillsProgram() {
               <SkillClockIcon />
             </div>
             <div>
-              <h3 className="font-bold text-gray-900 text-[19px] mb-3">Short Form Learning</h3>
-              <p className="text-gray-600 text-[15px] leading-relaxed">
+              <h3 className="font-bold text-gray-900 dark:text-[#F5F5F5] text-[19px] mb-3">Short Form Learning</h3>
+              <p className="text-gray-600 dark:text-[#A3A3A3] text-[15px] leading-relaxed">
                 60 - 90 minute content allowing you to quickly validate specific NowScripts skills at your own pace.
               </p>
             </div>
@@ -307,8 +307,8 @@ export function SkillsProgram() {
               <SkillTrophyIcon />
             </div>
             <div>
-              <h3 className="font-bold text-gray-900 text-[19px] mb-3">Digital Proof of Completion</h3>
-              <p className="text-gray-600 text-[15px] leading-relaxed">
+              <h3 className="font-bold text-gray-900 dark:text-[#F5F5F5] text-[19px] mb-3">Digital Proof of Completion</h3>
+              <p className="text-gray-600 dark:text-[#A3A3A3] text-[15px] leading-relaxed">
                 Claim your Skills badge and share your achieve with your network.
               </p>
             </div>
@@ -319,8 +319,8 @@ export function SkillsProgram() {
               <SkillChecklistIcon />
             </div>
             <div>
-              <h3 className="font-bold text-gray-900 text-[19px] mb-3">Validate Your Skills</h3>
-              <p className="text-gray-600 text-[15px] leading-relaxed">
+              <h3 className="font-bold text-gray-900 dark:text-[#F5F5F5] text-[19px] mb-3">Validate Your Skills</h3>
+              <p className="text-gray-600 dark:text-[#A3A3A3] text-[15px] leading-relaxed">
                 Complete the content and go through a 10 questions assessment to test your knowledge of the content.
               </p>
             </div>
@@ -331,8 +331,8 @@ export function SkillsProgram() {
               <SkillGlobeIcon />
             </div>
             <div>
-              <h3 className="font-bold text-gray-900 text-[19px] mb-3">Level Up your Marketability</h3>
-              <p className="text-gray-600 text-[15px] leading-relaxed">
+              <h3 className="font-bold text-gray-900 dark:text-[#F5F5F5] text-[19px] mb-3">Level Up your Marketability</h3>
+              <p className="text-gray-600 dark:text-[#A3A3A3] text-[15px] leading-relaxed">
                 Along side your Skills Badge you are added to Credly talent director making you visible to recruiters in the industry.
               </p>
             </div>
@@ -340,7 +340,7 @@ export function SkillsProgram() {
         </div>
         
         <div className="mt-20 text-center">
-          <button className="px-10 py-3.5 bg-gradient-to-r from-[#ff4b2b] to-[#ff416c] hover:opacity-90 transition-opacity text-white font-bold rounded-md shadow-md text-[15px]">
+          <button className="px-10 py-3.5 bg-gray-900 hover:bg-gray-800 dark:bg-[#F5F5F5] dark:hover:bg-[#E5E5E5] text-white dark:text-[#090909] font-bold rounded-md shadow-md text-[15px] transition-colors">
             View Skills
           </button>
         </div>
@@ -351,7 +351,7 @@ export function SkillsProgram() {
 
 export function TwoColumnFeatures() {
   return (
-    <div className="bg-[#fcfaf6] w-full pt-8 pb-16 border-t border-gray-200/60">
+    <div className="bg-[#fcfaf6] dark:bg-[#090909] w-full pt-8 pb-16 border-t border-gray-200/60 dark:border-[#303030] transition-colors duration-200">
       <div className="max-w-[1440px] mx-auto px-4 lg:px-12 flex flex-col lg:flex-row items-center gap-12 lg:gap-20">
         
         {/* Left Illustration */}
@@ -365,15 +365,15 @@ export function TwoColumnFeatures() {
 
         {/* Right Content */}
         <div className="flex-1 w-full max-w-xl lg:order-2 order-1">
-          <h2 className="text-3xl md:text-4xl font-black text-gray-900 mb-5 leading-tight tracking-tight font-sans">
+          <h2 className="text-3xl md:text-4xl font-black text-gray-900 dark:text-[#F5F5F5] mb-5 leading-tight tracking-tight font-sans">
             Search ServiceNow Fundamentals
           </h2>
-          <p className="text-gray-700 text-[16px] mb-8 leading-relaxed max-w-md">
+          <p className="text-gray-700 dark:text-[#A3A3A3] text-[16px] mb-8 leading-relaxed max-w-md">
             Learn the fundamentals of ServiceNow Search, including lexical search, indexing strategies, and query optimization.
           </p>
           <Link 
             to="/learn/csa-intro-setup/ch1-servicenow-intro"
-            className="inline-block px-6 py-3 bg-gradient-to-r from-[#ff4b2b] to-[#ff416c] hover:opacity-90 transition-opacity text-white font-bold rounded-md shadow-md text-[14px]"
+            className="inline-block px-6 py-3 bg-gray-900 hover:bg-gray-800 dark:bg-[#F5F5F5] dark:hover:bg-[#E5E5E5] text-white dark:text-[#090909] font-bold rounded-md shadow-md text-[14px] transition-colors"
           >
             View Search Fundamentals
           </Link>

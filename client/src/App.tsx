@@ -125,7 +125,7 @@ function PublicLayout({ notificationsCount }: { notificationsCount: number }) {
   const isCourseContent = location.pathname.startsWith('/learn/') && location.pathname.split('/').length > 2;
 
   return (
-    <div className={`flex flex-col min-h-screen ${isAuthenticated ? "bg-slate-50 text-slate-900" : "bg-slate-50 text-slate-900"} font-sans relative`}>
+    <div className="flex flex-col min-h-screen bg-white dark:bg-[#090909] text-gray-900 dark:text-[#F5F5F5] font-sans relative transition-colors duration-200">
       {!isCourseContent && (
         isAuthenticated ? (
           <Navbar notificationsCount={notificationsCount} />
@@ -142,7 +142,7 @@ function PublicLayout({ notificationsCount }: { notificationsCount: number }) {
 
 function AppLayout({ notificationsCount }: { notificationsCount: number }) {
   return (
-    <div className="flex flex-col h-screen bg-slate-50 text-slate-900 font-sans selection:bg-now-primary selection:text-white">
+    <div className="flex flex-col h-screen bg-white dark:bg-[#090909] text-gray-900 dark:text-[#F5F5F5] font-sans selection:bg-gray-800 dark:selection:bg-gray-200 transition-colors duration-200">
       <Navbar notificationsCount={notificationsCount} />
       <div className="flex-1 overflow-auto">
         <Outlet />
@@ -236,7 +236,7 @@ export default function App() {
   return (
     <Context.Provider value={contextValue}>
       <Toaster position="top-center" reverseOrder={false} />
-      <div className="App selection:bg-now-primary selection:text-white min-h-screen bg-slate-50">
+      <div className="App selection:bg-gray-800 dark:selection:bg-gray-200 min-h-screen bg-white dark:bg-[#090909] text-gray-900 dark:text-[#F5F5F5] transition-colors duration-200">
         <AuthModalProvider>
           <Suspense fallback={
           <div className="flex flex-col items-center justify-center min-h-screen gap-4">

@@ -27,7 +27,7 @@ export default function LandingNavbar({ notificationsCount = 0, forceBanner = fa
   const isHome = location.pathname === '/' || location.pathname === '/standard';
   
   const showBanner = isHome || forceBanner;
-  const isDark = isHome || isDarkMode;
+  const isDark = isDarkMode;
 
   useEffect(() => {
     setIsMobileMenuOpen(false);
@@ -87,14 +87,27 @@ export default function LandingNavbar({ notificationsCount = 0, forceBanner = fa
   const mobileLinkColor = isDark ? 'text-[#D4D4D4] hover:bg-[#171717] hover:text-[#F5F5F5]' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900';
   const mobileCloseIconColor = isDark ? 'text-[#D4D4D4] hover:text-[#F5F5F5] hover:bg-[#171717]' : 'text-gray-500 hover:text-gray-900 hover:bg-gray-100';
 
+  const bannerBg = isDark 
+    ? 'bg-[#171717] border-b border-[#303030] text-[#D4D4D4] hover:bg-[#1f1f1f]' 
+    : 'bg-[#F5F5F5] border-b border-gray-200 text-gray-700 hover:bg-gray-100';
+  const bannerBadge = isDark
+    ? 'bg-[#262626] text-[#F5F5F5] border border-[#303030]'
+    : 'bg-white text-gray-900 border border-gray-300';
+  const bannerLink = isDark
+    ? 'text-[#F5F5F5] hover:text-[#D4D4D4]'
+    : 'text-gray-900 hover:text-black';
+  const getStartedBtnClass = isDark
+    ? 'bg-[#F5F5F5] hover:bg-[#E5E5E5] text-[#090909]'
+    : 'bg-[#090909] hover:bg-[#262626] text-white';
+
   return (
     <>
       <header className={`w-full fixed top-0 left-0 z-[100] transition-all duration-300 ${isScrolled && isDark ? 'shadow-md shadow-black/40' : ''}`}>
         {/* Top Announcement Banner */}
         {showBanner && (
-          <div className="w-full bg-[#171717] border-b border-[#303030] text-[#D4D4D4] text-[11px] md:text-[13px] font-medium py-2 px-4 flex items-center justify-center gap-3 cursor-pointer hover:bg-[#1f1f1f] transition-colors relative z-[101]">
-            <span className="bg-[#262626] text-[#F5F5F5] text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider backdrop-blur-sm shadow-sm border border-[#303030]">NEW</span>
-            <span>Power your ServiceNow journey with AI — <span className="font-bold underline ml-1 text-[#F5F5F5] hover:text-[#D4D4D4] transition-colors">Explore Now Assist Learning Path &gt;</span></span>
+          <div className={`w-full ${bannerBg} text-[11px] md:text-[13px] font-medium py-2 px-4 flex items-center justify-center gap-3 cursor-pointer transition-colors relative z-[101]`}>
+            <span className={`${bannerBadge} text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider backdrop-blur-sm shadow-sm`}>NEW</span>
+            <span>Power your ServiceNow journey with AI — <span className={`font-bold underline ml-1 ${bannerLink} transition-colors`}>Explore Now Assist Learning Path &gt;</span></span>
           </div>
         )}
 
@@ -182,7 +195,7 @@ export default function LandingNavbar({ notificationsCount = 0, forceBanner = fa
                 <div className="flex items-center gap-3">
                   <button 
                     onClick={() => navigate('/learn')}
-                    className="hidden md:flex items-center justify-center text-[14px] font-bold bg-[#F5F5F5] hover:bg-[#E5E5E5] text-[#090909] rounded-md px-5 py-2.5 transition-all shadow-sm border border-transparent"
+                    className={`hidden md:flex items-center justify-center text-[14px] font-bold ${getStartedBtnClass} rounded-md px-5 py-2.5 transition-all shadow-sm border border-transparent`}
                   >
                     Get Started
                   </button>

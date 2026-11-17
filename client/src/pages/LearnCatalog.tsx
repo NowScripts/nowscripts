@@ -10,7 +10,7 @@ import {
 
 export default function LearnCatalog() {
   return (
-    <div className="min-h-screen bg-white text-gray-900 font-sans selection:bg-[#ff416c]/20 selection:text-[#ff416c] overflow-x-hidden">
+    <div className="min-h-screen bg-white dark:bg-[#090909] text-gray-900 dark:text-[#F5F5F5] font-sans selection:bg-gray-300 dark:selection:bg-gray-700 overflow-x-hidden transition-colors duration-200">
       <SEO 
         title="Learn ServiceNow - Popular Training & Certifications"
         description="Master ServiceNow with structured learning paths, real-world projects, certifications, and AI-powered assistance."

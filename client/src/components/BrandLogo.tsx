@@ -11,25 +11,44 @@ export const BrandLogo = ({
   dotColor?: string;
   showDot?: boolean;
 }) => {
-  const isLightText = textColor.includes('text-white') || 
-                      textColor.includes('text-gray-100') || 
-                      textColor.includes('text-slate-100') ||
-                      textColor.includes('E8DCCF') ||
-                      textColor.includes('F5F5F5') ||
-                      textColor.includes('D4D4D4') ||
-                      textColor.includes('mono') ||
-                      textColor === 'white';
+  // If explicitly requested to be white-only or dark-only without dark: variants:
+  const isAlwaysWhite = (textColor.includes('text-white') || textColor === 'white') && !textColor.includes('dark:');
+  const isAlwaysDark = (textColor === 'black' || textColor === 'text-slate-900' || textColor === 'text-gray-900') && !textColor.includes('dark:');
 
   const hasExplicitHeight = className.includes('h-');
 
   return (
     <div className={`inline-flex items-center gap-1.5 ${hasExplicitHeight ? '' : 'h-5 sm:h-6'} ${className}`}>
-      <img
-        src={isLightText ? "/nowscripts-logo-white.png" : "/nowscripts-logo-dark.png"}
-        alt="NowScripts"
-        className="h-full w-auto object-contain select-none transition-opacity"
-        loading="eager"
-      />
+      {isAlwaysWhite ? (
+        <img
+          src="/nowscripts-logo-white.png"
+          alt="NowScripts"
+          className="h-full w-auto object-contain select-none transition-opacity"
+          loading="eager"
+        />
+      ) : isAlwaysDark ? (
+        <img
+          src="/nowscripts-logo-dark.png"
+          alt="NowScripts"
+          className="h-full w-auto object-contain select-none transition-opacity"
+          loading="eager"
+        />
+      ) : (
+        <>
+          <img
+            src="/nowscripts-logo-dark.png"
+            alt="NowScripts"
+            className="h-full w-auto object-contain select-none dark:hidden transition-opacity"
+            loading="eager"
+          />
+          <img
+            src="/nowscripts-logo-white.png"
+            alt="NowScripts"
+            className="h-full w-auto object-contain select-none hidden dark:block transition-opacity"
+            loading="eager"
+          />
+        </>
+      )}
       {showDot && dotColor && <span className={`w-1.5 h-1.5 rounded-full ${dotColor} flex-shrink-0`} />}
     </div>
   );
