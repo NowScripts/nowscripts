@@ -5,7 +5,8 @@ import {
   ChevronDown, 
   ChevronUp, 
   CheckCircle2, 
-  ArrowRight
+  ArrowRight,
+  X
 } from "lucide-react";
 import LandingNavbar from "../components/LandingNavbar";
 import { FooterV2 } from "../components/landing/FooterV2";
@@ -26,51 +27,52 @@ const MODULES: ModuleSection[] = [
     isOpenDefault: true,
     lessons: [
       { slug: "how-this-course-will-work", title: "How This Course Will Work" },
-      { slug: "introduction-to-web-development", title: "Introduction to Now Assist AI" },
+      { slug: "introduction-to-web-development", title: "Introduction to Web Development" },
       { slug: "motivation-and-mindset", title: "Motivation and Mindset" },
       { slug: "asking-for-help", title: "Asking For Help" },
-      { slug: "join-the-odin-community", title: "Join the NowScripts Community" },
+      { slug: "join-the-odin-community", title: "Join the Odin Community" },
     ]
   },
   {
     title: "Prerequisites",
     isOpenDefault: false,
     lessons: [
-      { slug: "csa-foundations", title: "ServiceNow Administration Basics" },
-      { slug: "pdi-setup", title: "Personal Developer Instance (PDI) Setup" },
+      { slug: "computer-basics", title: "Computer Basics" },
     ]
   },
   {
-    title: "Generative AI Foundations",
+    title: "Git Basics",
     isOpenDefault: false,
     lessons: [
-      { slug: "generative-ai-concepts", title: "Enterprise Generative AI Concepts" },
-      { slug: "now-assist-architecture", title: "Now Assist Architecture & Controller" },
-      { slug: "context-grounding", title: "Context Grounding in CMDB" },
+      { slug: "git-intro", title: "Introduction to Git" },
     ]
   },
   {
-    title: "Agentic Workflows",
+    title: "HTML Foundations",
     isOpenDefault: false,
     lessons: [
-      { slug: "agentic-ai-intro", title: "Introduction to Agentic AI" },
-      { slug: "autonomous-agents", title: "Autonomous Agents & Multi-Step Goals" },
-      { slug: "guardrails-and-rbac", title: "Guardrails & Zero Data Retention" },
+      { slug: "html-intro", title: "Introduction to HTML" },
     ]
   },
   {
-    title: "Prompt Studio & Skills",
+    title: "CSS Foundations",
     isOpenDefault: false,
     lessons: [
-      { slug: "prompt-engineering", title: "Prompt Studio Fundamentals" },
-      { slug: "custom-skills", title: "Building Custom Generative AI Skills" },
+      { slug: "css-intro", title: "Introduction to CSS" },
     ]
   },
   {
-    title: "Delivery Accreditation",
+    title: "Flexbox",
     isOpenDefault: false,
     lessons: [
-      { slug: "ai-agent-accreditation", title: "AI Agent Delivery Accreditation Guide" },
+      { slug: "flexbox-intro", title: "Introduction to Flexbox" },
+    ]
+  },
+  {
+    title: "JavaScript Basics",
+    isOpenDefault: false,
+    lessons: [
+      { slug: "javascript-basics", title: "JavaScript Basics" },
     ]
   }
 ];
@@ -91,9 +93,22 @@ export default function PathLessonViewer() {
   const [activeSection, setActiveSection] = useState("introduction");
   const [isCompleted, setIsCompleted] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
   const [openModules, setOpenModules] = useState<Record<string, boolean>>({
     "Introduction": true
   });
+
+  // Lock body scroll when mobile drawer is open
+  useEffect(() => {
+    if (isMobileDrawerOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isMobileDrawerOpen]);
 
   const toggleModule = (title: string) => {
     setOpenModules(prev => ({
@@ -210,16 +225,109 @@ export default function PathLessonViewer() {
           </aside>
         )}
 
+        {/* ── MOBILE DRAWER: Course Contents (Exact Odin Style Image 2) ── */}
+        {isMobileDrawerOpen && (
+          <>
+            {/* Dark Backdrop */}
+            <div 
+              onClick={() => setIsMobileDrawerOpen(false)}
+              className="fixed inset-0 bg-slate-900/60 backdrop-blur-[1px] z-[9998] lg:hidden transition-opacity cursor-pointer"
+              aria-hidden="true"
+            />
+
+            {/* Close ✕ Button in Dark Backdrop (Top Right matching Image 2) */}
+            <button
+              type="button"
+              onClick={() => setIsMobileDrawerOpen(false)}
+              className="fixed top-3.5 right-4 z-[10000] p-2 text-white hover:text-gray-300 transition-colors lg:hidden focus:outline-none"
+              aria-label="Close course drawer"
+            >
+              <X className="w-6 h-6 stroke-[2.5]" />
+            </button>
+
+            {/* Drawer Container (Sliding in from Left) */}
+            <div className="fixed inset-y-0 left-0 w-[300px] max-w-[82vw] bg-white z-[9999] p-6 overflow-y-auto shadow-2xl lg:hidden flex flex-col">
+              {/* Back to course link */}
+              <Link 
+                to={`/paths/${slug}`}
+                onClick={() => setIsMobileDrawerOpen(false)}
+                className="text-[13px] text-gray-500 hover:text-gray-900 flex items-center gap-1.5 mb-3 transition-colors"
+              >
+                <span>&lsaquo;</span>
+                <span>Back to course</span>
+              </Link>
+
+              {/* Course Title with underline matching Odin Reference */}
+              <h2 className="text-[20px] font-bold text-gray-900 underline underline-offset-4 decoration-2 decoration-gray-900 mb-6 tracking-tight">
+                Foundations
+              </h2>
+
+              {/* Modules Accordion List */}
+              <div className="space-y-4">
+                {MODULES.map((mod) => {
+                  const isOpen = !!openModules[mod.title];
+                  return (
+                    <div key={mod.title} className="space-y-1">
+                      <button
+                        type="button"
+                        onClick={() => toggleModule(mod.title)}
+                        className="w-full flex items-center justify-between py-1.5 text-left text-[14px] font-semibold text-gray-800 hover:text-gray-900 transition-colors"
+                      >
+                        <span>{mod.title}</span>
+                        {isOpen ? (
+                          <ChevronUp className="w-4 h-4 text-gray-400" />
+                        ) : (
+                          <ChevronDown className="w-4 h-4 text-gray-400" />
+                        )}
+                      </button>
+
+                      {isOpen && (
+                        <ul className="space-y-0.5 pt-1">
+                          {mod.lessons.map((les) => {
+                            const isActive = les.slug === lessonSlug;
+                            return (
+                              <li key={les.slug}>
+                                <Link
+                                  to={`/paths/${slug}/lessons/${les.slug}`}
+                                  onClick={() => setIsMobileDrawerOpen(false)}
+                                  className={`flex items-center gap-2.5 px-3 py-2 rounded-md text-[14px] transition-colors ${
+                                    isActive
+                                      ? "bg-gray-100 text-gray-900 font-semibold"
+                                      : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
+                                  }`}
+                                >
+                                  <BookOpen className={`w-4 h-4 flex-shrink-0 ${isActive ? 'text-gray-600' : 'text-gray-400'}`} />
+                                  <span className="truncate">{les.title}</span>
+                                </Link>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </>
+        )}
+
         {/* ── CENTER COLUMN: Main Lesson Article (Exact Odin Style) ── */}
-        <main className="flex-1 min-w-0 px-6 sm:px-12 lg:px-16 py-8">
+        <main className="flex-1 min-w-0 px-5 sm:px-12 lg:px-16 py-6 sm:py-8">
           <div className="max-w-[700px] mx-auto">
             
             {/* Top Row: Sidebar Toggle Button (Matching ◫ icon in Odin Image 1) */}
-            <div className="mb-6">
+            <div className="mb-4 sm:mb-6">
               <button
                 type="button"
-                onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-                className="text-gray-500 hover:text-gray-800 p-1 -ml-1 rounded transition-colors hidden lg:block"
+                onClick={() => {
+                  if (typeof window !== "undefined" && window.innerWidth < 1024) {
+                    setIsMobileDrawerOpen(true);
+                  } else {
+                    setIsSidebarOpen(!isSidebarOpen);
+                  }
+                }}
+                className="text-gray-500 hover:text-gray-800 p-1 -ml-1 rounded transition-colors inline-flex items-center justify-center"
                 title="Toggle course contents"
                 aria-label="Toggle course contents"
               >

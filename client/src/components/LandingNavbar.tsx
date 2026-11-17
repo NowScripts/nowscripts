@@ -102,14 +102,6 @@ export default function LandingNavbar({ notificationsCount = 0, forceBanner = fa
           <div className="max-w-[1440px] mx-auto px-4 lg:px-8 flex items-center justify-between h-[64px]">
             {/* Left Section - Logo & Desktop Nav */}
             <div className="flex items-center">
-              {/* Mobile Menu Toggle */}
-              <button 
-                className={`mr-4 lg:hidden p-2 -ml-2 rounded-md transition-colors ${iconColorClass} ${iconHoverClass}`}
-                onClick={() => setIsMobileMenuOpen(true)}
-              >
-                <Menu size={24} />
-              </button>
-              
               <Link to="/" className="flex items-center gap-2 group mr-4">
                 <BrandLogo textColor={logoTextColor} hideTextOnMobile={false} className="h-5 sm:h-5.5 md:h-6" />
               </Link>
@@ -146,7 +138,7 @@ export default function LandingNavbar({ notificationsCount = 0, forceBanner = fa
                 onClick={toggleTheme}
                 aria-label={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}
                 title={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}
-                className={`p-2 rounded-md ${textColorClass} ${textHoverClass} hover:bg-black/5 dark:hover:bg-white/10 transition-colors flex items-center justify-center`}
+                className={`hidden sm:flex p-2 rounded-md ${textColorClass} ${textHoverClass} hover:bg-black/5 dark:hover:bg-white/10 transition-colors items-center justify-center`}
               >
                 {isDarkMode ? (
                   <svg 
@@ -187,7 +179,7 @@ export default function LandingNavbar({ notificationsCount = 0, forceBanner = fa
                   <AvatarMenu isScrolled={isScrolled} />
                 </div>
               ) : (
-                <div className="flex items-center gap-3 ml-2">
+                <div className="flex items-center gap-3">
                   <button 
                     onClick={() => navigate('/learn')}
                     className="hidden md:flex items-center justify-center text-[14px] font-bold bg-gradient-to-r from-[#ff4b2b] to-[#ff416c] hover:opacity-90 text-white rounded-md px-5 py-2.5 transition-all shadow-[0_0_15px_rgba(255,65,108,0.4)] border-none"
@@ -196,12 +188,22 @@ export default function LandingNavbar({ notificationsCount = 0, forceBanner = fa
                   </button>
                   <button 
                     onClick={() => openModal('login')}
-                    className={`flex items-center justify-center text-[14px] font-bold bg-transparent border rounded-md px-5 py-2.5 transition-colors ${signInBorderClass}`}
+                    className={`hidden sm:flex items-center justify-center text-[14px] font-bold bg-transparent border rounded-md px-5 py-2.5 transition-colors ${signInBorderClass}`}
                   >
                     Sign In
                   </button>
                 </div>
               )}
+
+              {/* Mobile Menu Toggle Button (on the right side) */}
+              <button 
+                type="button"
+                className={`lg:hidden p-1.5 rounded-md transition-colors ${menuIconColor}`}
+                onClick={() => setIsMobileMenuOpen(true)}
+                aria-label="Open navigation menu"
+              >
+                <Menu size={22} />
+              </button>
             </div>
           </div>
         </nav>
@@ -276,13 +278,13 @@ export default function LandingNavbar({ notificationsCount = 0, forceBanner = fa
         <>
           <div
             onClick={() => setIsMobileMenuOpen(false)}
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[9998] md:hidden cursor-pointer"
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[9998] lg:hidden cursor-pointer"
           />
           <motion.div
             initial={{ x: "-100%" }}
             animate={{ x: 0 }}
             transition={{ type: "spring", bounce: 0, duration: 0.3 }}
-            className={`fixed inset-y-0 left-0 w-[280px] ${mobileDrawerBg} border-r z-[9999] flex flex-col shadow-2xl md:hidden`}
+            className={`fixed inset-y-0 left-0 w-[280px] ${mobileDrawerBg} border-r z-[9999] flex flex-col shadow-2xl lg:hidden`}
           >
             <div className={`flex items-center justify-between p-4 border-b ${isDark ? 'border-white/10' : 'border-gray-200'}`}>
               <BrandLogo textColor={logoTextColor} hideTextOnMobile={false} className="h-5 scale-90 origin-left" />
