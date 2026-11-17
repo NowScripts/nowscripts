@@ -11,6 +11,17 @@ export default {
         sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'system-ui', 'sans-serif'],
       },
       colors: {
+        mono: {
+          black: '#090909',
+          dark: '#171717',
+          surface: '#262626',
+          border: '#303030',
+          hover: '#404040',
+          medium: '#737373',
+          muted: '#A3A3A3',
+          light: '#D4D4D4',
+          white: '#F5F5F5',
+        },
         warm: {
           charcoal: '#171513',
           darkbrown: '#211C19',

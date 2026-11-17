@@ -15,6 +15,9 @@ export const BrandLogo = ({
                       textColor.includes('text-gray-100') || 
                       textColor.includes('text-slate-100') ||
                       textColor.includes('E8DCCF') ||
+                      textColor.includes('F5F5F5') ||
+                      textColor.includes('D4D4D4') ||
+                      textColor.includes('mono') ||
                       textColor === 'white';
 
   const hasExplicitHeight = className.includes('h-');

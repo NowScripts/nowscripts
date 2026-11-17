@@ -90,19 +90,16 @@ export const NowScriptsCopilot = () => {
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
             onClick={() => setIsOpen(true)}
-            className="fixed bottom-4 right-4 md:bottom-8 md:right-8 w-12 h-12 md:w-14 md:h-14 rounded-full bg-[#211C19] shadow-[0_8px_30px_rgba(0,0,0,0.3)] flex items-center justify-center p-[2px] z-50 group hover:scale-105 transition-transform"
-            style={{
-              background: "linear-gradient(to right, #D99A62, #C98276)"
-            }}
+            className="fixed bottom-4 right-4 md:bottom-8 md:right-8 w-12 h-12 md:w-14 md:h-14 rounded-full bg-[#171717] border border-[#303030] shadow-[0_8px_30px_rgba(0,0,0,0.5)] flex items-center justify-center z-50 group hover:scale-105 hover:border-[#737373] transition-all"
           >
-            <div className="bg-[#211C19] w-full h-full rounded-full flex items-center justify-center relative overflow-hidden border border-[#2e2621]">
-              <div className="absolute inset-0 bg-gradient-to-br from-[#D99A62]/10 to-[#C98276]/10 opacity-0 group-hover:opacity-100 transition-opacity" />
-              {/* Abstract bot icon */}
+            <div className="bg-[#171717] w-full h-full rounded-full flex items-center justify-center relative overflow-hidden">
+              <div className="absolute inset-0 bg-white/[0.04] opacity-0 group-hover:opacity-100 transition-opacity" />
+              {/* Abstract bot icon in monochrome */}
               <div className="grid grid-cols-2 gap-[2px] w-6 h-6 md:w-7 md:h-7 transform rotate-45 group-hover:rotate-90 transition-transform duration-500">
-                <div className="bg-[#D99A62] rounded-tl-full rounded-bl-full" />
-                <div className="bg-[#C98276] rounded-tr-full rounded-br-full" />
-                <div className="bg-[#D99A62] rounded-bl-full rounded-br-full" />
-                <div className="bg-[#C98276] rounded-tl-full rounded-tr-full" />
+                <div className="bg-[#F5F5F5] rounded-tl-full rounded-bl-full" />
+                <div className="bg-[#737373] rounded-tr-full rounded-br-full" />
+                <div className="bg-[#A3A3A3] rounded-bl-full rounded-br-full" />
+                <div className="bg-[#262626] rounded-tl-full rounded-tr-full" />
               </div>
             </div>
           </motion.button>
@@ -130,10 +127,10 @@ export const NowScriptsCopilot = () => {
               
               <div className="absolute left-1/2 -translate-x-1/2 flex items-center gap-1.5">
                 <div className="grid grid-cols-2 gap-[1px] w-[18px] h-[18px] transform rotate-45">
-                  <div className="bg-[#FFB800] rounded-tl-full rounded-bl-full" />
-                  <div className="bg-[#FF5A5F] rounded-tr-full rounded-br-full" />
-                  <div className="bg-[#FF5A5F] rounded-bl-full rounded-br-full" />
-                  <div className="bg-[#C92A8D] rounded-tl-full rounded-tr-full" />
+                  <div className="bg-[#171717] rounded-tl-full rounded-bl-full" />
+                  <div className="bg-[#737373] rounded-tr-full rounded-br-full" />
+                  <div className="bg-[#A3A3A3] rounded-bl-full rounded-br-full" />
+                  <div className="bg-[#F5F5F5] rounded-tl-full rounded-tr-full" />
                 </div>
                 <span className="font-extrabold text-[15px] tracking-tight text-gray-900">
                   nowscripts <span className="font-bold text-gray-800 uppercase text-[13px]">COPILOT</span>
@@ -247,7 +244,7 @@ export const NowScriptsCopilot = () => {
             <div className="p-4 bg-[#FAFAFA]">
               <form 
                 onSubmit={(e) => { e.preventDefault(); handleSend(inputValue); }}
-                className="relative rounded-[20px] border border-[#D99A62]/40 overflow-hidden focus-within:border-[#D99A62] transition-colors bg-white shadow-sm"
+                className="relative rounded-[20px] border border-[#303030]/20 overflow-hidden focus-within:border-[#171717] transition-colors bg-white shadow-sm"
               >
                 <textarea
                   value={inputValue}
