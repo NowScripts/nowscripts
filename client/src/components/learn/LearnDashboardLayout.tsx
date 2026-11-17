@@ -349,61 +349,6 @@ export function SkillsProgram() {
   );
 }
 
-function SearchMosaicSVG() {
-  return (
-    <svg viewBox="0 0 400 240" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-auto max-w-sm mx-auto">
-      {/* Background base lines/grid */}
-      <line x1="80" y1="20" x2="80" y2="220" stroke="#111827" strokeWidth="1" opacity="0.3" />
-      <line x1="160" y1="20" x2="160" y2="220" stroke="#111827" strokeWidth="1" opacity="0.3" />
-      <line x1="240" y1="20" x2="240" y2="220" stroke="#111827" strokeWidth="1" opacity="0.3" />
-      <line x1="320" y1="20" x2="320" y2="220" stroke="#111827" strokeWidth="1" opacity="0.3" />
-      
-      <line x1="20" y1="60" x2="380" y2="60" stroke="#111827" strokeWidth="1" opacity="0.3" />
-      <line x1="20" y1="120" x2="380" y2="120" stroke="#111827" strokeWidth="1" opacity="0.3" />
-      <line x1="20" y1="180" x2="380" y2="180" stroke="#111827" strokeWidth="1" opacity="0.3" />
-      
-      {/* Filled blocks */}
-      {/* Left Leaf Block */}
-      <rect x="80" y="60" width="80" height="60" fill="#00ed64" stroke="#111827" strokeWidth="2" />
-      <path d="M80 60 L160 120 M120 60 L160 100" stroke="#111827" strokeWidth="2" />
-      
-      {/* Top Purple Strip */}
-      <rect x="240" y="20" width="80" height="40" fill="#a855f7" stroke="#111827" strokeWidth="2" />
-      <path d="M240 60 L280 20 M260 60 L300 20 M280 60 L320 20 M300 60 L320 40" stroke="#111827" strokeWidth="2" />
-
-      {/* Middle Dark Block */}
-      <rect x="160" y="60" width="80" height="30" fill="#001e2b" stroke="#111827" strokeWidth="2" />
-      <text x="200" y="79" fill="white" fontSize="13" fontWeight="bold" textAnchor="middle">Search</text>
-
-      {/* Trophy Block */}
-      <path d="M160 90 L240 90 L240 180 C240 200 160 200 160 180 Z" fill="#ecfccb" stroke="#111827" strokeWidth="2" />
-      <path d="M190 120 H210 V140 C210 150 190 150 190 140 Z" fill="#00ed64" stroke="#111827" strokeWidth="2" />
-      <path d="M190 125 H185 C180 125 180 135 185 135 H190 M210 125 H215 C220 125 220 135 215 135 H210" stroke="#111827" strokeWidth="2" />
-      <path d="M200 150 V165 M190 165 H210" stroke="#111827" strokeWidth="2" />
-      
-      {/* Lightbulb Block */}
-      <rect x="120" y="120" width="40" height="60" fill="#a3e635" stroke="#111827" strokeWidth="2" />
-      <circle cx="140" cy="140" r="10" fill="#fef08a" stroke="#111827" strokeWidth="2" />
-      <path d="M140 150 V160 M135 160 H145" stroke="#111827" strokeWidth="2" />
-      
-      {/* Code Block */}
-      <rect x="240" y="120" width="60" height="40" fill="#f8fafc" stroke="#111827" strokeWidth="2" />
-      <circle cx="260" cy="140" r="5" fill="#a855f7" />
-      <path d="M257 138 L260 142 L263 138" stroke="#111827" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-      <line x1="275" y1="120" x2="275" y2="160" stroke="#111827" strokeWidth="2" />
-      
-      {/* Top Bubble */}
-      <path d="M200 20 C200 10 215 10 220 20 C225 10 240 10 240 20 V30 H200 Z" fill="#fcd34d" stroke="#111827" strokeWidth="2" />
-
-      {/* Decorative Joints */}
-      <circle cx="160" cy="60" r="3" fill="#fff" stroke="#111827" strokeWidth="1.5" />
-      <circle cx="240" cy="60" r="3" fill="#fff" stroke="#111827" strokeWidth="1.5" />
-      <circle cx="160" cy="120" r="3" fill="#fff" stroke="#111827" strokeWidth="1.5" />
-      <circle cx="240" cy="120" r="3" fill="#fff" stroke="#111827" strokeWidth="1.5" />
-    </svg>
-  );
-}
-
 export function TwoColumnFeatures() {
   return (
     <div className="bg-[#fcfaf6] w-full pt-8 pb-16 border-t border-gray-200/60">
@@ -411,7 +356,11 @@ export function TwoColumnFeatures() {
         
         {/* Left Illustration */}
         <div className="flex-1 w-full flex justify-center lg:order-1 order-2">
-          <SearchMosaicSVG />
+          <img 
+            src="/images/servicenow-fundamentals-hero.png" 
+            alt="Search ServiceNow Fundamentals Mascot" 
+            className="w-full max-w-[340px] md:max-w-[400px] h-auto object-contain drop-shadow-md select-none"
+          />
         </div>
 
         {/* Right Content */}
@@ -422,9 +371,12 @@ export function TwoColumnFeatures() {
           <p className="text-gray-700 text-[16px] mb-8 leading-relaxed max-w-md">
             Learn the fundamentals of ServiceNow Search, including lexical search, indexing strategies, and query optimization.
           </p>
-          <button className="px-6 py-3 bg-gradient-to-r from-[#ff4b2b] to-[#ff416c] hover:opacity-90 transition-opacity text-white font-bold rounded-md shadow-md text-[14px]">
+          <Link 
+            to="/learn/csa-intro-setup/ch1-servicenow-intro"
+            className="inline-block px-6 py-3 bg-gradient-to-r from-[#ff4b2b] to-[#ff416c] hover:opacity-90 transition-opacity text-white font-bold rounded-md shadow-md text-[14px]"
+          >
             View Search Fundamentals
-          </button>
+          </Link>
         </div>
 
       </div>
