@@ -27,7 +27,7 @@ export default function LandingNavbar({ notificationsCount = 0, forceBanner = fa
   const isHome = location.pathname === '/';
   
   const showBanner = isHome || forceBanner;
-  const isDark = isHome;
+  const isDark = isHome || isDarkMode;
 
   useEffect(() => {
     setIsMobileMenuOpen(false);
