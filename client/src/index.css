@@ -12,6 +12,31 @@
   outline-offset: 2px;
 }
 
+/* Universal text selection: light blue (replaces black selection) */
+*::selection,
+::selection {
+  background-color: #BAE6FD !important; /* Tailwind sky-200 */
+  color: #0F172A !important; /* Dark slate text for crisp contrast */
+}
+
+*::-moz-selection,
+::-moz-selection {
+  background-color: #BAE6FD !important;
+  color: #0F172A !important;
+}
+
+.dark *::selection,
+.dark ::selection {
+  background-color: #38BDF8 !important; /* Tailwind sky-400 light blue */
+  color: #090909 !important; /* Deep dark text */
+}
+
+.dark *::-moz-selection,
+.dark ::-moz-selection {
+  background-color: #38BDF8 !important;
+  color: #090909 !important;
+}
+
 body {
   overflow-y: scroll;
   font-family: 'Open Sans', system-ui, -apple-system, sans-serif;

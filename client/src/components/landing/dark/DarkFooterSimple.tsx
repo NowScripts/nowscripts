@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { BrandLogo } from "../../BrandLogo";
+import { DMCABadge } from "../../common/DMCABadge";
 
 export function DarkFooterSimple() {
   return (
@@ -72,7 +73,10 @@ export function DarkFooterSimple() {
 
         {/* Bottom Bar */}
         <div className="flex flex-col md:flex-row justify-between items-center pt-8 border-t border-gray-200 dark:border-[#303030] gap-4 sm:pr-20">
-          <p className="text-gray-500 dark:text-[#737373] text-[13px] font-medium">Learn Today. Build Tomorrow.</p>
+          <div className="flex flex-col sm:flex-row items-center gap-4">
+            <p className="text-gray-500 dark:text-[#737373] text-[13px] font-medium">Learn Today. Build Tomorrow.</p>
+            <DMCABadge />
+          </div>
           <p className="text-gray-500 dark:text-[#737373] text-[13px] font-medium">© 2026 NowScripts. All rights reserved.</p>
         </div>
       </div>

@@ -36,7 +36,7 @@ export default function AIDashboard() {
   ];
 
   return (
-    <div className="flex h-screen bg-[#F4F2EE] overflow-hidden font-sans selection:bg-purple-200 selection:text-black">
+    <div className="flex h-screen bg-[#F4F2EE] overflow-hidden font-sans selection:bg-sky-200 dark:selection:bg-sky-400 selection:text-slate-900 dark:selection:text-slate-950">
       
       {/* Left Sidebar (Otto Style) */}
       <aside className="hidden md:flex w-[80px] bg-transparent flex-col items-center py-6 justify-between flex-shrink-0 z-20">

@@ -2928,7 +2928,7 @@ export function OndaroBlogDetailView({ slug }: { slug?: string }) {
   };
 
   return (
-    <div className="bg-white min-h-screen text-[#171A1E] font-sans selection:bg-slate-900 selection:text-white">
+    <div className="bg-white min-h-screen text-[#171A1E] font-sans selection:bg-sky-200 selection:text-slate-900 dark:selection:bg-sky-400 dark:selection:text-slate-950">
       <SEO 
         title={`${post.title} | NowScripts Blog`}
         description={post.p1}
@@ -3464,7 +3464,7 @@ export default function BlogView() {
   }
 
   return (
-    <div className="bg-white min-h-screen font-sans text-[#374151] selection:bg-purple-100 selection:text-purple-900">
+    <div className="bg-white min-h-screen font-sans text-[#374151] selection:bg-sky-200 selection:text-slate-900 dark:selection:bg-sky-400 dark:selection:text-slate-950">
       <SEO 
         title={`${blog.title} | NowScripts Blogs`}
         description={blog.title}

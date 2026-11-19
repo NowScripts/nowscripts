@@ -94,7 +94,7 @@ export default function RoadmapDashboard() {
   }));
 
   return (
-    <div className="bg-gray-50 dark:bg-[#090909] min-h-screen font-sans selection:bg-gray-300 dark:selection:bg-gray-700 pb-32 pt-20 transition-colors duration-200">
+    <div className="bg-gray-50 dark:bg-[#090909] min-h-screen font-sans selection:bg-sky-200 selection:text-slate-900 dark:selection:bg-sky-400 dark:selection:text-slate-950 pb-32 pt-20 transition-colors duration-200">
       <SEO
         title="All Paths | ServiceNow University Learning Paths"
         description="Structured ServiceNow learning paths modeled on the official ServiceNow University curriculum. Master System Administration, CAD, AI, and 35+ Implementer specializations."

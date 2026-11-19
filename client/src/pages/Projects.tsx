@@ -71,7 +71,7 @@ export function Projects() {
   };
 
   return (
-    <div className="bg-[#08090C] text-white min-h-screen font-sans selection:bg-blue-600 selection:text-white relative overflow-x-hidden">
+    <div className="bg-[#08090C] text-white min-h-screen font-sans selection:bg-sky-200 dark:selection:bg-sky-400 selection:text-slate-900 dark:selection:text-slate-950 relative overflow-x-hidden">
       <SEO 
         title="Our Projects | NowScripts Enterprise ServiceNow Labs"
         description="Explore real-world enterprise ServiceNow implementation projects, architecture blueprints, and hands-on portfolio labs."

@@ -7,6 +7,7 @@ import AvatarMenu from "./AvatarMenu";
 import { BrandLogo } from "./BrandLogo";
 import { useAuthModal } from "../contexts/AuthModalContext";
 import { useTheme } from "../contexts/ThemeContext";
+import { ResourcesContent } from "./resources/ResourcesMegaMenu";
 
 export default function LandingNavbar({ notificationsCount = 0, forceBanner = false }: { notificationsCount?: number, forceBanner?: boolean }) {
   const { isAuthenticated } = useAuth();
@@ -19,8 +20,23 @@ export default function LandingNavbar({ notificationsCount = 0, forceBanner = fa
     setTheme(isDarkMode ? 'light' : 'dark');
   };
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isMobileResourcesOpen, setIsMobileResourcesOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  const handleDropdownEnter = (menu: string) => {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    setActiveDropdown(menu);
+  };
+
+  const handleDropdownLeave = () => {
+    timeoutRef.current = setTimeout(() => {
+      setActiveDropdown(null);
+    }, 180);
+  };
+
   const searchInputRef = useRef<HTMLInputElement>(null);
   const location = useLocation();
   const [isScrolled, setIsScrolled] = useState(false);
@@ -31,6 +47,8 @@ export default function LandingNavbar({ notificationsCount = 0, forceBanner = fa
 
   useEffect(() => {
     setIsMobileMenuOpen(false);
+    setIsMobileResourcesOpen(false);
+    setActiveDropdown(null);
   }, [location.pathname]);
 
   useEffect(() => {
@@ -120,16 +138,36 @@ export default function LandingNavbar({ notificationsCount = 0, forceBanner = fa
               </Link>
               
               {/* Desktop Nav Links */}
-              <div className="hidden lg:flex items-center gap-6 ml-6">
+              <div className="hidden lg:flex items-center gap-6 ml-6 h-full">
                 {[
                   { label: 'Learn', href: '/learn' },
                   { label: 'All Paths', href: '/paths' },
-                  { label: 'Resources', href: '/resources' },
+                  { label: 'Resources', href: '#', hasDropdown: true },
                   { label: 'Community', href: '/community' },
                 ].map((item) => (
-                  <Link key={item.label} to={item.href} className={`text-[14px] font-medium ${textColorClass} ${textHoverClass} transition-colors flex items-center gap-1 group`}>
-                    {item.label} <ChevronDown className={`w-3.5 h-3.5 ${iconColorClass} ${iconHoverClass} transition-colors`} />
-                  </Link>
+                  <div
+                    key={item.label}
+                    className="relative py-2 flex items-center h-full"
+                    onMouseEnter={() => item.hasDropdown ? handleDropdownEnter(item.label.toLowerCase()) : handleDropdownLeave()}
+                    onMouseLeave={handleDropdownLeave}
+                  >
+                    {item.hasDropdown ? (
+                      <button
+                        type="button"
+                        onClick={() => setActiveDropdown(activeDropdown === item.label.toLowerCase() ? null : item.label.toLowerCase())}
+                        className={`text-[14px] font-medium ${textColorClass} ${textHoverClass} transition-colors flex items-center gap-1 group cursor-pointer`}
+                      >
+                        {item.label} <ChevronDown className={`w-3.5 h-3.5 ${iconColorClass} ${iconHoverClass} transition-transform duration-200 ${activeDropdown === item.label.toLowerCase() ? 'rotate-180' : ''}`} />
+                      </button>
+                    ) : (
+                      <Link 
+                        to={item.href} 
+                        className={`text-[14px] font-medium ${textColorClass} ${textHoverClass} transition-colors flex items-center gap-1 group`}
+                      >
+                        {item.label} <ChevronDown className={`w-3.5 h-3.5 ${iconColorClass} ${iconHoverClass} transition-colors`} />
+                      </Link>
+                    )}
+                  </div>
                 ))}
               </div>
             </div>
@@ -219,6 +257,25 @@ export default function LandingNavbar({ notificationsCount = 0, forceBanner = fa
               </button>
             </div>
           </div>
+
+          {/* Mega-menu Dropdown */}
+          <AnimatePresence>
+            {activeDropdown === 'resources' && (
+              <motion.div
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.15 }}
+                onMouseEnter={() => handleDropdownEnter('resources')}
+                onMouseLeave={handleDropdownLeave}
+                className="w-full bg-white dark:bg-[#121212] border-t border-b border-gray-200 dark:border-[#303030] shadow-2xl transition-colors duration-200"
+              >
+                <div className="max-w-[1440px] mx-auto px-4 lg:px-8">
+                  <ResourcesContent onClose={() => setActiveDropdown(null)} />
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </nav>
       </header>
 
@@ -332,18 +389,53 @@ export default function LandingNavbar({ notificationsCount = 0, forceBanner = fa
                   { label: 'Home', href: '/' },
                   { label: 'Learn', href: '/learn' },
                   { label: 'All Paths', href: '/paths' },
-                  { label: 'Resources', href: '/resources' },
+                  { label: 'Resources', href: '#' },
                   { label: 'Community', href: '/community' },
                   { label: 'Support', href: '/support' },
                 ].map((item) => (
-                  <Link 
-                    key={item.label} 
-                    to={item.href} 
-                    onClick={() => setIsMobileMenuOpen(false)} 
-                    className={`px-4 py-3 text-[15px] font-medium rounded-lg transition-colors ${mobileLinkColor}`}
-                  >
-                    {item.label}
-                  </Link>
+                  item.label === 'Resources' ? (
+                    <div key="Resources" className="flex flex-col">
+                      <button
+                        type="button"
+                        onClick={() => setIsMobileResourcesOpen(!isMobileResourcesOpen)}
+                        className={`w-full flex items-center justify-between px-4 py-3 text-[15px] font-medium rounded-lg transition-colors ${mobileLinkColor}`}
+                      >
+                        <span>Resources</span>
+                        <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isMobileResourcesOpen ? 'rotate-180' : ''}`} />
+                      </button>
+                      {isMobileResourcesOpen && (
+                        <div className="pl-6 pr-4 py-2 flex flex-col gap-2.5 text-[14px] text-gray-600 dark:text-[#A3A3A3]">
+                          <Link to="/blogs" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-black dark:hover:text-white transition-colors">
+                            Resource Center & Blogs
+                          </Link>
+                          <Link to="/blogs/fortified-quarterly-issue-7" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-black dark:hover:text-white transition-colors">
+                            Fortified Quarterly Issue #7
+                          </Link>
+                          <Link to="/blogs/healthcare-systems-servicenow" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-black dark:hover:text-white transition-colors">
+                            Customer Success Stories
+                          </Link>
+                          <Link to="/learn" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-black dark:hover:text-white transition-colors">
+                            MasterClass Courses
+                          </Link>
+                          <Link to="/community" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-black dark:hover:text-white transition-colors">
+                            Events & Community
+                          </Link>
+                          <a href="https://www.youtube.com/@NowScripts" target="_blank" rel="noopener noreferrer" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-black dark:hover:text-white transition-colors">
+                            Video Tutorials
+                          </a>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <Link 
+                      key={item.label} 
+                      to={item.href} 
+                      onClick={() => setIsMobileMenuOpen(false)} 
+                      className={`px-4 py-3 text-[15px] font-medium rounded-lg transition-colors ${mobileLinkColor}`}
+                    >
+                      {item.label}
+                    </Link>
+                  )
                 ))}
                 <div className="pt-2 border-t border-gray-100 dark:border-white/10 mt-2">
                   <button

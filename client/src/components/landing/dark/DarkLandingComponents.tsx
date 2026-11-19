@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Sparkles, ArrowRight, Zap, BookOpen, Box, FileText, Users, ChevronRight, Book, Laptop, Settings, Code, Cpu, GitBranch, Link as LinkIcon, Target, Check, LayoutGrid, Brain } from "lucide-react";
 import { BrandLogo } from "../../BrandLogo";
+import { DMCABadge } from "../../common/DMCABadge";
 
 export function DarkHero() {
   const [experience, setExperience] = useState<'developer' | 'administrator'>('developer');
@@ -457,7 +458,7 @@ export function DarkFooter() {
           <div className="flex flex-col">
             <h5 className="text-gray-900 dark:text-[#F5F5F5] font-bold text-[14px] mb-6 tracking-wide">Product</h5>
             {['Learn', 'Paths', 'Projects', 'Resources', 'Community'].map((item) => (
-              <Link key={item} to={`/${item.toLowerCase()}`} className="text-[13px] font-medium text-gray-600 dark:text-[#A3A3A3] hover:text-black dark:hover:text-[#F5F5F5] transition-colors mb-4 block">
+              <Link key={item} to={item === 'Resources' ? '/blogs' : `/${item.toLowerCase()}`} className="text-[13px] font-medium text-gray-600 dark:text-[#A3A3A3] hover:text-black dark:hover:text-[#F5F5F5] transition-colors mb-4 block">
                 {item}
               </Link>
             ))}
@@ -488,7 +489,10 @@ export function DarkFooter() {
         </div>
 
         <div className="flex flex-col md:flex-row justify-between items-center pt-8 border-t border-gray-200 dark:border-[#303030] gap-4 md:gap-0 sm:pr-20">
-          <p className="text-gray-500 dark:text-[#737373] text-[12px] font-medium">© 2026 NowScripts. All rights reserved.</p>
+          <div className="flex flex-col sm:flex-row items-center gap-4">
+            <p className="text-gray-500 dark:text-[#737373] text-[12px] font-medium">© 2026 NowScripts. All rights reserved.</p>
+            <DMCABadge />
+          </div>
           <p className="text-gray-500 dark:text-[#737373] text-[12px] font-medium">Learn today. Build tomorrow.</p>
         </div>
       </div>

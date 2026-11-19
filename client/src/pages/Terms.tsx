@@ -61,7 +61,7 @@ export default function Terms() {
   };
 
   return (
-    <div className="bg-white min-h-screen text-[#111827] font-sans selection:bg-[#ff4b2b]/15 selection:text-[#ff4b2b]">
+    <div className="bg-white min-h-screen text-[#111827] font-sans selection:bg-sky-200 dark:selection:bg-sky-400 selection:text-slate-900 dark:selection:text-slate-950">
       <SEO 
         title="Terms and Conditions - NowScripts"
         description="Review the terms and conditions governing your use of NowScripts, our educational content, developer tools, and community services."

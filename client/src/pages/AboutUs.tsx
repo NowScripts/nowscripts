@@ -138,7 +138,7 @@ export default function AboutUs() {
   };
 
   return (
-    <div className="bg-white dark:bg-gray-900 min-h-screen text-gray-800 dark:text-gray-100 font-sans antialiased flex flex-col selection:bg-amber-100 selection:text-amber-900">
+    <div className="bg-white dark:bg-gray-900 min-h-screen text-gray-800 dark:text-gray-100 font-sans antialiased flex flex-col selection:bg-sky-200 dark:selection:bg-sky-400 selection:text-slate-900 dark:selection:text-slate-950">
       <SEO 
         title="About NowScripts | High Quality ServiceNow Education & Community"
         description="Learn about NowScripts, our open source mission, hands-on learning methodology, and the team empowering ServiceNow professionals worldwide."

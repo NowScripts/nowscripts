@@ -101,7 +101,7 @@ export default function Privacy() {
   };
 
   return (
-    <div className="bg-white min-h-screen text-[#212326] font-sans selection:bg-[#008060]/15 selection:text-[#008060]">
+    <div className="bg-white min-h-screen text-[#212326] font-sans selection:bg-sky-200 dark:selection:bg-sky-400 selection:text-slate-900 dark:selection:text-slate-950">
       <SEO 
         title="Privacy Policy - NowScripts"
         description="Learn how NowScripts collects, processes, and protects your personal data and developer learning history."

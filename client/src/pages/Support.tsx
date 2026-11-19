@@ -179,7 +179,7 @@ export default function Support() {
   };
 
   return (
-    <div className="bg-[#FAF9F5] min-h-screen font-sans text-stone-800 selection:bg-purple-100 selection:text-purple-900">
+    <div className="bg-[#FAF9F5] min-h-screen font-sans text-stone-800 selection:bg-sky-200 dark:selection:bg-sky-400 selection:text-slate-900 dark:selection:text-slate-950">
       <SEO 
         title="Help Center & Support | NowScripts"
         description="Search NowScripts guides, learn ServiceNow fundamentals, explore 2026 certification roadmaps, or ask our support team a question."

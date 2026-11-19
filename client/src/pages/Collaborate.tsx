@@ -22,7 +22,7 @@ export default function Collaborate() {
   };
 
   return (
-    <div className="bg-[#FAF9F6] min-h-screen text-gray-900 font-sans selection:bg-black selection:text-white">
+    <div className="bg-[#FAF9F6] min-h-screen text-gray-900 font-sans selection:bg-sky-200 selection:text-slate-900 dark:selection:bg-sky-400 dark:selection:text-slate-950">
       <SEO 
         title="Collaborate With Us - Write for NowScripts"
         description="NowScripts is growing and searching for collaborators! Are you a ServiceNow professional interested in writing content and expanding your reach? Partner with us."
@@ -62,7 +62,7 @@ export default function Collaborate() {
                 Apply as a Contributor <ArrowRight className="w-4 h-4" />
               </a>
               <Link 
-                to="/resources"
+                to="/blogs"
                 className="inline-flex items-center gap-2 bg-white hover:bg-gray-100 text-gray-800 border border-gray-200 font-semibold px-6 py-3.5 rounded-full transition-colors text-sm shadow-sm"
               >
                 Browse Resources

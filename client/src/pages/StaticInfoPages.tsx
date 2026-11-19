@@ -13,7 +13,7 @@ function PageLayout({ title, description, icon, lastUpdated, canonicalUrl, schem
   }, [title]);
 
   return (
-    <div className="bg-[#F8FAFC] min-h-screen pb-20 font-sans selection:bg-black selection:text-white">
+    <div className="bg-[#F8FAFC] min-h-screen pb-20 font-sans selection:bg-sky-200 selection:text-slate-900 dark:selection:bg-sky-400 dark:selection:text-slate-950">
       {canonicalUrl && (
         <SEO 
           title={`${title} | NowScripts`}

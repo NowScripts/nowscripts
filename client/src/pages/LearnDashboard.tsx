@@ -626,7 +626,7 @@ export default function LearnDashboard() {
      }
    `}</style>
  )}
- <div className="bg-white text-gray-900 font-sans flex flex-col w-full min-h-screen selection:bg-now-primary selection:text-black relative">
+ <div className="bg-white text-gray-900 font-sans flex flex-col w-full min-h-screen selection:bg-sky-200 dark:selection:bg-sky-400 selection:text-slate-900 dark:selection:text-slate-950 relative">
 
  
  <div className="fixed top-0 left-0 w-full h-1 bg-gray-200 z-[70]">

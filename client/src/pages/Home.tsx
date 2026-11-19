@@ -192,7 +192,7 @@ function HomeContainer({ tag }: { tag: string }) {
   };
 
   return (
-    <div className="bg-[#FAF9F6] min-h-screen text-[#1E1E1E] font-sans selection:bg-[#7C3AED]/20 selection:text-[#7C3AED]">
+    <div className="bg-[#FAF9F6] min-h-screen text-[#1E1E1E] font-sans selection:bg-sky-200 dark:selection:bg-sky-400 selection:text-slate-900 dark:selection:text-slate-950">
       <SEO 
         title="NowScripts Community | Learn, Share, and Grow"
         description="Join thousands of ServiceNow developers, administrators, and architects. Ask questions, share production scripts, read interview experiences, and stay updated."

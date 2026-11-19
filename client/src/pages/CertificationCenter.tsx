@@ -29,7 +29,7 @@ export default function CertificationCenter() {
  ];
 
  return (
- <div className="bg-now-background min-h-screen text-white font-sans selection:bg-now-primary selection:text-black pb-20">
+ <div className="bg-now-background min-h-screen text-white font-sans selection:bg-sky-200 dark:selection:bg-sky-400 selection:text-slate-900 dark:selection:text-slate-950 pb-20">
  
  <div className="max-w-7xl mx-auto px-6 lg:px-8 pt-12">
  <div className="mb-12 text-center">

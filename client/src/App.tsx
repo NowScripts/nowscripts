@@ -142,7 +142,7 @@ function PublicLayout({ notificationsCount }: { notificationsCount: number }) {
 
 function AppLayout({ notificationsCount }: { notificationsCount: number }) {
   return (
-    <div className="flex flex-col h-screen bg-white dark:bg-[#090909] text-gray-900 dark:text-[#F5F5F5] font-sans selection:bg-gray-800 dark:selection:bg-gray-200 transition-colors duration-200">
+    <div className="flex flex-col h-screen bg-white dark:bg-[#090909] text-gray-900 dark:text-[#F5F5F5] font-sans selection:bg-sky-200 selection:text-slate-900 dark:selection:bg-sky-400 dark:selection:text-slate-950 transition-colors duration-200">
       <Navbar notificationsCount={notificationsCount} />
       <div className="flex-1 overflow-auto">
         <Outlet />
@@ -151,7 +151,6 @@ function AppLayout({ notificationsCount }: { notificationsCount: number }) {
   );
 }
 
-import Resources from './pages/Resources';
 import Blogs from './pages/Blogs';
 import BlogView from './pages/BlogView';
 
@@ -236,7 +235,7 @@ export default function App() {
   return (
     <Context.Provider value={contextValue}>
       <Toaster position="top-center" reverseOrder={false} />
-      <div className="App selection:bg-gray-800 dark:selection:bg-gray-200 min-h-screen bg-white dark:bg-[#090909] text-gray-900 dark:text-[#F5F5F5] transition-colors duration-200">
+      <div className="App selection:bg-sky-200 selection:text-slate-900 dark:selection:bg-sky-400 dark:selection:text-slate-950 min-h-screen bg-white dark:bg-[#090909] text-gray-900 dark:text-[#F5F5F5] transition-colors duration-200">
         <AuthModalProvider>
           <Suspense fallback={
           <div className="flex flex-col items-center justify-center min-h-screen gap-4">
@@ -261,7 +260,7 @@ export default function App() {
               <Route path="/roadmaps/:slug" element={<RoadmapRedirect />} />
               <Route path="/certifications" element={<CertificationCenter />} />
               <Route path="/newsletter" element={<Newsletter />} />
-              <Route path="/resources" element={<Resources />} />
+              <Route path="/resources" element={<Navigate to="/blogs" replace />} />
               <Route path="/collaborate" element={<Collaborate />} />
               <Route path="/startups" element={<StartupsUnder />} />
               <Route path="/startups-under" element={<StartupsUnder />} />

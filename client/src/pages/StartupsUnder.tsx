@@ -181,7 +181,7 @@ var results = JSON.parse(response.getBody()).documents;`
     : startups.filter(s => s.id === activeTab);
 
   return (
-    <div className="bg-[#FAF9F6] min-h-screen text-gray-900 font-sans selection:bg-black selection:text-white">
+    <div className="bg-[#FAF9F6] min-h-screen text-gray-900 font-sans selection:bg-sky-200 selection:text-slate-900 dark:selection:bg-sky-400 dark:selection:text-slate-950">
       <SEO 
         title="Startups Under NowScripts - Sarvam AI & MongoDB"
         description="Explore pioneering technology companies shaping modern enterprise intelligence: Sarvam AI's Indic GenAI models and MongoDB's Atlas developer data platform and ServiceNow integrations."
@@ -421,7 +421,7 @@ var results = JSON.parse(response.getBody()).documents;`
               Collaborate With Us <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
-              to="/resources"
+              to="/blogs"
               className="inline-flex items-center gap-2 bg-transparent text-white border border-gray-700 font-semibold px-6 py-3.5 rounded-full hover:bg-gray-900 transition-colors text-sm"
             >
               Browse All Resources

@@ -180,7 +180,7 @@ export default function Post() {
  const diffColor = difficultyColors[postData?.difficulty || "Beginner"] || difficultyColors.Beginner;
 
  return (
- <div className="bg-gray-50 min-h-screen pt-8 pb-24 text-gray-900 font-sans selection:bg-now-primary selection:text-black ">
+ <div className="bg-gray-50 min-h-screen pt-8 pb-24 text-gray-900 font-sans selection:bg-sky-200 dark:selection:bg-sky-400 selection:text-slate-900 dark:selection:text-slate-950 ">
  <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
  
  {/* BACK BUTTON */}

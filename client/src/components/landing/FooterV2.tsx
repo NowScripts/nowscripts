@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { useAuth } from "../../contexts/Auth";
 import { BrandLogo } from "../BrandLogo";
+import { DMCABadge } from "../common/DMCABadge";
 
 export function FooterV2() {
   const { user } = useAuth();
@@ -104,9 +105,12 @@ export function FooterV2() {
         </div>
         
         <div className="pt-8 border-t border-gray-100 dark:border-[#303030] flex flex-col md:flex-row justify-between items-center gap-4 sm:pr-20">
-          <p className="text-sm font-medium text-gray-500 dark:text-[#737373]">
-            &copy; {new Date().getFullYear()} NowScripts. All rights reserved.
-          </p>
+          <div className="flex flex-col sm:flex-row items-center gap-4">
+            <p className="text-sm font-medium text-gray-500 dark:text-[#737373]">
+              &copy; {new Date().getFullYear()} NowScripts. All rights reserved.
+            </p>
+            <DMCABadge />
+          </div>
           <p className="text-xs font-medium text-gray-400 dark:text-[#737373] bg-gray-50 dark:bg-[#171717] px-3 py-1.5 rounded-full border border-gray-100 dark:border-[#303030]">
             Designed with ♥ for ServiceNow Developers
           </p>

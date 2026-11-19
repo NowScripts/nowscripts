@@ -52,7 +52,7 @@ export default function UnAuthHome({ initialStandard = false }: { initialStandar
   };
 
   return (
-    <div className="min-h-screen font-sans selection:bg-[#737373]/30 selection:text-[#F5F5F5] overflow-x-hidden text-[#090909] dark:text-[#F5F5F5] bg-white dark:bg-[#090909] transition-colors duration-200">
+    <div className="min-h-screen font-sans selection:bg-sky-200 selection:text-slate-900 dark:selection:bg-sky-400 dark:selection:text-slate-950 overflow-x-hidden text-[#090909] dark:text-[#F5F5F5] bg-white dark:bg-[#090909] transition-colors duration-200">
       <SEO 
         title="NowScripts : ServiceNow Development for Impact"
         description="Join thousands of learners on NowScripts. Fast-track your career with structured roadmaps, 253+ real-world interview questions, and 100+ practice labs."

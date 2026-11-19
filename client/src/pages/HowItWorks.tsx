@@ -144,7 +144,7 @@ export default function HowItWorks() {
   };
 
   return (
-    <div className="bg-white min-h-screen font-sans text-stone-800 selection:bg-[#ff4b2b]/15 selection:text-[#ff4b2b]">
+    <div className="bg-white min-h-screen font-sans text-stone-800 selection:bg-sky-200 dark:selection:bg-sky-400 selection:text-slate-900 dark:selection:text-slate-950">
       <SEO 
         title="How It Works | NowScripts"
         description="Discover how NowScripts guides you from foundational ServiceNow platform administration to enterprise architecture, hands-on ITOM projects, and career success."
