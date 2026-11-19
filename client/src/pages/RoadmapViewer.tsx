@@ -212,9 +212,7 @@ export default function RoadmapViewer() {
                 {section.items.map((node) => {
                   const badge = getNodeBadge(node);
                   const lessonSlug = node.label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-                  const targetUrl = roadmap.slug === 'now-assist-ai-agent' && node.id === 'n1'
-                    ? `/paths/${roadmap.slug}/lessons/how-this-course-will-work`
-                    : `/paths/${roadmap.slug}/lessons/${lessonSlug}`;
+                  const targetUrl = `/paths/${roadmap.slug}/lessons/${lessonSlug}`;
 
                   return (
                     <Link

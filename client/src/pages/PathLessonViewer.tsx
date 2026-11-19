@@ -1,16 +1,20 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Link, useParams } from "react-router-dom";
 import { 
   BookOpen, 
   ChevronDown, 
-  ChevronUp, 
+  ChevronLeft,
   CheckCircle2, 
   ArrowRight,
-  X
+  ArrowLeft,
+  X,
+  ExternalLink
 } from "lucide-react";
 import LandingNavbar from "../components/LandingNavbar";
 import { FooterV2 } from "../components/landing/FooterV2";
 import { SEO } from "../components/SEO";
+import { nowAssistLessons } from "../data/nowAssistLessons";
+import { NOW_ASSIST_MODULES } from "../data/nowAssistTypes";
 
 interface ModuleSection {
   title: string;
@@ -18,85 +22,90 @@ interface ModuleSection {
   lessons: {
     slug: string;
     title: string;
+    duration?: string;
   }[];
 }
 
-const MODULES: ModuleSection[] = [
+const FALLBACK_MODULES: ModuleSection[] = [
   {
-    title: "Introduction",
+    title: "Foundation & Configuration",
     isOpenDefault: true,
     lessons: [
-      { slug: "how-this-course-will-work", title: "How This Course Will Work" },
-      { slug: "introduction-to-web-development", title: "Introduction to Web Development" },
-      { slug: "motivation-and-mindset", title: "Motivation and Mindset" },
-      { slug: "asking-for-help", title: "Asking For Help" },
-      { slug: "join-the-odin-community", title: "Join the Odin Community" },
+      { slug: "introduction-to-generative-ai", title: "Introduction to Generative AI", duration: "25 min" },
+      { slug: "now-assist-essentials", title: "Now Assist Essentials & Admin Configuration", duration: "35 min" },
+      { slug: "introduction-to-agentic-ai", title: "Introduction to Agentic AI & Autonomous Workflows", duration: "30 min" },
     ]
   },
   {
-    title: "Prerequisites",
+    title: "Implementation & Credentialing",
     isOpenDefault: false,
     lessons: [
-      { slug: "computer-basics", title: "Computer Basics" },
-    ]
-  },
-  {
-    title: "Git Basics",
-    isOpenDefault: false,
-    lessons: [
-      { slug: "git-intro", title: "Introduction to Git" },
-    ]
-  },
-  {
-    title: "HTML Foundations",
-    isOpenDefault: false,
-    lessons: [
-      { slug: "html-intro", title: "Introduction to HTML" },
-    ]
-  },
-  {
-    title: "CSS Foundations",
-    isOpenDefault: false,
-    lessons: [
-      { slug: "css-intro", title: "Introduction to CSS" },
-    ]
-  },
-  {
-    title: "Flexbox",
-    isOpenDefault: false,
-    lessons: [
-      { slug: "flexbox-intro", title: "Introduction to Flexbox" },
-    ]
-  },
-  {
-    title: "JavaScript Basics",
-    isOpenDefault: false,
-    lessons: [
-      { slug: "javascript-basics", title: "JavaScript Basics" },
+      { slug: "ai-agent-essentials", title: "AI Agent Essentials & Tool Configuration", duration: "40 min" },
+      { slug: "ai-agent-delivery-accreditation", title: "AI Agent Delivery Accreditation", duration: "45 min" },
     ]
   }
 ];
 
-const TOC_SECTIONS = [
-  { id: "introduction", title: "Introduction" },
-  { id: "lesson-overview", title: "Lesson overview" },
-  { id: "how-it-works", title: "How it works" },
-  { id: "a-note-about-tools", title: "A note about tools" },
-  { id: "a-note-about-human-language", title: "A note about human language" },
-  { id: "what-comes-next", title: "What comes next" },
-  { id: "assignment", title: "Assignment" },
-];
-
 export default function PathLessonViewer() {
-  const { slug = "now-assist-ai-agent", lessonSlug = "how-this-course-will-work" } = useParams();
+  const { slug = "now-assist-ai-agent", lessonSlug = "introduction-to-generative-ai" } = useParams();
 
-  const [activeSection, setActiveSection] = useState("introduction");
+  // Normalize lesson key
+  const activeLessonKey = useMemo(() => {
+    if (slug === "now-assist-ai-agent" || !slug) {
+      if (lessonSlug === "how-this-course-will-work" || lessonSlug === "introduction-to-generative-ai") {
+        return "introduction-to-generative-ai";
+      }
+      if (nowAssistLessons[lessonSlug]) {
+        return lessonSlug;
+      }
+      return "introduction-to-generative-ai";
+    }
+    if (nowAssistLessons[lessonSlug]) {
+      return lessonSlug;
+    }
+    return "introduction-to-generative-ai";
+  }, [slug, lessonSlug]);
+
+  const currentLesson = nowAssistLessons[activeLessonKey];
+
+  const activeModules = useMemo(() => {
+    if (slug === "now-assist-ai-agent") {
+      return NOW_ASSIST_MODULES;
+    }
+    return FALLBACK_MODULES;
+  }, [slug]);
+
+  const courseTitle = useMemo(() => {
+    if (slug === "now-assist-ai-agent") {
+      return "Now Assist & Agentic AI";
+    }
+    return "Foundations";
+  }, [slug]);
+
+  const tocSections = useMemo(() => {
+    return currentLesson?.toc || [];
+  }, [currentLesson]);
+
+  const [activeSection, setActiveSection] = useState(tocSections[0]?.id || "introduction");
   const [isCompleted, setIsCompleted] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
+  
+  // Track open/close state of modules in left accordion
   const [openModules, setOpenModules] = useState<Record<string, boolean>>({
-    "Introduction": true
+    "Foundation & Configuration": true,
+    "Implementation & Credentialing": true,
   });
+
+  // Automatically ensure the module containing the active lesson is open
+  useEffect(() => {
+    if (currentLesson?.moduleTitle) {
+      setOpenModules(prev => ({
+        ...prev,
+        [currentLesson.moduleTitle]: true,
+      }));
+    }
+  }, [currentLesson?.moduleTitle]);
 
   // Lock body scroll when mobile drawer is open
   useEffect(() => {
@@ -117,27 +126,28 @@ export default function PathLessonViewer() {
     }));
   };
 
-  // Completion state
+  // Completion state in localStorage
   useEffect(() => {
-    const key = `nowscripts_completed_${slug}_${lessonSlug}`;
+    const key = `nowscripts_completed_${slug}_${activeLessonKey}`;
     setIsCompleted(localStorage.getItem(key) === "true");
-  }, [slug, lessonSlug]);
+  }, [slug, activeLessonKey]);
 
   const toggleComplete = () => {
-    const key = `nowscripts_completed_${slug}_${lessonSlug}`;
+    const key = `nowscripts_completed_${slug}_${activeLessonKey}`;
     const next = !isCompleted;
     setIsCompleted(next);
     localStorage.setItem(key, String(next));
   };
 
-  // Scroll spy
+  // Scroll spy for table of contents
   useEffect(() => {
+    if (tocSections.length === 0) return;
     const handleScroll = () => {
-      const scrollPosition = window.scrollY + 120;
-      for (let i = TOC_SECTIONS.length - 1; i >= 0; i--) {
-        const el = document.getElementById(TOC_SECTIONS[i].id);
+      const scrollPosition = window.scrollY + 140;
+      for (let i = tocSections.length - 1; i >= 0; i--) {
+        const el = document.getElementById(tocSections[i].id);
         if (el && el.offsetTop <= scrollPosition) {
-          setActiveSection(TOC_SECTIONS[i].id);
+          setActiveSection(tocSections[i].id);
           break;
         }
       }
@@ -145,72 +155,73 @@ export default function PathLessonViewer() {
 
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [tocSections]);
 
   return (
-    <div className="min-h-screen bg-white dark:bg-[#090909] flex flex-col font-sans text-gray-800 dark:text-[#D4D4D4] antialiased transition-colors duration-200">
+    <div className="min-h-screen bg-white dark:bg-[#090909] flex flex-col font-sans text-gray-700 dark:text-gray-300 selection:bg-sky-200 selection:text-slate-900 dark:selection:bg-sky-400 dark:selection:text-slate-950 antialiased transition-colors duration-200">
       <SEO 
-        title="How This Course Will Work | The Odin Project Style | NowScripts"
-        description="Learn how the Now Assist AI Agent path works, from foundational concepts to hands-on enterprise practice."
+        title={`${currentLesson?.title || 'Lesson'} | The Odin Project Style | NowScripts`}
+        description={currentLesson?.subtitle || "Learn ServiceNow Generative AI, Now Assist, and Agentic Workflows."}
         canonicalUrl={`https://www.nowscripts.in/paths/${slug}/lessons/${lessonSlug}`}
       />
 
       <LandingNavbar />
 
-      {/* Main Container */}
-      <div className="flex-1 flex max-w-[1400px] w-full mx-auto pt-16 md:pt-20">
+      {/* Main Container - Exact Odin Flex Layout */}
+      <div className="flex-1 flex max-w-7xl w-full mx-auto pt-16 md:pt-20">
         
-        {/* ── LEFT SIDEBAR: Course Contents (Exact Odin Style) ── */}
+        {/* ── LEFT SIDEBAR: Course Navigation (Exact Odin Aside: w-72, px-6 py-6) ── */}
         {isSidebarOpen && (
-          <aside className="w-[280px] shrink-0 border-r border-gray-200 dark:border-[#303030] p-6 hidden lg:block overflow-y-auto max-h-[calc(100vh-80px)] sticky top-20">
+          <aside 
+            id="course-navigation"
+            className="w-72 shrink-0 border-r border-gray-200 dark:border-gray-800 p-6 hidden lg:block overflow-y-auto max-h-[calc(100vh-80px)] sticky top-20 bg-white dark:bg-[#090909]"
+          >
             {/* Back to course link */}
             <Link 
               to={`/paths/${slug}`}
-              className="text-[13px] text-gray-500 dark:text-[#A3A3A3] hover:text-gray-900 dark:hover:text-[#F5F5F5] flex items-center gap-1.5 mb-3 transition-colors"
+              className="inline-flex items-center text-[13px] font-medium text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200 mb-3 transition-colors"
             >
-              <span>&lsaquo;</span>
+              <ChevronLeft className="w-4 h-4 mr-1" />
               <span>Back to course</span>
             </Link>
 
-            {/* Course Title with underline matching Odin Reference */}
-            <h2 className="text-[20px] font-bold text-gray-900 dark:text-[#F5F5F5] underline underline-offset-4 decoration-2 decoration-gray-900 dark:decoration-[#F5F5F5] mb-6 tracking-tight">
-              Foundations
+            {/* Course Title (Exact Odin: text-xl font-bold text-gray-900 mt-1 mb-6) */}
+            <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-1 mb-6 tracking-tight">
+              {courseTitle}
             </h2>
 
             {/* Modules Accordion List */}
-            <div className="space-y-4">
-              {MODULES.map((mod) => {
-                const isOpen = !!openModules[mod.title];
+            <div className="space-y-3.5">
+              {activeModules.map((mod) => {
+                const isOpen = openModules[mod.title] ?? mod.isOpenDefault ?? true;
                 return (
                   <div key={mod.title} className="space-y-1">
                     <button
                       type="button"
                       onClick={() => toggleModule(mod.title)}
-                      className="w-full flex items-center justify-between py-1.5 text-left text-[14px] font-semibold text-gray-800 dark:text-[#D4D4D4] hover:text-gray-900 dark:hover:text-[#F5F5F5] transition-colors"
+                      className="w-full flex items-center justify-between py-2 px-2.5 rounded-md text-[14px] font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800/70 transition-colors"
                     >
-                      <span>{mod.title}</span>
-                      {isOpen ? (
-                        <ChevronUp className="w-4 h-4 text-gray-400 dark:text-[#737373]" />
-                      ) : (
-                        <ChevronDown className="w-4 h-4 text-gray-400 dark:text-[#737373]" />
-                      )}
+                      <span className="truncate pr-2">{mod.title}</span>
+                      <ChevronDown 
+                        className={`w-4 h-4 text-gray-400 dark:text-gray-500 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} 
+                      />
                     </button>
 
                     {isOpen && (
-                      <ul className="space-y-0.5 pt-1">
+                      <ul className="space-y-0.5 pt-1 pl-1">
                         {mod.lessons.map((les) => {
-                          const isActive = les.slug === lessonSlug;
+                          const isLesActive = les.slug === activeLessonKey || (les.slug === "introduction-to-generative-ai" && lessonSlug === "how-this-course-will-work");
                           return (
                             <li key={les.slug}>
                               <Link
                                 to={`/paths/${slug}/lessons/${les.slug}`}
-                                className={`flex items-center gap-2.5 px-3 py-2 rounded-md text-[14px] transition-colors ${
-                                  isActive
-                                    ? "bg-gray-100 dark:bg-[#262626] text-gray-900 dark:text-[#F5F5F5] font-semibold"
-                                    : "text-gray-600 dark:text-[#A3A3A3] hover:text-gray-900 dark:hover:text-[#F5F5F5] hover:bg-gray-50 dark:hover:bg-[#171717]"
+                                className={`flex items-center gap-2.5 py-2 px-3 rounded-md text-[14px] transition-colors ${
+                                  isLesActive
+                                    ? "bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white font-semibold"
+                                    : "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800/60 hover:text-gray-900 dark:hover:text-white"
                                 }`}
                               >
-                                <BookOpen className={`w-4 h-4 flex-shrink-0 ${isActive ? 'text-gray-600 dark:text-[#D4D4D4]' : 'text-gray-400 dark:text-[#737373]'}`} />
+                                <BookOpen className={`w-4 h-4 flex-shrink-0 ${isLesActive ? 'text-gray-900 dark:text-white' : 'text-gray-400 dark:text-gray-500'}`} />
                                 <span className="truncate">{les.title}</span>
                               </Link>
                             </li>
@@ -225,7 +236,7 @@ export default function PathLessonViewer() {
           </aside>
         )}
 
-        {/* ── MOBILE DRAWER: Course Contents (Exact Odin Style Image 2) ── */}
+        {/* ── MOBILE DRAWER: Course Navigation (Exact Odin Mobile Drawer) ── */}
         {isMobileDrawerOpen && (
           <>
             {/* Dark Backdrop */}
@@ -235,7 +246,7 @@ export default function PathLessonViewer() {
               aria-hidden="true"
             />
 
-            {/* Close ✕ Button in Dark Backdrop (Top Right matching Image 2) */}
+            {/* Close ✕ Button in Dark Backdrop */}
             <button
               type="button"
               onClick={() => setIsMobileDrawerOpen(false)}
@@ -245,58 +256,53 @@ export default function PathLessonViewer() {
               <X className="w-6 h-6 stroke-[2.5]" />
             </button>
 
-            {/* Drawer Container (Sliding in from Left) */}
-            <div className="fixed inset-y-0 left-0 w-[300px] max-w-[82vw] bg-white dark:bg-[#090909] border-r border-gray-200 dark:border-[#303030] z-[9999] p-6 overflow-y-auto shadow-2xl lg:hidden flex flex-col">
-              {/* Back to course link */}
+            {/* Drawer Container */}
+            <div className="fixed inset-y-0 left-0 w-72 max-w-[85vw] bg-white dark:bg-[#090909] border-r border-gray-200 dark:border-gray-800 z-[9999] p-6 overflow-y-auto shadow-2xl lg:hidden flex flex-col">
               <Link 
                 to={`/paths/${slug}`}
                 onClick={() => setIsMobileDrawerOpen(false)}
-                className="text-[13px] text-gray-500 dark:text-[#A3A3A3] hover:text-gray-900 dark:hover:text-[#F5F5F5] flex items-center gap-1.5 mb-3 transition-colors"
+                className="inline-flex items-center text-[13px] font-medium text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200 mb-3 transition-colors"
               >
-                <span>&lsaquo;</span>
+                <ChevronLeft className="w-4 h-4 mr-1" />
                 <span>Back to course</span>
               </Link>
 
-              {/* Course Title with underline matching Odin Reference */}
-              <h2 className="text-[20px] font-bold text-gray-900 dark:text-[#F5F5F5] underline underline-offset-4 decoration-2 decoration-gray-900 dark:decoration-[#F5F5F5] mb-6 tracking-tight">
-                Foundations
+              <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-1 mb-6 tracking-tight">
+                {courseTitle}
               </h2>
 
-              {/* Modules Accordion List */}
-              <div className="space-y-4">
-                {MODULES.map((mod) => {
-                  const isOpen = !!openModules[mod.title];
+              <div className="space-y-3.5">
+                {activeModules.map((mod) => {
+                  const isOpen = openModules[mod.title] ?? mod.isOpenDefault ?? true;
                   return (
                     <div key={mod.title} className="space-y-1">
                       <button
                         type="button"
                         onClick={() => toggleModule(mod.title)}
-                        className="w-full flex items-center justify-between py-1.5 text-left text-[14px] font-semibold text-gray-800 dark:text-[#D4D4D4] hover:text-gray-900 dark:hover:text-[#F5F5F5] transition-colors"
+                        className="w-full flex items-center justify-between py-2 px-2.5 rounded-md text-[14px] font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800/70 transition-colors"
                       >
-                        <span>{mod.title}</span>
-                        {isOpen ? (
-                          <ChevronUp className="w-4 h-4 text-gray-400 dark:text-[#737373]" />
-                        ) : (
-                          <ChevronDown className="w-4 h-4 text-gray-400 dark:text-[#737373]" />
-                        )}
+                        <span className="truncate pr-2">{mod.title}</span>
+                        <ChevronDown 
+                          className={`w-4 h-4 text-gray-400 dark:text-gray-500 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} 
+                        />
                       </button>
 
                       {isOpen && (
-                        <ul className="space-y-0.5 pt-1">
+                        <ul className="space-y-0.5 pt-1 pl-1">
                           {mod.lessons.map((les) => {
-                            const isActive = les.slug === lessonSlug;
+                            const isLesActive = les.slug === activeLessonKey || (les.slug === "introduction-to-generative-ai" && lessonSlug === "how-this-course-will-work");
                             return (
                               <li key={les.slug}>
                                 <Link
                                   to={`/paths/${slug}/lessons/${les.slug}`}
                                   onClick={() => setIsMobileDrawerOpen(false)}
-                                  className={`flex items-center gap-2.5 px-3 py-2 rounded-md text-[14px] transition-colors ${
-                                    isActive
-                                      ? "bg-gray-100 dark:bg-[#262626] text-gray-900 dark:text-[#F5F5F5] font-semibold"
-                                      : "text-gray-600 dark:text-[#A3A3A3] hover:text-gray-900 dark:hover:text-[#F5F5F5] hover:bg-gray-50 dark:hover:bg-[#171717]"
+                                  className={`flex items-center gap-2.5 py-2 px-3 rounded-md text-[14px] transition-colors ${
+                                    isLesActive
+                                      ? "bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white font-semibold"
+                                      : "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800/60 hover:text-gray-900 dark:hover:text-white"
                                   }`}
                                 >
-                                  <BookOpen className={`w-4 h-4 flex-shrink-0 ${isActive ? 'text-gray-600 dark:text-[#D4D4D4]' : 'text-gray-400 dark:text-[#737373]'}`} />
+                                  <BookOpen className={`w-4 h-4 flex-shrink-0 ${isLesActive ? 'text-gray-900 dark:text-white' : 'text-gray-400 dark:text-gray-500'}`} />
                                   <span className="truncate">{les.title}</span>
                                 </Link>
                               </li>
@@ -312,12 +318,12 @@ export default function PathLessonViewer() {
           </>
         )}
 
-        {/* ── CENTER COLUMN: Main Lesson Article (Exact Odin Style) ── */}
-        <main className="flex-1 min-w-0 px-5 sm:px-12 lg:px-16 py-6 sm:py-8">
-          <div className="max-w-[700px] mx-auto">
+        {/* ── CENTER COLUMN: Main Lesson Article (Exact Odin Content Style) ── */}
+        <main className="flex-1 min-w-0 px-6 sm:px-10 lg:px-14 py-6 xl:py-8">
+          <article className="max-w-[680px] mx-auto xl:mx-0">
             
-            {/* Top Row: Sidebar Toggle Button (Matching ◫ icon in Odin Image 1) */}
-            <div className="mb-4 sm:mb-6">
+            {/* Top Row: Sidebar Toggle Button (Exact Odin Placement & SVG) */}
+            <div className="mb-5">
               <button
                 type="button"
                 onClick={() => {
@@ -327,208 +333,150 @@ export default function PathLessonViewer() {
                     setIsSidebarOpen(!isSidebarOpen);
                   }
                 }}
-                className="text-gray-500 dark:text-[#A3A3A3] hover:text-gray-800 dark:hover:text-[#F5F5F5] p-1 -ml-1 rounded transition-colors inline-flex items-center justify-center"
-                title="Toggle course contents"
                 aria-label="Toggle course contents"
+                className="inline-flex items-center justify-center p-1.5 rounded-md text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                title="Toggle course contents"
               >
-                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                  <rect x="3" y="3" width="18" height="18" rx="2" />
-                  <path d="M9 3v18" />
+                <svg 
+                  xmlns="http://www.w3.org/2000/svg" 
+                  fill="none" 
+                  viewBox="0 0 24 24" 
+                  strokeWidth="1.5" 
+                  stroke="currentColor" 
+                  className="h-5 w-5"
+                >
+                  <rect x="3" y="3" width="18" height="18" rx="2" strokeLinecap="round" strokeLinejoin="round"></rect>
+                  <path d="M9 3v18" strokeLinecap="round" strokeLinejoin="round"></path>
                 </svg>
               </button>
             </div>
 
-            {/* H1 Lesson Title matching Image 1 */}
-            <h1 className="text-[32px] sm:text-[38px] font-bold text-gray-900 dark:text-[#F5F5F5] tracking-tight leading-tight mb-8">
-              How This Course Will Work
-            </h1>
+            {/* H1 Lesson Title (Exact Odin Style: text-3xl md:text-4xl font-bold tracking-tight text-slate-900 dark:text-white mb-8) */}
+            <header className="mb-8">
+              <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
+                {currentLesson?.title || "Lesson"}
+              </h1>
+            </header>
 
-            {/* Section: Introduction */}
-            <section id="introduction" className="mb-8">
-              <h2 className="text-[22px] font-bold text-gray-900 dark:text-[#F5F5F5] mb-4 tracking-tight">
-                Introduction
-              </h2>
-              
-              <div className="space-y-4 text-[16px] text-gray-700 dark:text-[#D4D4D4] leading-[1.75] font-normal">
-                <p>
-                  NowScripts is an open-source community dedicated to providing the best information sources to take you from zero to an enterprise-ready ServiceNow developer.
-                </p>
+            {/* Rendered Lesson Body in Exact Odin Content Style */}
+            <div className="lesson-content prose dark:prose-invert max-w-none">
+              {currentLesson ? (
+                currentLesson.renderContent()
+              ) : (
+                <div className="py-12 text-center text-gray-500">Lesson content coming soon.</div>
+              )}
+            </div>
 
-                <p>
-                  In this unit, we'll learn about how the Now Assist AI platform works and start thinking about the basics of generative AI, prompt grounding, and agentic workflows.
-                </p>
-
-                <p>
-                  Each of the following sections and lessons covers essential baseline knowledge. Even if you have no previous artificial intelligence experience, this material should help you gain a useful understanding of the moving parts involved in creating and serving AI capabilities on ServiceNow.
-                </p>
-
-                <p>
-                  We will start by getting familiar with the Generative AI Controller and your Personal Developer Instance (PDI). Next, we'll set up a development environment and learn about prompt engineering and context grounding. Then we'll build our first agentic workflows.
-                </p>
-              </div>
-            </section>
-
-            {/* Section: Lesson overview */}
-            <section id="lesson-overview" className="mb-8 pt-4">
-              <h2 className="text-[22px] font-bold text-gray-900 dark:text-[#F5F5F5] mb-4 tracking-tight">
-                Lesson overview
-              </h2>
-              <p className="text-[16px] text-gray-700 dark:text-[#D4D4D4] leading-[1.75] mb-3">
-                This section contains a general overview of topics that you will learn in this lesson.
-              </p>
-              <ul className="space-y-2 text-[16px] text-gray-700 dark:text-[#D4D4D4] leading-[1.75] list-disc pl-6">
-                <li>How this course will work.</li>
-                <li>The tools you will use throughout the curriculum.</li>
-                <li>How to approach problem solving when you are stuck.</li>
-                <li>Where to find help in the community.</li>
-              </ul>
-            </section>
-
-            {/* Section: How it works */}
-            <section id="how-it-works" className="mb-8 pt-4">
-              <h2 className="text-[22px] font-bold text-gray-900 dark:text-[#F5F5F5] mb-4 tracking-tight">
-                How it works
-              </h2>
-              <div className="space-y-4 text-[16px] text-gray-700 dark:text-[#D4D4D4] leading-[1.75]">
-                <p>
-                  Our curriculum is structured to guide you through a curated path of reading materials, platform documentation, practical exercises, and knowledge checks. You won't be passively watching endless videos; rather, you'll be actively reading, building, and troubleshooting on your own ServiceNow instance.
-                </p>
-                <p>
-                  Each lesson breaks down complex platform concepts into bite-sized explanations followed by realistic scenarios. When you finish reading a lesson, complete the assignment to reinforce what you've learned before marking the lesson complete.
-                </p>
-              </div>
-            </section>
-
-            {/* Section: A note about tools */}
-            <section id="a-note-about-tools" className="mb-8 pt-4">
-              <h2 className="text-[22px] font-bold text-gray-900 dark:text-[#F5F5F5] mb-4 tracking-tight">
-                A note about tools
-              </h2>
-              <div className="space-y-4 text-[16px] text-gray-700 dark:text-[#D4D4D4] leading-[1.75]">
-                <p>
-                  Throughout this path, your primary workshop will be a free <strong>Personal Developer Instance (PDI)</strong> provided by ServiceNow, along with the official product documentation at docs.servicenow.com.
-                </p>
-                <p>
-                  You'll also interact with the Now Assist Admin Console, the Generative AI Controller, and Background Scripts for testing server-side logic. Make sure to keep your PDI active by logging into it regularly.
-                </p>
-              </div>
-            </section>
-
-            {/* Section: A note about human language */}
-            <section id="a-note-about-human-language" className="mb-8 pt-4">
-              <h2 className="text-[22px] font-bold text-gray-900 dark:text-[#F5F5F5] mb-4 tracking-tight">
-                A note about human language
-              </h2>
-              <div className="space-y-4 text-[16px] text-gray-700 dark:text-[#D4D4D4] leading-[1.75]">
-                <p>
-                  Generative AI interacts with natural human language, but underneath the surface, ServiceNow systems communicate in structured data: sys_ids, reference fields, JSON payloads, and REST endpoints.
-                </p>
-                <p>
-                  Learning to bridge the gap between human language prompts and precise database records is the core skill of modern ServiceNow AI engineering.
-                </p>
-              </div>
-            </section>
-
-            {/* Section: What comes next */}
-            <section id="what-comes-next" className="mb-8 pt-4">
-              <h2 className="text-[22px] font-bold text-gray-900 dark:text-[#F5F5F5] mb-4 tracking-tight">
-                What comes next
-              </h2>
-              <div className="space-y-4 text-[16px] text-gray-700 dark:text-[#D4D4D4] leading-[1.75]">
-                <p>
-                  In the upcoming lessons, we will dive straight into the foundational mechanics of generative AI: how tokens work, how LLMs are grounded in enterprise CMDB records, and how Now Assist eliminates hallucinations using strict platform access controls.
-                </p>
-              </div>
-            </section>
-
-            {/* Section: Assignment */}
-            <section id="assignment" className="mb-12 pt-4">
-              <h2 className="text-[22px] font-bold text-gray-900 dark:text-[#F5F5F5] mb-4 tracking-tight">
-                Assignment
-              </h2>
-              <div className="space-y-3 text-[16px] text-gray-700 dark:text-[#D4D4D4] leading-[1.75]">
-                <p>Before proceeding, take a few minutes to complete these baseline steps:</p>
-                <ol className="space-y-2 list-decimal pl-6">
-                  <li>
-                    Bookmark the official <a href="https://docs.servicenow.com" target="_blank" rel="noopener noreferrer" className="text-gray-900 dark:text-[#F5F5F5] underline font-medium hover:text-black dark:hover:text-white">ServiceNow Product Documentation</a>.
-                  </li>
-                  <li>
-                    Join our <Link to="/community" className="text-gray-900 dark:text-[#F5F5F5] underline font-medium hover:text-black dark:hover:text-white">NowScripts Community</Link> to connect with fellow learners and get help when stuck.
-                  </li>
-                  <li>
-                    Log in to <a href="https://developer.servicenow.com" target="_blank" rel="noopener noreferrer" className="text-gray-900 dark:text-[#F5F5F5] underline font-medium hover:text-black dark:hover:text-white">developer.servicenow.com</a> and confirm your Personal Developer Instance (PDI) is active and running.
-                  </li>
-                </ol>
-              </div>
-            </section>
-
-            {/* Bottom GitHub Contribution Links matching Odin Reference */}
-            <div className="border-t border-gray-200 dark:border-[#303030] mt-16 pt-8 flex items-center justify-between text-[13px] text-gray-500 dark:text-[#737373]">
-              <div className="flex items-center gap-4">
+            {/* Bottom GitHub Contribution & Report Links (Exact Odin Layout) */}
+            <div className="flex flex-col gap-2 mt-12 pt-8 border-t border-gray-200 dark:border-gray-800 text-sm text-gray-600 dark:text-gray-400">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <a 
                   href="https://github.com/kRamu81" 
                   target="_blank" 
                   rel="noopener noreferrer"
-                  className="hover:text-gray-900 dark:hover:text-[#F5F5F5] underline"
+                  className="inline-flex items-center gap-1 underline hover:no-underline text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
                 >
-                  Edit on GitHub
+                  <span>Edit on GitHub</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
                 </a>
-                <Link to="/support" className="hover:text-gray-900 dark:hover:text-[#F5F5F5] underline">
-                  Report broken link
+
+                <Link 
+                  to="/support" 
+                  className="inline-flex items-center gap-1 underline hover:no-underline text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
+                >
+                  <span>See lesson changelog</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-2">
+                <Link 
+                  to="/support" 
+                  className="inline-flex items-center gap-1 underline hover:no-underline text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
+                >
+                  <span>Report broken link</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </Link>
+                <span className="hidden sm:inline text-gray-300 dark:text-gray-700">•</span>
+                <Link 
+                  to="/support" 
+                  className="inline-flex items-center gap-1 underline hover:no-underline text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
+                >
+                  <span>Report other issue/suggestion</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
                 </Link>
               </div>
             </div>
 
-            {/* Bottom Action Buttons matching Odin Reference */}
-            <div className="flex items-center justify-center gap-4 mt-8 pb-16">
+            {/* Bottom Navigation Bar & Action Buttons (Exact Odin Style) */}
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-8 pb-16">
+              {/* Previous Button */}
+              {currentLesson?.prevLesson ? (
+                <Link
+                  to={`/paths/${slug}/lessons/${currentLesson.prevLesson.slug}`}
+                  className="px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-md bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 font-medium text-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors min-w-32 flex items-center justify-center gap-1.5 w-full sm:w-auto"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  <span>Previous</span>
+                </Link>
+              ) : (
+                <div className="hidden sm:block min-w-32" />
+              )}
+
+              {/* Mark as Complete Button (Teal #0f766e matching Odin) */}
               <button
                 type="button"
                 onClick={toggleComplete}
-                className={`px-6 py-2.5 rounded-md text-[14px] font-semibold transition-colors flex items-center gap-2 ${
+                className={`px-6 py-2.5 rounded-md text-sm font-medium text-white transition-colors w-full sm:w-auto min-w-[220px] flex items-center justify-center gap-2 ${
                   isCompleted
-                    ? "bg-emerald-600 hover:bg-emerald-700 text-white"
-                    : "bg-[#2b3544] hover:bg-[#1f2937] dark:bg-[#262626] dark:hover:bg-[#303030] dark:border dark:border-[#404040] text-white"
+                    ? "bg-teal-800 dark:bg-teal-700 hover:bg-teal-900"
+                    : "bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-700"
                 }`}
               >
                 {isCompleted ? (
                   <>
                     <CheckCircle2 className="w-4 h-4" />
-                    <span>Completed</span>
+                    <span>Lesson Completed</span>
                   </>
                 ) : (
                   <span>Mark as complete</span>
                 )}
               </button>
 
-              <Link
-                to={`/paths/${slug}/lessons/introduction-to-web-development`}
-                className="px-5 py-2.5 border border-gray-300 dark:border-[#303030] rounded-md text-gray-700 dark:text-[#D4D4D4] hover:bg-gray-50 dark:hover:bg-[#171717] hover:text-gray-900 dark:hover:text-[#F5F5F5] text-[14px] font-medium transition-colors flex items-center gap-1.5"
-              >
-                <span>Next lesson</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
+              {/* Next Button */}
+              {currentLesson?.nextLesson ? (
+                <Link
+                  to={`/paths/${slug}/lessons/${currentLesson.nextLesson.slug}`}
+                  className="px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-md bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 font-medium text-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors min-w-32 flex items-center justify-center gap-1.5 w-full sm:w-auto"
+                >
+                  <span>Next</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              ) : (
+                <div className="hidden sm:block min-w-32" />
+              )}
             </div>
 
-          </div>
+          </article>
         </main>
 
-        {/* ── RIGHT COLUMN: Lesson contents (matching Image 1) ── */}
-        <aside className="w-[220px] shrink-0 hidden xl:block p-6">
-          <div className="sticky top-24">
-            <h3 className="text-[14px] font-semibold text-gray-900 dark:text-[#F5F5F5] mb-4">
+        {/* ── RIGHT SIDEBAR: Lesson contents (Exact Odin Style: w-64, py-6 pr-6) ── */}
+        <aside className="w-64 shrink-0 hidden xl:block py-6 pr-6 bg-white dark:bg-[#090909]">
+          <div className="sticky top-20">
+            <h4 className="text-[14px] font-semibold text-gray-800 dark:text-gray-200 mb-4 tracking-tight">
               Lesson contents
-            </h3>
-            <ul className="border-l border-gray-200 dark:border-[#303030] pl-4 space-y-3.5 text-[14px]">
-              {TOC_SECTIONS.map((sec) => {
+            </h4>
+            <ul className="border-l border-gray-200 dark:border-gray-800 space-y-3.5 text-[14px]">
+              {tocSections.map((sec) => {
                 const isActive = activeSection === sec.id;
                 return (
                   <li key={sec.id}>
                     <a
                       href={`#${sec.id}`}
-                      className={`block transition-colors ${
+                      className={`block py-0.5 pl-4 pr-2 text-[13.5px] leading-snug transition-colors ${
                         isActive
-                          ? "text-gray-900 dark:text-[#F5F5F5] font-medium"
-                          : "text-gray-500 dark:text-[#737373] hover:text-gray-800 dark:hover:text-[#D4D4D4]"
+                          ? "border-l-2 border-[#c5820e] dark:border-amber-500 bg-gray-100/80 dark:bg-gray-800/60 text-gray-900 dark:text-white font-medium rounded-r-md -ml-[1px]"
+                          : "text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200"
                       }`}
                     >
                       {sec.title}

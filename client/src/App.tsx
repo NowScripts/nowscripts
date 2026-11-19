@@ -125,7 +125,7 @@ function PublicLayout({ notificationsCount }: { notificationsCount: number }) {
   const isCourseContent = location.pathname.startsWith('/learn/') && location.pathname.split('/').length > 2;
 
   return (
-    <div className="flex flex-col min-h-screen bg-white dark:bg-[#090909] text-gray-900 dark:text-[#F5F5F5] font-sans relative transition-colors duration-200">
+    <div className="flex flex-col min-h-screen bg-white dark:bg-[#090909] text-gray-900 dark:text-[#F5F5F5] font-sans selection:bg-sky-200 selection:text-slate-900 dark:selection:bg-sky-400 dark:selection:text-slate-950 relative transition-colors duration-200">
       {!isCourseContent && (
         isAuthenticated ? (
           <Navbar notificationsCount={notificationsCount} />

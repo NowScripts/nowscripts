@@ -16,110 +16,33 @@ export interface BlogPostItem {
 }
 
 export const FEATURED_BLOG: BlogPostItem = {
-  id: 'featured-law-firms',
-  slug: 'why-law-firms-choose-servicenow-partner',
-  title: 'Why Law Firms Choose Ondaro as Their ServiceNow Partner',
-  tags: ['Strategy', 'Blog', 'AI'],
-  image: 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1200&q=80',
-  link: '/blogs/why-law-firms-choose-servicenow-partner',
-  date: 'Oct 12, 2026',
+  id: 'servicenow-fortune-500-2026',
+  slug: 'servicenow-is-a-fortune-500-company-for-the-fourth-year-in-a-row',
+  title: 'ServiceNow Is a Fortune 500 Company for the Fourth Year in a Row',
+  tags: ['Strategy', 'Enterprise AI', 'Fortune 500'],
+  image: '/images/blogs/servicenow-fortune-500-2026.jpg',
+  link: '/blogs/servicenow-is-a-fortune-500-company-for-the-fourth-year-in-a-row',
+  date: 'Nov 19, 2026',
   featured: true
 };
 
 export const BLOG_POSTS: BlogPostItem[] = [
   {
-    id: 'blog-1',
-    slug: 'healthcare-systems-servicenow',
-    title: 'Healthcare Runs on People. Your Systems Should Too.',
-    tags: ['CRM'],
-    image: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=800&q=80',
-    link: '/blogs/healthcare-systems-servicenow',
-    date: 'Oct 10, 2026'
-  },
-  {
-    id: 'blog-2',
-    slug: 'fortified-quarterly-issue-7',
-    title: 'Fortified Quarterly Issue #7: Modernizing Public Health and Safety for Greater Readiness',
-    tags: ['Blog', 'Public Sector'],
-    image: 'https://844832.fs1.hubspotusercontent-na1.net/hubfs/844832/Fortified%20Quarterly%20Feature%20Image.png',
-    link: '/blogs/fortified-quarterly-issue-7',
-    date: 'Oct 05, 2026'
-  },
-  {
-    id: 'blog-3',
-    slug: 'crm-resolution-not-ticketing',
-    title: 'CRM is a resolution problem, not a ticketing problem',
-    tags: ['Blog', 'CRM'],
-    image: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=800&q=80',
-    link: '/blogs/crm-resolution-not-ticketing',
-    date: 'Sep 28, 2026'
-  },
-  {
-    id: 'blog-4',
-    slug: 'tolerance-for-friction-enterprise-ai',
-    title: 'The Tolerance for Friction Is Gone. Here’s What That Means for Enterprise AI',
-    tags: ['Strategy', 'Blog', 'AI'],
-    image: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80',
-    link: '/blogs/tolerance-for-friction-enterprise-ai',
-    date: 'Sep 22, 2026'
-  },
-  {
-    id: 'blog-5',
-    slug: 'kellanova-employee-experience',
-    title: 'From Fragmented to Foundational: How Kellanova Reimagined the Employee Experience',
-    tags: ['Blog', 'AI', 'HRSD'],
-    image: 'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=800&q=80',
-    link: '/blogs/kellanova-employee-experience',
-    date: 'Sep 15, 2026'
-  },
-  {
-    id: 'blog-6',
-    slug: 'ask-expert-designing-how-work-happens',
-    title: 'Ask an Ondaro Expert: Designing for How Work Really Happens',
-    tags: ['Strategy', 'Blog', 'UI/UX'],
-    image: 'https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=800&q=80',
-    link: '/blogs/ask-expert-designing-how-work-happens',
-    date: 'Sep 08, 2026'
-  },
-  {
-    id: 'blog-7',
-    slug: 'ai-powered-future-consumer-innovation',
-    title: 'AI-Powered Future of Work: Lessons from 20 Years of Consumer Innovation',
-    tags: ['Strategy', 'Blog', 'AI'],
-    image: 'https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&w=800&q=80',
-    link: '/blogs/ai-powered-future-consumer-innovation',
-    date: 'Aug 30, 2026'
-  },
-  {
-    id: 'blog-8',
-    slug: 'reimagining-work-ai-platforms',
-    title: 'Reimagining Work in the Age of AI, Expectations, and Intelligent Platforms',
-    tags: ['Blog', 'AI', 'HRSD'],
-    image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80',
-    link: '/blogs/reimagining-work-ai-platforms',
-    date: 'Aug 22, 2026'
-  },
-  {
-    id: 'blog-9',
-    slug: 'slate-vs-employee-center-pro',
-    title: 'Slate vs. Employee Center Pro: What’s Actually Different',
-    tags: ['Blog', 'AI', 'Employee Center'],
-    image: 'https://images.unsplash.com/photo-1573496799652-408c2ac9fe98?auto=format&fit=crop&w=800&q=80',
-    link: '/blogs/slate-vs-employee-center-pro',
-    date: 'Aug 14, 2026'
+    id: 'fortune-500-2026',
+    slug: 'servicenow-is-a-fortune-500-company-for-the-fourth-year-in-a-row',
+    title: 'ServiceNow Is a Fortune 500 Company for the Fourth Year in a Row',
+    tags: ['Strategy', 'Enterprise AI', 'Fortune 500'],
+    image: '/images/blogs/servicenow-fortune-500-2026.jpg',
+    link: '/blogs/servicenow-is-a-fortune-500-company-for-the-fourth-year-in-a-row',
+    date: 'Nov 19, 2026'
   }
 ];
 
 const AVAILABLE_TAGS = [
   'All Tags',
-  'CRM',
-  'Public Sector',
   'Strategy',
-  'Blog',
-  'AI',
-  'HRSD',
-  'UI/UX',
-  'Employee Center'
+  'Enterprise AI',
+  'Fortune 500'
 ];
 
 export default function Blogs() {
@@ -127,7 +50,6 @@ export default function Blogs() {
   const [selectedSort, setSelectedSort] = useState<'newest' | 'oldest' | 'az' | 'za'>('newest');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [currentPage, setCurrentPage] = useState<number>(1);
-  const totalPages = 12;
 
   // Filter & sort logic
   const filteredPosts = useMemo(() => {
@@ -165,6 +87,8 @@ export default function Blogs() {
 
     return list;
   }, [selectedTag, selectedSort, searchQuery]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredPosts.length / 9));
 
   const handleReset = () => {
     setSelectedTag('All Tags');
@@ -310,7 +234,7 @@ export default function Blogs() {
                 {FEATURED_BLOG.title}
               </h2>
               <p className="text-sm sm:text-base text-gray-600 leading-relaxed font-normal mb-8">
-                Discover why premier corporate law firms and legal operations teams partner with specialized enterprise architects to accelerate contract workflows, legal intake, and automated matter management.
+                For a software company that started as a help desk tool, landing on the Fortune 500 once is an achievement. Staying there four years running says something about how much of the modern enterprise now runs on one platform.
               </p>
             </div>
 
@@ -319,7 +243,7 @@ export default function Blogs() {
                 to={FEATURED_BLOG.link}
                 className="inline-flex items-center gap-2 bg-[#171A1E] hover:bg-black text-white text-xs sm:text-sm font-semibold rounded-lg px-5 py-3 transition-all duration-200 group-hover:gap-3"
               >
-                <span>Learn More</span>
+                <span>Read Full Article</span>
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
               </Link>
             </div>
@@ -329,7 +253,28 @@ export default function Blogs() {
       </section>
 
       {/* =========================================================================
-          BLOG GRID (3-Column Layout, 9 Cards)
+          WEEKLY PUBLICATION CADENCE BANNER
+          ========================================================================= */}
+      <section className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 mb-8">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 py-4 px-6 bg-white border border-[#E8E4DD] rounded-xl shadow-xs">
+          <div className="flex items-center gap-3">
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="text-xs sm:text-sm font-semibold text-[#171A1E]">
+              Weekly Enterprise Intelligence
+            </span>
+            <span className="text-gray-300 hidden sm:inline">•</span>
+            <span className="text-xs sm:text-sm text-gray-600 hidden sm:inline">
+              Updated weekly with verified ServiceNow data, architectural insights, and platform benchmarks.
+            </span>
+          </div>
+          <span className="text-xs font-semibold text-[#0D3880] bg-[#EDF4FF] px-3 py-1 rounded-full border border-[#CDE1F8]">
+            Updated Weekly
+          </span>
+        </div>
+      </section>
+
+      {/* =========================================================================
+          BLOG GRID (Responsive Cards)
           ========================================================================= */}
       <section className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 mb-16 sm:mb-20">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 items-stretch">

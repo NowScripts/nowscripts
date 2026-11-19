@@ -21,6 +21,8 @@ import {
 import { useParams, Link } from 'react-router-dom';
 import { SEO } from '../components/SEO';
 import { DarkFooterSimple } from '../components/landing/dark/DarkFooterSimple';
+import LawFirmsOndaroPost from './blog/LawFirmsOndaroPost';
+import ServiceNowFortune500Post from './blog/ServiceNowFortune500Post';
 
 interface BlogTocItem {
   id: string;
@@ -2919,9 +2921,9 @@ export function OndaroBlogDetailView({ slug }: { slug?: string }) {
     p1: 'Public safety has always depended on one quiet assumption: when agencies show up to help each other, the people, data, and systems behind them will hold. That assumption is under pressure. Qualification records still live on paper. Veteran staff are retiring faster than agencies can replace them. Critical services run on tools that were never built to work together.',
     p2: 'Modernizing Public Health and Safety for Greater Readiness looks at how agencies can replace that assumption with something they can actually verify. The contributors cover wildfire lines, transportation networks, and workers\' comp programs, and show how connected platforms and well-governed AI help public sector teams act with confidence. Inside this issue, you\'ll find:',
     bulletItems: [
-      'A cover story from Ondaro Sr. Account Executive Matt Gramlet on the trust gap between agencies, and what CAL FIRE’s move to digital qualification records shows about closing it',
+      'A cover story from NowScripts Sr. Account Executive Matt Gramlet on the trust gap between agencies, and what CAL FIRE’s move to digital qualification records shows about closing it',
       'James Haslam on why a retiring workforce may be a bigger public safety risk than crumbling roads, and what agencies should prioritize over the next 24 months',
-      'An expert Q&A with Ondaro Senior Architects Crystal Gallivan and Ty Higley on moving workers’ comp case management onto a single connected record while keeping human sign-off where it matters',
+      'An expert Q&A with NowScripts Senior Architects Crystal Gallivan and Ty Higley on moving workers’ comp case management onto a single connected record while keeping human sign-off where it matters',
       'A ServiceNow perspective from Steve Makoni on phased migration, listening to frontline workers, and the one question every CIO should ask a partner before signing'
     ],
     closing: 'At its heart, this issue is about people more than technology. It asks whether the people keeping communities safe can trust the information in front of them when it counts, and whether the systems behind them were built to extend that trust beyond their own walls.'
@@ -3157,7 +3159,7 @@ export function OndaroBlogDetailView({ slug }: { slug?: string }) {
                 <div className="relative aspect-[16/9] w-full overflow-hidden bg-stone-100">
                   <img 
                     src="https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=800&q=80" 
-                    alt="Why Law Firms Choose Ondaro as Their ServiceNow Partner" 
+                    alt="Why Law Firms Choose NowScripts as Their ServiceNow Partner" 
                     className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
                   />
                   <div className="absolute bottom-3 right-3 flex items-center gap-1 flex-wrap z-10">
@@ -3168,7 +3170,7 @@ export function OndaroBlogDetailView({ slug }: { slug?: string }) {
                 </div>
                 <div className="p-6">
                   <h4 className="text-lg sm:text-[20px] font-serif font-medium text-[#171A1E] leading-snug tracking-tight">
-                    Why Law Firms Choose Ondaro as Their ServiceNow Partner
+                    Why Law Firms Choose NowScripts as Their ServiceNow Partner
                   </h4>
                 </div>
               </div>
@@ -3275,15 +3277,15 @@ const ONDARO_POSTS_INFO: Record<string, {
     p1: 'Public safety has always depended on one quiet assumption: when agencies show up to help each other, the people, data, and systems behind them will hold. That assumption is under pressure. Qualification records still live on paper. Veteran staff are retiring faster than agencies can replace them. Critical services run on tools that were never built to work together.',
     p2: 'Modernizing Public Health and Safety for Greater Readiness looks at how agencies can replace that assumption with something they can actually verify. The contributors cover wildfire lines, transportation networks, and workers\' comp programs, and show how connected platforms and well-governed AI help public sector teams act with confidence. Inside this issue, you\'ll find:',
     bulletItems: [
-      'A cover story from Ondaro Sr. Account Executive Matt Gramlet on the trust gap between agencies, and what CAL FIRE’s move to digital qualification records shows about closing it',
+      'A cover story from NowScripts Sr. Account Executive Matt Gramlet on the trust gap between agencies, and what CAL FIRE’s move to digital qualification records shows about closing it',
       'James Haslam on why a retiring workforce may be a bigger public safety risk than crumbling roads, and what agencies should prioritize over the next 24 months',
-      'An expert Q&A with Ondaro Senior Architects Crystal Gallivan and Ty Higley on moving workers’ comp case management onto a single connected record while keeping human sign-off where it matters',
+      'An expert Q&A with NowScripts Senior Architects Crystal Gallivan and Ty Higley on moving workers’ comp case management onto a single connected record while keeping human sign-off where it matters',
       'A ServiceNow perspective from Steve Makoni on phased migration, listening to frontline workers, and the one question every CIO should ask a partner before signing'
     ],
     closing: 'At its heart, this issue is about people more than technology. It asks whether the people keeping communities safe can trust the information in front of them when it counts, and whether the systems behind them were built to extend that trust beyond their own walls.'
   },
   'why-law-firms-choose-servicenow-partner': {
-    title: 'Why Law Firms Choose Ondaro as Their ServiceNow Partner',
+    title: 'Why Law Firms Choose NowScripts as Their ServiceNow Partner',
     tags: ['Strategy', 'Blog', 'AI'],
     date: 'Oct 12, 2026',
     issueSubtitle: 'STRATEGY BRIEFING',
@@ -3363,7 +3365,7 @@ const ONDARO_POSTS_INFO: Record<string, {
     closing: 'A foundational employee experience platform turns corporate change into an opportunity for team empowerment and operational clarity.'
   },
   'ask-expert-designing-how-work-happens': {
-    title: 'Ask an Ondaro Expert: Designing for How Work Really Happens',
+    title: 'Ask a NowScripts Expert: Designing for How Work Really Happens',
     tags: ['Strategy', 'Blog', 'UI/UX'],
     date: 'Sep 08, 2026',
     issueSubtitle: 'EXPERT Q&A',
@@ -3431,11 +3433,27 @@ const ONDARO_POSTS_INFO: Record<string, {
 export default function BlogView() {
   const { slug } = useParams<{ slug: string }>();
 
+  // If slug is the new Fortune 500 article (or default primary blog)
+  if (
+    !slug ||
+    slug === 'servicenow-is-a-fortune-500-company-for-the-fourth-year-in-a-row' ||
+    slug === 'servicenow-fortune-500-fourth-year' ||
+    slug === 'servicenow-fortune-500-2026' ||
+    slug === 'servicenow-fortune-500'
+  ) {
+    return <ServiceNowFortune500Post />;
+  }
+
+  // If slug is the Law Firms article, render the dedicated post
+  if (slug === 'why-law-firms-choose-servicenow-partner' || slug === 'law-firms-servicenow-ondaro-blog') {
+    return <LawFirmsOndaroPost />;
+  }
+
   // If slug is explicitly one of the legacy certification guides, render legacy view
   const isLegacyCertificationGuide = slug && ['csa-certification-guide-2026', 'cad-certification-guide-2026', 'data-foundations-cmdb-csdm-guide-2026'].includes(slug);
 
   if (!isLegacyCertificationGuide) {
-    return <OndaroBlogDetailView slug={slug} />;
+    return <ServiceNowFortune500Post />;
   }
 
   const blog = slug ? BLOG_DATA[slug] : null;

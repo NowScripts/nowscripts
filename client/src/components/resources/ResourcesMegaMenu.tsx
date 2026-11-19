@@ -105,49 +105,45 @@ export function ResourcesContent({ onClose }: ResourcesContentProps) {
         </h3>
 
         <div className="flex flex-col gap-6">
-          {/* Card 1: Fortified Quarterly */}
+          {/* Card 1: ServiceNow Fortune 500 */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 group">
             <div className="w-[140px] h-[80px] rounded-md overflow-hidden shrink-0 border border-gray-200 dark:border-[#303030] bg-[#FAFAF9] dark:bg-[#171717] flex items-center justify-center shadow-sm">
               <img 
-                src="/thumb_fortified_quarterly.png" 
-                alt="Fortified Quarterly Issue #7"
+                src="/images/blogs/servicenow-fortune-500-2026.jpg" 
+                alt="ServiceNow Fortune 500 Company"
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" 
               />
             </div>
             <div className="flex-1 flex flex-col items-start">
               <h4 className="text-[15px] font-semibold text-gray-900 dark:text-[#F5F5F5] mb-2.5 leading-snug">
-                Fortified Quarterly Issue #7
+                ServiceNow Is a Fortune 500 Company (4th Consecutive Year)
               </h4>
               <Link 
-                to="/blogs/fortified-quarterly-issue-7" 
+                to="/blogs/servicenow-is-a-fortune-500-company-for-the-fourth-year-in-a-row" 
                 onClick={onClose}
                 className="inline-flex items-center gap-2 bg-[#18181B] hover:bg-black dark:bg-[#F5F5F5] dark:hover:bg-white text-white dark:text-black text-[13px] font-semibold px-4 py-2 rounded-md transition-colors shadow-sm"
               >
-                <span>Learn More</span>
+                <span>Read Article</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
           </div>
 
-          {/* Card 2: UCLA Health */}
+          {/* Card 2: Now Assist Path */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 group">
-            <div className="w-[140px] h-[80px] rounded-md overflow-hidden shrink-0 border border-gray-200 dark:border-[#303030] bg-[#FAFAF9] dark:bg-[#171717] flex items-center justify-center shadow-sm">
-              <img 
-                src="/thumb_ucla_health.png" 
-                alt="UCLA Health reimagines the employee experience"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" 
-              />
+            <div className="w-[140px] h-[80px] rounded-md overflow-hidden shrink-0 border border-gray-200 dark:border-[#303030] bg-gradient-to-br from-slate-900 to-indigo-950 flex items-center justify-center shadow-sm text-white font-bold text-xs p-2 text-center">
+              Now Assist & AI Agents
             </div>
             <div className="flex-1 flex flex-col items-start">
               <h4 className="text-[15px] font-semibold text-gray-900 dark:text-[#F5F5F5] mb-2.5 leading-snug">
-                UCLA Health reimagines the employee experience
+                Now Assist & Agentic AI Curriculum
               </h4>
               <Link 
-                to="/blogs/healthcare-systems-servicenow" 
+                to="/paths/now-assist-ai-agent" 
                 onClick={onClose}
                 className="inline-flex items-center gap-2 bg-[#18181B] hover:bg-black dark:bg-[#F5F5F5] dark:hover:bg-white text-white dark:text-black text-[13px] font-semibold px-4 py-2 rounded-md transition-colors shadow-sm"
               >
-                <span>Learn More</span>
+                <span>Explore Path</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
