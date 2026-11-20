@@ -22,6 +22,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import { io } from "socket.io-client";
 import { url } from "./baseUrl";
 import { BrandIconOnly } from "./components/BrandLogo";
+import { GoogleAnalyticsTracker } from "./components/GoogleAnalyticsTracker";
 
 const UnAuthHome = lazy(() => import("./pages/UnAuthHome"));
 const AboutUs = lazy(() => import("./pages/AboutUs"));
@@ -235,6 +236,7 @@ export default function App() {
   return (
     <Context.Provider value={contextValue}>
       <Toaster position="top-center" reverseOrder={false} />
+      <GoogleAnalyticsTracker />
       <div className="App selection:bg-sky-200 selection:text-slate-900 dark:selection:bg-sky-400 dark:selection:text-slate-950 min-h-screen bg-white dark:bg-[#090909] text-gray-900 dark:text-[#F5F5F5] transition-colors duration-200">
         <AuthModalProvider>
           <Suspense fallback={
