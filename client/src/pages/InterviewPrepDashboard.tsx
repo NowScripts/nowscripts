@@ -239,18 +239,22 @@ export default function InterviewPrepDashboard() {
         { name: "Interview Prep", url: "/interview-prep" },
         ...(activeCategory && categoryId ? [{ name: activeCategory.title, url: `/interview-prep/${categoryId}` }] : [])
       ]),
-      ...(questionBank ? [{
+      ...(questionBank && activeCategory?.id !== "references" ? [{
         "@context": "https://schema.org",
         "@type": "FAQPage",
-        "mainEntity": questionBank.modules.flatMap(m => m.questions).slice(0, 10).map(q => ({
-          "@type": "Question",
-          "name": q.question_text,
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": q.explanation || "Answer available on the platform."
-          }
-        }))
-      }] : [])
+        "mainEntity": questionBank.modules
+          .flatMap(m => m.questions)
+          .filter(q => q.question_text && q.explanation && q.explanation.trim().length > 10)
+          .slice(0, 10)
+          .map(q => ({
+            "@type": "Question",
+            "name": q.question_text.trim(),
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": q.explanation.trim()
+            }
+          }))
+      }].filter(faq => faq.mainEntity.length > 0) : [])
     ]}
   />
 

@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 
 interface SEOProps {
@@ -56,6 +57,24 @@ export const SEO = ({
   // Determine robots meta directive
   const robotsDirective = noindex ? "noindex, nofollow" : (robots || "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
 
+  // Format schema: if array, group under a single valid @graph block removing duplicate @context
+  const formattedSchema = useMemo(() => {
+    if (!schema) return null;
+    if (Array.isArray(schema)) {
+      const validItems = schema.filter(item => item && typeof item === 'object' && Object.keys(item).length > 0);
+      if (validItems.length === 0) return null;
+      if (validItems.length === 1) return validItems[0];
+      return {
+        "@context": "https://schema.org",
+        "@graph": validItems.map(item => {
+          const { "@context": _, ...rest } = item;
+          return rest;
+        })
+      };
+    }
+    return schema;
+  }, [schema]);
+
   return (
     <Helmet>
       {/* Standard Metadata */}
@@ -80,9 +99,9 @@ export const SEO = ({
       <meta property="twitter:image" content={fullOgImage} />
 
       {/* Schema.org JSON-LD */}
-      {schema && (
+      {formattedSchema && (
         <script type="application/ld+json">
-          {JSON.stringify(schema)}
+          {JSON.stringify(formattedSchema)}
         </script>
       )}
     </Helmet>

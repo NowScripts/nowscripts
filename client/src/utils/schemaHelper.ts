@@ -100,7 +100,14 @@ export function createBlogPostingSchema({
       "url": "https://www.nowscripts.in/"
     },
     "publisher": {
-      "@id": ORGANIZATION_ID
+      "@type": "Organization",
+      "@id": ORGANIZATION_ID,
+      "name": "NowScripts",
+      "url": "https://www.nowscripts.in/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://www.nowscripts.in/nowscripts-logo-dark.png"
+      }
     }
   };
 }
@@ -132,7 +139,10 @@ export function createCourseSchema({
     "description": description,
     "url": fullUrl,
     "provider": {
-      "@id": ORGANIZATION_ID
+      "@type": "Organization",
+      "@id": ORGANIZATION_ID,
+      "name": "NowScripts",
+      "url": "https://www.nowscripts.in/"
     },
     "isAccessibleForFree": true,
     ...(educationalLevel ? { "educationalLevel": educationalLevel } : {})
@@ -144,6 +154,8 @@ export interface LearningResourceOptions {
   description: string;
   url: string;
   category?: string;
+  isPartOfCourseUrl?: string;
+  isPartOfCourseName?: string;
 }
 
 /**
@@ -153,11 +165,13 @@ export function createLearningResourceSchema({
   name,
   description,
   url,
-  category
+  category,
+  isPartOfCourseUrl,
+  isPartOfCourseName
 }: LearningResourceOptions) {
   const fullUrl = url.startsWith('http') ? url : `https://www.nowscripts.in${url.startsWith('/') ? '' : '/'}${url}`;
 
-  return {
+  const schema: Record<string, any> = {
     "@context": "https://schema.org",
     "@type": "LearningResource",
     "@id": `${fullUrl}#resource`,
@@ -167,9 +181,27 @@ export function createLearningResourceSchema({
     "learningResourceType": "Lesson",
     "educationalUse": "Instruction",
     "provider": {
-      "@id": ORGANIZATION_ID
+      "@type": "Organization",
+      "@id": ORGANIZATION_ID,
+      "name": "NowScripts",
+      "url": "https://www.nowscripts.in/"
     },
     "isAccessibleForFree": true,
     ...(category ? { "genre": category } : {})
   };
+
+  if (isPartOfCourseUrl) {
+    const parentCourseFullUrl = isPartOfCourseUrl.startsWith('http')
+      ? isPartOfCourseUrl
+      : `https://www.nowscripts.in${isPartOfCourseUrl.startsWith('/') ? '' : '/'}${isPartOfCourseUrl}`;
+
+    schema.isPartOf = {
+      "@type": "Course",
+      "@id": `${parentCourseFullUrl}#course`,
+      "name": isPartOfCourseName || "ServiceNow Learning Path",
+      "url": parentCourseFullUrl
+    };
+  }
+
+  return schema;
 }

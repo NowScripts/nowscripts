@@ -639,7 +639,9 @@ export default function LearnDashboard() {
     name: activeLesson.title,
     description: seoDescription,
     url: seoCanonical,
-    category: activeLesson.category
+    category: activeLesson.category,
+    isPartOfCourseUrl: `https://www.nowscripts.in/learn/${activeTrack.slug || activeLesson.categorySlug}`,
+    isPartOfCourseName: activeTrack.title || 'ServiceNow Curriculum'
   });
 
   return (

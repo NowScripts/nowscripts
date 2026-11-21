@@ -172,7 +172,9 @@ export default function PathLessonViewer() {
     name: currentLesson?.title || 'Now Assist Lesson',
     description: currentLesson?.subtitle || 'Learn ServiceNow Generative AI, Now Assist, and Agentic Workflows.',
     url: lessonCanonical,
-    category: 'Now Assist & Agentic AI'
+    category: 'Now Assist & Agentic AI',
+    isPartOfCourseUrl: 'https://www.nowscripts.in/paths/now-assist-ai-agent',
+    isPartOfCourseName: 'Now Assist & Agentic AI'
   });
 
   return (
