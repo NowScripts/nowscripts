@@ -157,12 +157,15 @@ export default function PathLessonViewer() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [tocSections]);
 
+  const isUnknownLesson = Boolean(lessonSlug && !nowAssistLessons[lessonSlug] && lessonSlug !== 'how-this-course-will-work');
+
   return (
     <div className="min-h-screen bg-white dark:bg-[#090909] flex flex-col font-sans text-gray-700 dark:text-gray-300 selection:bg-sky-200 selection:text-slate-900 dark:selection:bg-sky-400 dark:selection:text-slate-950 antialiased transition-colors duration-200">
       <SEO 
         title={`${currentLesson?.title || 'Lesson'} | Now Assist & AI Agent Path | NowScripts`}
         description={currentLesson?.subtitle || "Learn ServiceNow Generative AI, Now Assist, and Agentic Workflows with hands-on labs and certification prep."}
-        canonicalUrl={`https://www.nowscripts.in/paths/${slug}/lessons/${lessonSlug}`}
+        canonicalUrl={`https://www.nowscripts.in/paths/now-assist-ai-agent/lessons/${activeLessonKey}`}
+        noindex={isUnknownLesson}
       />
 
       <LandingNavbar />

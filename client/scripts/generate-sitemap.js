@@ -55,6 +55,7 @@ function generatePageSitemap() {
     { path: '/certifications', file: 'src/pages/CertificationCenter.tsx', priority: '0.9', freq: 'weekly' },
     { path: '/newsletter', file: 'src/pages/Newsletter.tsx', priority: '0.8', freq: 'weekly' },
     { path: '/interview-prep', file: 'src/pages/InterviewPrepDashboard.tsx', priority: '0.9', freq: 'weekly' },
+    { path: '/careers', file: 'src/pages/Careers.tsx', priority: '0.8', freq: 'weekly' },
     { path: '/support', file: 'src/pages/Support.tsx', priority: '0.5', freq: 'monthly' },
     { path: '/how-it-works', file: 'src/pages/HowItWorks.tsx', priority: '0.6', freq: 'monthly' },
     { path: '/contact', file: 'src/pages/Contact.tsx', priority: '0.5', freq: 'monthly' },
@@ -142,30 +143,29 @@ function generateCourseSitemap() {
   });
 
   // Dynamic Markdown Lessons from src/content/learn
-  const contentDir = path.join(clientRoot, 'src', 'content');
+  const contentDir = path.join(clientRoot, 'src', 'content', 'learn');
   if (fs.existsSync(contentDir)) {
     const mdFiles = getMarkdownFiles(contentDir);
     mdFiles.forEach(file => {
       const relativePath = path.relative(contentDir, file).replace(/\\/g, '/');
       const parts = relativePath.split('/');
       
-      let routePath = '';
-      if (parts[0] === 'learn' && parts.length === 3 && parts[1] !== '_orphaned') {
-        const categorySlug = parts[1];
-        const lessonSlug = parts[2].replace('.md', '');
-        routePath = `/learn/${categorySlug}/${lessonSlug}`;
-      } else if (parts[0] === 'interview-prep' && parts.length === 3) {
-        const categorySlug = parts[1];
-        const lessonSlug = parts[2].replace('.md', '');
-        routePath = `/interview-prep/${categorySlug}-${lessonSlug}`;
-      }
-
-      if (routePath) {
+      // parts: [categorySlug, lessonSlug.md]
+      if (parts.length === 2 && parts[0] !== '_orphaned') {
+        const categorySlug = parts[0];
+        const lessonSlug = parts[1].replace('.md', '');
+        const routePath = `/learn/${categorySlug}/${lessonSlug}`;
         const lastmod = getGitLastMod(file);
         urls.push(createUrlXml(`${BASE_URL}${routePath}`, lastmod, 'weekly', '0.7'));
       }
     });
   }
+
+  // Active verified interview preparation modules from public/content/interview-prep/index.json
+  const interviewPrepCategories = ['2026-guide', 'interview-questions', 'scenario', 'references'];
+  interviewPrepCategories.forEach(catId => {
+    urls.push(createUrlXml(`${BASE_URL}/interview-prep/${catId}`, today, 'weekly', '0.8'));
+  });
 
   fs.writeFileSync(courseSitemapPath, wrapUrlSet(urls));
   console.log(`✅ Generated course-sitemap.xml (${urls.length} URLs including 44 learning paths & Now Assist curriculum)`);

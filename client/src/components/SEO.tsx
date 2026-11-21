@@ -13,8 +13,8 @@ interface SEOProps {
 }
 
 export const SEO = ({ 
-  title = "NowScripts : ServiceNow Development for Impact", 
-  description = "NowScripts : ServiceNow Development for Impact. Master CSA, CAD, and ITSM with structured roadmaps, hands-on practice labs, and interactive interview preparation.", 
+  title = "NowScripts — Where the ServiceNow Community Learns, Connects & Grows", 
+  description = "Master ServiceNow development, administration, ITOM, and AI workflows with structured roadmaps, interactive lessons, CSA & CAD exam blueprints, and interview prep.", 
   canonicalUrl,
   ogImage = "https://www.nowscripts.in/og-image.png",
   keywords,
@@ -29,17 +29,29 @@ export const SEO = ({
   let normalizedCanonical = canonicalUrl;
   if (!normalizedCanonical) {
     if (typeof window !== 'undefined') {
-      const cleanPath = window.location.pathname === '/' ? '' : window.location.pathname.replace(/\/+$/, '');
-      normalizedCanonical = `https://www.nowscripts.in${cleanPath}`;
+      const pathname = window.location.pathname;
+      const cleanPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
+      normalizedCanonical = cleanPath === '/' ? 'https://www.nowscripts.in/' : `https://www.nowscripts.in${cleanPath}`;
     } else {
-      normalizedCanonical = "https://www.nowscripts.in";
+      normalizedCanonical = "https://www.nowscripts.in/";
     }
   } else {
-    // Normalize provided URL: strip trailing slash if not root
-    if (normalizedCanonical !== 'https://www.nowscripts.in' && normalizedCanonical.endsWith('/')) {
-      normalizedCanonical = normalizedCanonical.slice(0, -1);
+    // If passed as relative path, prepend base domain
+    if (normalizedCanonical.startsWith('/')) {
+      normalizedCanonical = `https://www.nowscripts.in${normalizedCanonical}`;
+    }
+    // Normalize: trailing slash for root only, strip trailing slash for sub-paths
+    if (normalizedCanonical === 'https://www.nowscripts.in' || normalizedCanonical === 'https://www.nowscripts.in/') {
+      normalizedCanonical = 'https://www.nowscripts.in/';
+    } else if (normalizedCanonical.endsWith('/')) {
+      normalizedCanonical = normalizedCanonical.replace(/\/+$/, '');
     }
   }
+
+  // Ensure absolute OG / Twitter image URL
+  const fullOgImage = ogImage.startsWith('http')
+    ? ogImage
+    : `https://www.nowscripts.in${ogImage.startsWith('/') ? '' : '/'}${ogImage}`;
 
   // Determine robots meta directive
   const robotsDirective = noindex ? "noindex, nofollow" : (robots || "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
@@ -58,14 +70,14 @@ export const SEO = ({
       <meta property="og:url" content={normalizedCanonical} />
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={description} />
-      <meta property="og:image" content={ogImage} />
+      <meta property="og:image" content={fullOgImage} />
 
       {/* Twitter */}
       <meta property="twitter:card" content="summary_large_image" />
       <meta property="twitter:url" content={normalizedCanonical} />
       <meta property="twitter:title" content={fullTitle} />
       <meta property="twitter:description" content={description} />
-      <meta property="twitter:image" content={ogImage} />
+      <meta property="twitter:image" content={fullOgImage} />
 
       {/* Schema.org JSON-LD */}
       {schema && (

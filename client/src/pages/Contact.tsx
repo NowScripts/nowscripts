@@ -72,7 +72,7 @@ export default function Contact() {
   return (
     <div className="bg-[#EDEDED] min-h-[calc(100vh-80px)] text-[#222222] font-sans selection:bg-sky-200 dark:selection:bg-sky-400 selection:text-slate-900 dark:selection:text-slate-950 flex flex-col justify-between">
       <SEO 
-        title="Contact Us - NowScripts"
+        title="Contact Us | NowScripts"
         description="Have a question or want to collaborate? Contact the NowScripts team directly."
         canonicalUrl="https://www.nowscripts.in/contact"
         schema={[breadcrumbSchema, contactPageSchema]}

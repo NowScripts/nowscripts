@@ -185,6 +185,8 @@ export default function Post() {
  };
  const diffColor = difficultyColors[postData?.difficulty || "Beginner"] || difficultyColors.Beginner;
 
+ const isThinContent = Boolean(!postData?.content || postData.content.trim().length < 300);
+
  return (
  <div className="bg-gray-50 min-h-screen pt-8 pb-24 text-gray-900 font-sans selection:bg-sky-200 dark:selection:bg-sky-400 selection:text-slate-900 dark:selection:text-slate-950 ">
  <SEO 
@@ -192,6 +194,7 @@ export default function Post() {
    description={postData?.description || (postData?.title ? `${postData.title} - ServiceNow community discussion on NowScripts.` : "ServiceNow community discussion and insights on NowScripts.")}
    canonicalUrl={`https://www.nowscripts.in/blog/${id}`}
    type="article"
+   noindex={isThinContent}
  />
  <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
  

@@ -20,6 +20,15 @@ Disallow: /auth/
 Disallow: /signin
 Disallow: /signup
 
+# Disallow utility, dynamic tools, and form endpoints
+Disallow: /careers/*/apply
+Disallow: /verify-certificate/
+Disallow: /verify/
+Disallow: /write
+Disallow: /write/
+Disallow: /suggestions
+Disallow: /standard
+
 # Disallow API routes
 Disallow: /api/
 
