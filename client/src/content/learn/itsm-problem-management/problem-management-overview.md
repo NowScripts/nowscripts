@@ -72,7 +72,7 @@ A common mistake made by junior administrators and organizations transitioning f
 
 ## 3. The End-to-End Problem Lifecycle
 
-Modern ServiceNow ITSM (powered by the Madrid-and-later Problem Management Best Practice plugin `com.snc.best_practice.problem.madrid`) implements a state model built on the ITIL 4 lifecycle:
+Modern ServiceNow ITSM (powered by the ITIL 4 Problem Management Best Practice plugin `com.snc.best_practice.problem.madrid`, the standard baseline across Utah, Vancouver, Washington DC, and Xanadu) implements a state model built on the ITIL 4 lifecycle:
 
 ```mermaid
 stateDiagram-v2
@@ -321,3 +321,9 @@ A production payment microservice (`PayFlow-API`) experienced three memory satur
 
 *Correct Answer: B*  
 *Explanation:* When a root cause is known but permanent remediation is economically or operationally infeasible, ITIL and ServiceNow prescribe **Accept Risk**. This generates a Known Error, archives the risk rationale, and transitions the problem to `Resolved` without leaving stale tasks open.
+
+---
+
+## 7. Official Documentation & References
+- [ServiceNow Product Documentation: Problem Management](https://docs.servicenow.com)
+- [ServiceNow ITIL 4 Problem Management Best Practices](https://support.servicenow.com)

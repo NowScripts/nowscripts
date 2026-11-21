@@ -662,10 +662,13 @@ export default function LearnDashboard() {
   const labLessonForCurrentModule = allLessons.find(l => l.type === 'project' && l.categorySlug === activeLesson.categorySlug);
   const exerciseContent = labLessonForCurrentModule?.rawMarkdown ? labLessonForCurrentModule.rawMarkdown.replace(/^---[\s\S]+?---/, '').trim() : "";
 
-  const seoTitle = `${activeLesson.title} | ServiceNow ${activeLesson.category || 'Tutorial'} | NowScripts`;
+  const brandSuffix = activeLesson.title.toLowerCase().includes('servicenow')
+    ? ' | NowScripts'
+    : ' | ServiceNow Tutorial | NowScripts';
+  const seoTitle = `${activeLesson.title}${brandSuffix}`;
   const seoDescription = activeLesson.description 
     ? activeLesson.description 
-    : `Master ServiceNow ${activeLesson.title} with step-by-step developer tutorials, architecture explanations, and practical implementation scenarios.`;
+    : `Learn ${activeLesson.title} in ServiceNow. In-depth developer tutorial covering platform configuration, code examples, best practices, and enterprise scenarios.`;
   const seoCanonical = `https://www.nowscripts.in/learn/${activeLesson.categorySlug}/${activeLesson.slug}`;
 
   const breadcrumbSchema = createBreadcrumbSchema([
