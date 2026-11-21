@@ -2,7 +2,7 @@
 
 **Website:** [NowScripts](https://www.nowscripts.in)  
 **Date:** November 2026  
-**Auditor:** Senior Technical SEO Engineer & ServiceNow Lead Architect  
+**Auditor:** Senior Technical SEO Engineer & ServiceNow Platform Contributors (with Lead Architect verification on curated core tier)  
 **Scope:** 1,371 Markdown Technical Resources (`client/src/content/`)
 
 ---
@@ -38,8 +38,8 @@ To maintain strict intellectual and technical integrity, NowScripts differentiat
 | **2. Route & Link Integrity** | 1,371 files | Automated static link extraction vs `App.tsx` route tree | **100% Deterministic** | **PASS:** 0 broken internal links, 0 dead `#` anchors |
 | **3. Metadata & Indexability** | 1,371 files | Automated frontmatter and sitemap synchronization | **100% Deterministic** | **PASS:** 1,309 active lessons mapped; 60 legacy/orphaned files excluded from index |
 | **4. Terminology & Release Scanning** | 1,371 files | Automated regex keyword scanner for family releases | **Heuristic (Requires Human Context)** | **PASS:** Resolved false-positive geographic names; updated legacy plugin baselines |
-| **5. Manual Technical Review** | Core Priority Tier (30 files) | ServiceNow Lead Architect review on active PDI instances | **Expert Verified** | **VERIFIED:** Core GlideRecord, Business Rules, Problem Management, and AI tracks |
-| **6. Unverified Community Content** | Remainder (~1,340 files) | Passing automated checks; awaiting manual PDI test cycles | **Unverified by Human Architect** | **PENDING REVIEW:** Open to community peer review and iterative verification |
+| **5. Manual Technical Review** | Curated Core Tier (14 files) | ServiceNow Lead Architect PDI testing & factual verification | **Expert Verified** | **VERIFIED:** 4 foundational scripts (GlideRecord, Business Rules, Problem Mgmt, Platform Intro) + 10 Now Assist AI lessons |
+| **6. Unverified Community Content** | Remainder (1,295 active files) | Passing automated checks; awaiting manual PDI test cycles | **Unverified by Human Architect** | **PENDING REVIEW:** Open to community peer review and iterative verification |
 
 > [!IMPORTANT]
 > **Honesty & Transparency Standard:**
@@ -119,8 +119,8 @@ Cross-checking the 1,371 Markdown files against the live application routes (`Ap
 
 | Content Classification Category | File Count | File Paths / Locations | Application Usage | Sitemap Indexation Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **1. Public Indexable Curriculum** | **1,309 files** | `client/src/content/learn/<module>/*.md` | Rendered via `/learn/:cat/:slug` | **INDEXED** (100% included in `course-sitemap.xml`) |
-| **2. Active Hands-on Projects** | **2 files** | `client/src/content/projects/*.md` | Rendered in `projectsData.ts` labs | **INDEXED** (Included in project curriculum) |
+| **1. Public Indexable Curriculum** | **1,309 files** | `client/src/content/learn/<module>/*.md` | Rendered via `/learn/:cat/:slug` | **Submitted / eligible for indexing** (100% included in `course-sitemap.xml`; actual indexing verified in GSC) |
+| **2. Active Hands-on Projects** | **2 files** | `client/src/content/projects/*.md` | Rendered in `projectsData.ts` labs | **Submitted / eligible for indexing** (Included in project curriculum) |
 | **3. Legacy Interview Stubs** | **31 files** | `client/src/content/interview-prep/*/*.md` | **Unused** (App loads `public/.../index.json`) | **EXCLUDED (noindex)** from all XML sitemaps |
 | **4. Orphaned Legacy Lessons** | **29 files** | `client/src/content/learn/_orphaned/*.md` | **Unused** (Omitted from course tracks) | **EXCLUDED (noindex)** from all XML sitemaps |
 | **5. Duplicate Title Overlaps** | **407 pairs** | e.g. `it-basics/` vs `itsm-incident-management/` | Scaffold / Summary vs Deep-Dive | Canonical tags point to deep-dive modules |
