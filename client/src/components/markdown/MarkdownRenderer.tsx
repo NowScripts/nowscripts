@@ -55,7 +55,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, les
             <span className="text-now-primary font-medium text-[18px]">/ Learn</span>
           </div>
 
-          {/* E-E-A-T Editorial & Trust Metadata Bar */}
+          {/* Editorial Metadata Bar */}
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mt-2.5 text-xs text-slate-500 font-medium">
             {lessonData.category && (
               <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold border border-slate-200">
@@ -73,14 +73,12 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, les
                 {lessonData.readingTime}
               </span>
             )}
-            <span className="flex items-center gap-1 text-emerald-700 font-semibold bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              Verified: Washington DC / Xanadu
-            </span>
-            <span className="flex items-center gap-1">
-              <User className="w-3.5 h-3.5 text-slate-400" />
-              {lessonData.author || "NowScripts Technical Team"}
-            </span>
+            {lessonData.author && (
+              <span className="flex items-center gap-1">
+                <User className="w-3.5 h-3.5 text-slate-400" />
+                {lessonData.author}
+              </span>
+            )}
             {lessonData.lastUpdated && (
               <span className="flex items-center gap-1">
                 <Calendar className="w-3.5 h-3.5 text-slate-400" />
@@ -263,15 +261,15 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, les
       </Markdown>
       </div>
 
-      {/* Editorial Transparency & Correction Reporting Guarantee */}
+      {/* Open Source Curriculum & Community Review */}
       <div className="mt-12 p-5 bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-600 dark:text-slate-400">
         <div>
           <p className="font-semibold text-slate-900 dark:text-slate-100 text-sm mb-0.5 flex items-center gap-1.5">
-            <ShieldCheck className="w-4 h-4 text-emerald-600" />
-            NowScripts Editorial &amp; Technical Accuracy Guarantee
+            <BookOpen className="w-4 h-4 text-amber-600" />
+            NowScripts Open Source Curriculum &amp; Community Review
           </p>
           <p className="text-slate-500 dark:text-slate-400">
-            Every technical lesson is verified against active ServiceNow instances. Notice an outdated API or behavioral change?
+            NowScripts tutorials are community-maintained and continually improved. Found an outdated method or release difference?
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">

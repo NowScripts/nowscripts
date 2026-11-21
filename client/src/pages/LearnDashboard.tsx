@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { MarkdownRenderer } from "../components/markdown/MarkdownRenderer";
-import { allTrackData, TrackData, LessonData, Subtopic, generateSlug } from "../utils/markdownParser";
+import { allTrackData, TrackData, LessonData, Subtopic, generateSlug, loadLessonMarkdown } from "../utils/markdownParser";
 import { TrackItemType } from "../data/sharedModules";
 import { useAuth } from "../contexts/Auth";
 import { useAuthModal } from "../contexts/AuthModalContext";
@@ -655,12 +655,41 @@ export default function LearnDashboard() {
  );
  }
 
-  // We slice the rawMarkdown to remove the frontmatter block at the top before rendering
-  const contentToRender = activeLesson.rawMarkdown ? activeLesson.rawMarkdown.replace(/^---[\s\S]+?---/, '').trim() : "";
+  const [loadedContent, setLoadedContent] = useState<string>("");
+  const [loadedExerciseContent, setLoadedExerciseContent] = useState<string>("");
 
-  // Find the lab lesson for the current module if the user clicks the Exercise tab
   const labLessonForCurrentModule = allLessons.find(l => l.type === 'project' && l.categorySlug === activeLesson.categorySlug);
-  const exerciseContent = labLessonForCurrentModule?.rawMarkdown ? labLessonForCurrentModule.rawMarkdown.replace(/^---[\s\S]+?---/, '').trim() : "";
+
+  useEffect(() => {
+    let active = true;
+    if (activeLesson) {
+      if (activeLesson.rawMarkdown) {
+        setLoadedContent(activeLesson.rawMarkdown.replace(/^---[\s\S]+?---/, '').trim());
+      } else {
+        loadLessonMarkdown(activeLesson.categorySlug, activeLesson.slug).then((text) => {
+          if (active) setLoadedContent(text.replace(/^---[\s\S]+?---/, '').trim());
+        });
+      }
+    }
+    return () => { active = false; };
+  }, [activeLesson?.categorySlug, activeLesson?.slug, activeLesson?.rawMarkdown]);
+
+  useEffect(() => {
+    let active = true;
+    if (labLessonForCurrentModule) {
+      if (labLessonForCurrentModule.rawMarkdown) {
+        setLoadedExerciseContent(labLessonForCurrentModule.rawMarkdown.replace(/^---[\s\S]+?---/, '').trim());
+      } else {
+        loadLessonMarkdown(labLessonForCurrentModule.categorySlug, labLessonForCurrentModule.slug).then((text) => {
+          if (active) setLoadedExerciseContent(text.replace(/^---[\s\S]+?---/, '').trim());
+        });
+      }
+    }
+    return () => { active = false; };
+  }, [labLessonForCurrentModule?.categorySlug, labLessonForCurrentModule?.slug, labLessonForCurrentModule?.rawMarkdown]);
+
+  const contentToRender = loadedContent || (activeLesson.rawMarkdown ? activeLesson.rawMarkdown.replace(/^---[\s\S]+?---/, '').trim() : "");
+  const exerciseContent = loadedExerciseContent || (labLessonForCurrentModule?.rawMarkdown ? labLessonForCurrentModule.rawMarkdown.replace(/^---[\s\S]+?---/, '').trim() : "");
 
   const brandSuffix = activeLesson.title.toLowerCase().includes('servicenow')
     ? ' | NowScripts'

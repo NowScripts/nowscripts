@@ -461,18 +461,18 @@ export default function AboutUs() {
           </div>
         </section>
 
-        {/* ── 4.5. EDITORIAL STANDARDS & CODE REVIEW POLICY ── */}
+        {/* ── 4.5. EDITORIAL PRINCIPLES & COMMUNITY STANDARDS ── */}
         <section id="editorial-policy" className="py-16 sm:py-20 px-6 max-w-6xl mx-auto border-t border-gray-200/60 dark:border-gray-800">
           <div className="text-center mb-12">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 text-xs font-semibold mb-3 border border-emerald-200 dark:border-emerald-800/60">
               <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              E-E-A-T &amp; Editorial Transparency
+              Editorial Standards &amp; Transparency
             </div>
             <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white tracking-tight mb-3">
-              Editorial Standards &amp; Code Review Policy
+              Editorial Principles &amp; Technical Standards
             </h2>
             <p className="text-gray-500 dark:text-gray-400 text-base max-w-2xl mx-auto">
-              How NowScripts ensures technical accuracy, production safety, and current release alignment across 1,300+ technical guides.
+              Our editorial philosophy focuses on practical usefulness, safe coding practices, and community peer review as the ServiceNow platform evolves.
             </p>
           </div>
 
@@ -481,9 +481,9 @@ export default function AboutUs() {
               <div className="w-10 h-10 rounded-lg bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 flex items-center justify-center mb-4">
                 <CheckCircle2 className="w-5 h-5" />
               </div>
-              <h3 className="font-bold text-lg text-gray-900 dark:text-white mb-2">Instance-Verified Code</h3>
+              <h3 className="font-bold text-lg text-gray-900 dark:text-white mb-2">Developer-Tested Core Examples</h3>
               <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
-                Every code snippet, Business Rule, and Flow Designer pattern is tested in a ServiceNow Personal Developer Instance (PDI). We strictly reject unsafe patterns like synchronous client queries or unbounded GlideRecord loops.
+                Core scripting tutorials (such as GlideRecord queries, Business Rules, and Script Includes) are authored and tested on ServiceNow Personal Developer Instances (PDIs) with an emphasis on production safety and performance.
               </p>
             </div>
 
@@ -491,9 +491,9 @@ export default function AboutUs() {
               <div className="w-10 h-10 rounded-lg bg-sky-100 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 flex items-center justify-center mb-4">
                 <RefreshCw className="w-5 h-5" />
               </div>
-              <h3 className="font-bold text-lg text-gray-900 dark:text-white mb-2">Bi-Annual Family Release Audits</h3>
+              <h3 className="font-bold text-lg text-gray-900 dark:text-white mb-2">Release Alignment Focus</h3>
               <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
-                ServiceNow releases major updates twice yearly. Our maintainers review core modules alongside official release notes (Washington DC, Xanadu, Zurich) to update deprecated APIs and document Next Experience changes.
+                ServiceNow introduces family updates twice yearly. We focus our ongoing maintenance on core learning tracks (Administration, CAD, and ITSM) to align foundational concepts with current versions (Washington DC and Xanadu).
               </p>
             </div>
 
@@ -501,9 +501,9 @@ export default function AboutUs() {
               <div className="w-10 h-10 rounded-lg bg-amber-100 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 flex items-center justify-center mb-4">
                 <FileText className="w-5 h-5" />
               </div>
-              <h3 className="font-bold text-lg text-gray-900 dark:text-white mb-2">Open Correction Protocol</h3>
+              <h3 className="font-bold text-lg text-gray-900 dark:text-white mb-2">Open Community Peer Review</h3>
               <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
-                Spotted a typo, an outdated screenshot, or an API shift? Our curriculum is open source. Submit an issue on GitHub or email our editorial desk, and our team verifies and publishes corrections within 48 hours.
+                With a broad curriculum, community contributions are essential. If you notice an outdated API, broken code snippet, or release difference, our curriculum is open source on GitHub and we welcome pull requests and feedback.
               </p>
             </div>
           </div>

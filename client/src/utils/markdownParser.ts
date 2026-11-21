@@ -1,4 +1,8 @@
 import { tracks, TrackItemType } from "../data/sharedModules";
+import { generateSlug } from './slugify';
+import lessonMetadataIndex from '../data/lessonMetadataIndex.json';
+
+export { generateSlug };
 
 // Types for parsed markdown data
 export type Subtopic = {
@@ -25,7 +29,7 @@ export type LessonData = {
   videoUrl?: string;
   pdfUrl?: string;
   subtopics: Subtopic[];
-  rawMarkdown: string; // The full markdown body used for rendering
+  rawMarkdown: string; // Empty in metadata index, populated on-demand
 };
 
 export type CourseSection = {
@@ -40,31 +44,7 @@ export type TrackData = {
   sections: CourseSection[];
 };
 
-/**
- * Generates an ID from a string, e.g., "What is Cloud Computing" -> "what-is-cloud-computing"
- */
-import { generateSlug } from './slugify';
-export { generateSlug };
-
-const INTERVIEW_FOLDER_TO_CATEGORY: Record<string, string> = {
-  'csa': 'CSA Questions',
-  'cad': 'CAD Questions',
-  'mock-interviews': 'Mock Interviews',
-  'mock-tests': 'Mock Tests',
-  'scenario-questions': 'Scenarios',
-  'ai-interview': 'Ai interview'
-};
-
-const INTERVIEW_ORDER = [
-  "CSA Questions",
-  "CAD Questions",
-  "Mock Interviews",
-  "Mock Tests",
-  "Scenarios",
-  "Ai interview"
-];
-
-function extractSubtopics(rawMarkdown: string): Subtopic[] {
+export function extractSubtopics(rawMarkdown: string): Subtopic[] {
   const subtopics: Subtopic[] = [];
   const headingRegex = /^#{1,3}\s+(.+)$/gm;
   let headingMatch;
@@ -81,77 +61,67 @@ function extractSubtopics(rawMarkdown: string): Subtopic[] {
   return subtopics;
 }
 
+// ─── On-Demand Lazy Markdown Loaders ─────────────────────────────────────────
+const lessonLoaders = import.meta.glob('../content/learn/**/*.md', { as: 'raw' });
+
+export async function loadLessonMarkdown(categorySlug: string, itemSlug: string): Promise<string> {
+  const expectedPath = `../content/learn/${categorySlug}/${itemSlug}.md`;
+  let loader = lessonLoaders[expectedPath];
+  if (!loader) {
+    const foundKey = Object.keys(lessonLoaders).find(k =>
+      k.toLowerCase() === expectedPath.toLowerCase() ||
+      k.toLowerCase().endsWith(`/${itemSlug}.md`.toLowerCase())
+    );
+    if (foundKey) loader = lessonLoaders[foundKey];
+  }
+  if (loader) {
+    try {
+      const res = await loader();
+      const raw = typeof res === 'string' ? res : (res as any).default;
+      return raw.replace(/^---[\s\S]+?---\n/, '');
+    } catch (err) {
+      console.error(`Error loading markdown for ${categorySlug}/${itemSlug}:`, err);
+    }
+  }
+  return `# Lesson Content\n\nThe lesson you're looking for is currently being updated. Please select another module from the sidebar.`;
+}
+
 /**
- * Loads and parses markdown files to build the course tree
+ * Builds the course tree from tracks metadata and precomputed index
  */
 export function getCourseData(type: 'learn' | 'interview' = 'learn'): TrackData[] | CourseSection[] {
-  const modules = import.meta.glob('../content/**/*.md', { as: 'raw', eager: true });
-  
   if (type === 'learn') {
     const allTracksData: TrackData[] = [];
-    
+    const metaMap = lessonMetadataIndex as Record<string, any>;
+
     tracks.forEach(track => {
       const courseSections: CourseSection[] = [];
-      
+
       track.modules.forEach(mod => {
         const lessons: LessonData[] = [];
-        
+
         mod.items.forEach((item, index) => {
-          let rawMd = "";
-          let subtopics: Subtopic[] = [];
           let readingTime = "5 min read";
+          let subtopics: Subtopic[] = [];
           let parsedVideoUrl: string | undefined;
           let parsedLastUpdated: string | undefined;
-          
+          let parsedAuthor: string | undefined;
+          let parsedDesc: string | undefined = item.description;
+          let parsedDiff: "Beginner" | "Intermediate" | "Advanced" | "Expert" = mod.level;
+
           if (item.type === 'topic' || item.type === 'project') {
-            const expectedPath = `../content/learn/${mod.id}/${item.id}.md`;
-            rawMd = modules[expectedPath] as string | undefined || "";
-            
-            if (!rawMd) {
-               const foundKey = Object.keys(modules).find(k => k.toLowerCase() === expectedPath.toLowerCase());
-               if (foundKey) {
-                 rawMd = modules[foundKey] as string;
-               }
+            const key = `${mod.id}/${item.id}`.toLowerCase();
+            const meta = metaMap[key];
+            if (meta) {
+              readingTime = meta.readingTime || "5 min read";
+              subtopics = meta.subtopics || [];
+              parsedVideoUrl = meta.videoUrl;
+              parsedLastUpdated = meta.lastUpdated;
+              parsedAuthor = meta.author;
+              if (meta.description) parsedDesc = meta.description;
+              if (meta.difficulty) parsedDiff = meta.difficulty;
             }
-            
-            if (!rawMd) {
-               const trackPath = `../content/learn/${track.slug}/${item.id}.md`;
-               const foundTrackKey = Object.keys(modules).find(k => k.toLowerCase() === trackPath.toLowerCase() || k.toLowerCase().endsWith(`/${item.id}.md`.toLowerCase()));
-               if (foundTrackKey) {
-                 rawMd = modules[foundTrackKey] as string;
-               }
-            }
-            
-            if (!rawMd) {
-              console.warn(`Missing markdown file for topic: ${mod.id}/${item.id}`);
-              rawMd = `# ${item.title}\n\nThe lesson you're looking for is currently being updated. Please select another module from the sidebar.`;
-            }
-            
-            rawMd = typeof rawMd === 'string' ? rawMd : (rawMd as any).default;
-            
-            if (rawMd) {
-              const videoMatch = rawMd.match(/^videoUrl:\s*["']?([^"'\n]+)["']?/m);
-              if (videoMatch) {
-                parsedVideoUrl = videoMatch[1];
-              }
-
-              const lastUpdatedMatch = rawMd.match(/^lastUpdated:\s*["']?([^"'\n]+)["']?/m);
-              if (lastUpdatedMatch) {
-                parsedLastUpdated = lastUpdatedMatch[1];
-              }
-
-              // Strip frontmatter very fast
-              rawMd = rawMd.replace(/^---[\s\S]+?---\n/, '');
-            }
-            
-            subtopics = extractSubtopics(rawMd);
-            const wordCount = rawMd.split(/\s+/).length;
-            const readingTimeMinutes = Math.max(1, Math.ceil(wordCount / 200));
-            readingTime = `${readingTimeMinutes} min read`;
           } else {
-            // For non-topics (project, mock-interview, milestone), we don't load markdown
-            // The UI will handle rendering them specially based on item.type
-            rawMd = `# ${item.title}\n\n${item.description || ''}`;
             if ((item.type as string) === 'project') readingTime = "2 hours";
             else if (item.type === 'mock-interview') readingTime = "45 min";
             else readingTime = "1 hour";
@@ -166,24 +136,25 @@ export function getCourseData(type: 'learn' | 'interview' = 'learn'): TrackData[
             category: mod.title,
             duration: readingTime,
             readingTime: readingTime,
-            difficulty: mod.level,
+            difficulty: parsedDiff,
             order: index,
             tags: [mod.title],
-            description: item.description,
+            description: parsedDesc,
             videoUrl: parsedVideoUrl,
             pdfUrl: item.pdfUrl,
             lastUpdated: parsedLastUpdated,
+            author: parsedAuthor,
             subtopics,
-            rawMarkdown: rawMd
+            rawMarkdown: ""
           });
         });
-        
+
         courseSections.push({
           sectionTitle: mod.title,
           lessons
         });
       });
-      
+
       allTracksData.push({
         trackId: track.id,
         slug: track.slug,
@@ -191,116 +162,13 @@ export function getCourseData(type: 'learn' | 'interview' = 'learn'): TrackData[
         sections: courseSections
       });
     });
-    
+
     return allTracksData;
   }
 
-  // INTERVIEW LOGIC REMAINS UNCHANGED
-  const allLessons: LessonData[] = [];
-
-  for (const [filepath, rawMd] of Object.entries(modules)) {
-    if (!filepath.includes('/interview-prep/')) continue;
-
-    const content = typeof rawMd === 'string' ? rawMd : (rawMd as any).default;
-    
-    try {
-      let frontmatter: any = {};
-      let rawMarkdown = content;
-      
-      const titleMatch = content.match(/^title:\s*["']?([^"'\n]+)["']?/m);
-      if (titleMatch) frontmatter.title = titleMatch[1];
-      
-      const difficultyMatch = content.match(/^difficulty:\s*["']?([^"'\n]+)["']?/m);
-      if (difficultyMatch) frontmatter.difficulty = difficultyMatch[1];
-
-      const orderMatch = content.match(/^order:\s*["']?([^"'\n]+)["']?/m);
-      if (orderMatch) frontmatter.order = parseInt(orderMatch[1]);
-
-      const tagsMatch = content.match(/^tags:\s*\[([^\]]+)\]/m);
-      if (tagsMatch) {
-        frontmatter.tags = tagsMatch[1].split(',').map((t: string) => t.trim().replace(/['"]/g, ''));
-      }
-
-      const descMatch = content.match(/^description:\s*["']?([^"'\n]+)["']?/m);
-      if (descMatch) frontmatter.description = descMatch[1];
-
-      const authorMatch = content.match(/^author:\s*["']?([^"'\n]+)["']?/m);
-      if (authorMatch) frontmatter.author = authorMatch[1];
-
-      const videoMatch = content.match(/^videoUrl:\s*["']?([^"'\n]+)["']?/m);
-      if (videoMatch) frontmatter.videoUrl = videoMatch[1];
-
-      const dateMatch = content.match(/^lastUpdated:\s*["']?([^"'\n]+)["']?/m);
-      if (dateMatch) frontmatter.lastUpdated = dateMatch[1];
-
-      rawMarkdown = content.replace(/^---[\s\S]+?---\n/, '');
-
-      const subtopics = extractSubtopics(rawMarkdown);
-
-      const pathParts = filepath.split('/');
-      const filename = pathParts.pop() || '';
-      const categorySlug = pathParts.pop() || '';
-      const slug = filename.replace('.md', '');
-
-      let autoCategory = categorySlug.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
-      autoCategory = INTERVIEW_FOLDER_TO_CATEGORY[categorySlug] || autoCategory;
-      
-      const wordCount = rawMarkdown.split(/\s+/).length;
-      const readingTimeMinutes = Math.max(1, Math.ceil(wordCount / 200));
-      const readingTime = `${readingTimeMinutes} min read`;
-
-      allLessons.push({
-        type: 'topic',
-        id: `${categorySlug}-${slug}`,
-        slug,
-        categorySlug,
-        title: frontmatter.title || slug.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' '),
-        category: autoCategory,
-        duration: readingTime,
-        readingTime: readingTime,
-        difficulty: frontmatter.difficulty || 'Beginner',
-        order: frontmatter.order || 999,
-        tags: frontmatter.tags || [],
-        description: frontmatter.description,
-        lastUpdated: frontmatter.lastUpdated,
-        author: frontmatter.author,
-        videoUrl: frontmatter.videoUrl,
-        subtopics,
-        rawMarkdown
-      });
-    } catch (err) {
-      console.error(`Failed to parse interview markdown file ${filepath}`, err);
-    }
-  }
-
-  const categoryMap = new Map<string, LessonData[]>();
-  allLessons.forEach(lesson => {
-    const cat = lesson.category;
-    if (!categoryMap.has(cat)) {
-      categoryMap.set(cat, []);
-    }
-    categoryMap.get(cat)!.push(lesson);
-  });
-
-  const courseSections: CourseSection[] = [];
-  categoryMap.forEach((lessons, sectionTitle) => {
-    lessons.sort((a, b) => a.order - b.order);
-    courseSections.push({ sectionTitle, lessons });
-  });
-
-  courseSections.sort((a, b) => {
-    const idxA = INTERVIEW_ORDER.indexOf(a.sectionTitle);
-    const idxB = INTERVIEW_ORDER.indexOf(b.sectionTitle);
-    if (idxA !== -1 && idxB !== -1) return idxA - idxB;
-    if (idxA !== -1) return -1;
-    if (idxB !== -1) return 1;
-    return a.sectionTitle.localeCompare(b.sectionTitle);
-  });
-
-  return courseSections;
+  return [];
 }
 
 export const allTrackData = getCourseData('learn') as TrackData[];
-export const courseData = allTrackData[0].sections; // default to CSA track sections for fallback
-export const interviewData = getCourseData('interview') as CourseSection[];
- 
+export const courseData = allTrackData[0]?.sections || [];
+export const interviewData: CourseSection[] = [];
