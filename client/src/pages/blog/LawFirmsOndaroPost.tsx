@@ -487,6 +487,45 @@ export default function LawFirmsOndaroPost() {
               </Link>
             </div>
 
+            {/* Related Learning Paths Card */}
+            <div className="bg-white rounded-[10px] p-6 shadow-xs border border-gray-200">
+              <h4 className="text-base font-bold text-[#010B19] mb-3">
+                Related Learning Paths
+              </h4>
+              <p className="text-xs text-gray-600 mb-4 leading-relaxed">
+                Explore the official ServiceNow architecture roadmaps powering enterprise legal operations:
+              </p>
+              <ul className="space-y-3 text-xs">
+                <li>
+                  <Link 
+                    to="/paths/legal-contract-operations"
+                    className="font-semibold text-sky-700 hover:text-sky-900 hover:underline block"
+                  >
+                    Legal & Contract Operations Path &rarr;
+                  </Link>
+                  <span className="text-gray-500 text-[11px]">Workflow automation & matter management</span>
+                </li>
+                <li>
+                  <Link 
+                    to="/paths/now-assist-ai-agent"
+                    className="font-semibold text-sky-700 hover:text-sky-900 hover:underline block"
+                  >
+                    Now Assist & Agentic AI Path &rarr;
+                  </Link>
+                  <span className="text-gray-500 text-[11px]">Generative AI for case summarization</span>
+                </li>
+                <li>
+                  <Link 
+                    to="/paths/system-administrator"
+                    className="font-semibold text-sky-700 hover:text-sky-900 hover:underline block"
+                  >
+                    System Administrator Foundation &rarr;
+                  </Link>
+                  <span className="text-gray-500 text-[11px]">Baseline platform configuration</span>
+                </li>
+              </ul>
+            </div>
+
           </aside>
 
         </div>

@@ -551,35 +551,75 @@ export default function LearnDashboard() {
   };
 
   const renderBottomNav = () => (
-    <div className="relative z-[60] flex items-center justify-between font-sans mt-16 pt-8 border-t border-now-primary/20" style={{ fontFamily: '"Euclid Circular A", "Helvetica Neue", Helvetica, Arial, sans-serif' }}>
-      <a
-        href={previousLesson ? `/learn/${previousLesson.categorySlug}/${previousLesson.slug}` : undefined}
-        aria-disabled={!previousLesson}
-        className={`group flex items-center gap-2 text-[15px] font-normal text-[#001E2B] hover:text-now-primary transition-colors ${previousLesson ? "cursor-pointer" : "pointer-events-none opacity-40"}`}
-      >
-        <div className="w-8 h-8 rounded-full bg-now-primary text-white flex items-center justify-center shrink-0 transition-colors group-hover:bg-[#E0484C]">
-          <ChevronLeft className="w-4 h-4 text-white" />
+    <div className="relative z-[60] font-sans mt-16 pt-8 border-t border-now-primary/20" style={{ fontFamily: '"Euclid Circular A", "Helvetica Neue", Helvetica, Arial, sans-serif' }}>
+      {/* Contextual Technical Cross-Links */}
+      <div className="mb-8 p-4 rounded-xl bg-gray-50 border border-gray-200/80 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div>
+          <span className="text-xs font-semibold uppercase tracking-wider text-gray-500 block">Recommended Next Step</span>
+          <p className="text-sm font-medium text-gray-800 mt-0.5">
+            Follow the structured role roadmap or test your knowledge with real-world interview scenarios.
+          </p>
         </div>
-        Previous
-      </a>
-      <a
-        href={nextLesson ? `/learn/${nextLesson.categorySlug}/${nextLesson.slug}` : undefined}
-        aria-disabled={!nextLesson}
-        onClick={event => {
-          if (!nextLesson) {
+        <div className="flex items-center gap-3 shrink-0">
+          <Link
+            to={
+              activeLesson?.categorySlug?.includes('script') || activeLesson?.categorySlug?.includes('develop')
+                ? '/paths/developer-cad'
+                : activeLesson?.categorySlug?.includes('itsm')
+                ? '/paths/it-service-management'
+                : '/paths/system-administrator'
+            }
+            className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white border border-gray-200 hover:border-gray-400 text-gray-700 transition-colors inline-flex items-center gap-1 shadow-2xs"
+          >
+            <span>Role Roadmap</span>
+            <ChevronRight size={14} />
+          </Link>
+          <Link
+            to={
+              activeLesson?.categorySlug?.includes('script') || activeLesson?.categorySlug?.includes('develop')
+                ? '/interview-prep/cad'
+                : activeLesson?.categorySlug?.includes('itsm')
+                ? '/interview-prep/itsm'
+                : '/interview-prep/csa'
+            }
+            className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-now-primary text-white hover:bg-now-primary/90 transition-colors inline-flex items-center gap-1 shadow-2xs"
+          >
+            <span>Interview Prep</span>
+            <ChevronRight size={14} />
+          </Link>
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between">
+        <a
+          href={previousLesson ? `/learn/${previousLesson.categorySlug}/${previousLesson.slug}` : undefined}
+          aria-disabled={!previousLesson}
+          className={`group flex items-center gap-2 text-[15px] font-normal text-[#001E2B] hover:text-now-primary transition-colors ${previousLesson ? "cursor-pointer" : "pointer-events-none opacity-40"}`}
+        >
+          <div className="w-8 h-8 rounded-full bg-now-primary text-white flex items-center justify-center shrink-0 transition-colors group-hover:bg-[#E0484C]">
+            <ChevronLeft className="w-4 h-4 text-white" />
+          </div>
+          Previous
+        </a>
+        <a
+          href={nextLesson ? `/learn/${nextLesson.categorySlug}/${nextLesson.slug}` : undefined}
+          aria-disabled={!nextLesson}
+          onClick={event => {
+            if (!nextLesson) {
+              event.preventDefault();
+              return;
+            }
             event.preventDefault();
-            return;
-          }
-          event.preventDefault();
-          window.location.href = `/learn/${nextLesson.categorySlug}/${nextLesson.slug}`;
-        }}
-        className={`group flex items-center gap-2 text-[15px] font-normal text-[#001E2B] hover:text-now-primary transition-colors ${nextLesson ? "cursor-pointer" : "pointer-events-none opacity-40"}`}
-      >
-        Next
-        <div className="w-8 h-8 rounded-full bg-now-primary text-white flex items-center justify-center shrink-0 transition-colors group-hover:bg-[#E0484C]">
-          <IconNext className="w-4 h-4 text-white" />
-        </div>
-      </a>
+            window.location.href = `/learn/${nextLesson.categorySlug}/${nextLesson.slug}`;
+          }}
+          className={`group flex items-center gap-2 text-[15px] font-normal text-[#001E2B] hover:text-now-primary transition-colors ${nextLesson ? "cursor-pointer" : "pointer-events-none opacity-40"}`}
+        >
+          Next
+          <div className="w-8 h-8 rounded-full bg-now-primary text-white flex items-center justify-center shrink-0 transition-colors group-hover:bg-[#E0484C]">
+            <IconNext className="w-4 h-4 text-white" />
+          </div>
+        </a>
+      </div>
     </div>
   );
 

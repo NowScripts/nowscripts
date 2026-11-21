@@ -16,15 +16,15 @@ function Layout(props: any) { return <svg {...props} viewBox="0 0 24 24" fill="n
     { badge: "MODULE", badgeColor: "bg-blue-100 text-blue-700", icon: Building, iconColor: "text-blue-500", title: "Workplace Service Delivery", desc: "Master WSD, facility management integrations, space planning, and Otto AI.", href: "/learn/wsd-fundamentals/what-is-wsd" },
     { badge: "SKILL", badgeColor: "bg-green-100 text-green-700", icon: Settings, iconColor: "text-orange-500", title: "Flow Designer", desc: "Automate processes and create workflows with Flow Designer.", href: "/learn/csa-service-catalog-automation/ch18-flow-designer" },
     { badge: "SKILL", badgeColor: "bg-green-100 text-green-700", icon: Code, iconColor: "text-yellow-500", title: "Javascript for ServiceNow", desc: "Master the fundamental JavaScript syntax and ServiceNow-specific APIs.", href: "/learn/js-getting-started/lesson-1-getting-started" },
-  { badge: "CERTIFICATION", badgeColor: "bg-purple-100 text-purple-700", icon: FileText, iconColor: "text-purple-500", title: "CSA Preparation", desc: "Prepare for the Certified System Administrator exam with curated content.", href: "/roadmaps/csa-certification" },
-  { badge: "CERTIFICATION", badgeColor: "bg-purple-100 text-purple-700", icon: Award, iconColor: "text-purple-500", title: "CAD Preparation", desc: "Prepare for the Certified Application Developer exam with practical examples.", href: "/roadmaps/cad-certification" },
-  { badge: "PROJECT", badgeColor: "bg-orange-100 text-orange-700", icon: Box, iconColor: "text-orange-500", title: "Real-World Projects", desc: "Build hands-on ServiceNow projects to apply what you learn.", href: "/projects" },
+  { badge: "CERTIFICATION", badgeColor: "bg-purple-100 text-purple-700", icon: FileText, iconColor: "text-purple-500", title: "CSA Preparation", desc: "Prepare for the Certified System Administrator exam with curated content.", href: "/paths/system-administrator" },
+  { badge: "CERTIFICATION", badgeColor: "bg-purple-100 text-purple-700", icon: Award, iconColor: "text-purple-500", title: "CAD Preparation", desc: "Prepare for the Certified Application Developer exam with practical examples.", href: "/paths/developer-cad" },
+  { badge: "PROJECT", badgeColor: "bg-orange-100 text-orange-700", icon: Box, iconColor: "text-orange-500", title: "Real-World Projects", desc: "Build hands-on ServiceNow projects to apply what you learn.", href: "/paths" },
   { badge: "SKILL", badgeColor: "bg-green-100 text-green-700", icon: Cpu, iconColor: "text-indigo-500", title: "Integration", desc: "Master REST APIs, SOAP, and external system integrations.", href: "/learn/web-api-fundamentals/api-integration" },
-  { badge: "AI", badgeColor: "bg-pink-100 text-pink-700", icon: Sparkles, iconColor: "text-pink-500", title: "Predictive Intelligence", desc: "Train machine learning models to auto-route incidents.", href: "#" },
-  { badge: "AI", badgeColor: "bg-pink-100 text-pink-700", icon: Sparkles, iconColor: "text-pink-500", title: "Agentic AI", desc: "Deploy multi-agent workflows across the platform.", href: "#" },
-  { badge: "SKILL", badgeColor: "bg-green-100 text-green-700", icon: Layout, iconColor: "text-blue-500", title: "Service Portal", desc: "Build custom widgets and rich user experiences with AngularJS.", href: "#" },
-  { badge: "SKILL", badgeColor: "bg-green-100 text-green-700", icon: Layout, iconColor: "text-purple-500", title: "App Engine Studio", desc: "Build scalable applications with low-code tools.", href: "#" },
-  { badge: "AI", badgeColor: "bg-pink-100 text-pink-700", icon: Sparkles, iconColor: "text-pink-500", title: "ServiceNow AI", desc: "Leverage Now Assist and GenAI capabilities.", href: "/learn/ai-essentials" }
+  { badge: "AI", badgeColor: "bg-pink-100 text-pink-700", icon: Sparkles, iconColor: "text-pink-500", title: "Predictive Intelligence", desc: "Train machine learning models to auto-route incidents.", href: "/paths/predictive-intelligence" },
+  { badge: "AI", badgeColor: "bg-pink-100 text-pink-700", icon: Sparkles, iconColor: "text-pink-500", title: "Agentic AI", desc: "Deploy multi-agent workflows across the platform.", href: "/paths/now-assist-ai-agent" },
+  { badge: "SKILL", badgeColor: "bg-green-100 text-green-700", icon: Layout, iconColor: "text-blue-500", title: "Service Portal", desc: "Build custom widgets and rich user experiences with AngularJS.", href: "/learn/employee-center-and-self-service/employee-center-overview" },
+  { badge: "SKILL", badgeColor: "bg-green-100 text-green-700", icon: Layout, iconColor: "text-purple-500", title: "App Engine Studio", desc: "Build scalable applications with low-code tools.", href: "/learn/aes-intro/introduction" },
+  { badge: "AI", badgeColor: "bg-pink-100 text-pink-700", icon: Sparkles, iconColor: "text-pink-500", title: "ServiceNow AI", desc: "Leverage Now Assist and GenAI capabilities.", href: "/paths/now-assist-ai-agent" }
 ];
 
 export function LearnHero() {
@@ -177,10 +177,10 @@ export function PopularTrainingCards({ searchQuery = "" }: { searchQuery?: strin
 }
 
 const certs = [
-  { badge: "CERTS", title: "ServiceNow Certified System Administrator" },
-  { badge: "CERTS", title: "ServiceNow Certified Application Developer" },
-  { badge: "CERTS", title: "Certified Data Foundations (CIS-DF)" },
-  { badge: "CERTS", title: "Certified Implementation Specialist (ITSM)" }
+  { badge: "CERTS", title: "ServiceNow Certified System Administrator", url: "/paths/system-administrator" },
+  { badge: "CERTS", title: "ServiceNow Certified Application Developer", url: "/paths/developer-cad" },
+  { badge: "CERTS", title: "Certified Data Foundations (CIS-DF)", url: "/paths/itom-data-foundations" },
+  { badge: "CERTS", title: "Certified Implementation Specialist (ITSM)", url: "/paths/it-service-management" }
 ];
 
   function CertificateIcon({ className = "" }: { className?: string }) {
@@ -212,7 +212,7 @@ const certs = [
           
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {certs.map((cert, i) => (
-              <Link key={i} to="#" className="bg-white dark:bg-[#171717] rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-[#303030] flex flex-col hover:shadow-md hover:border-gray-300 dark:hover:border-[#737373] transition-all group">
+              <Link key={i} to={cert.url} className="bg-white dark:bg-[#171717] rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-[#303030] flex flex-col hover:shadow-md hover:border-gray-300 dark:hover:border-[#737373] transition-all group">
                 <div className="mb-4">
                   <span className="text-[10px] font-bold px-2 py-1 rounded tracking-widest uppercase bg-[#e0f2fe] dark:bg-sky-950/40 text-[#0369a1] dark:text-sky-300">
                     {cert.badge}
@@ -340,9 +340,9 @@ export function SkillsProgram() {
         </div>
         
         <div className="mt-20 text-center">
-          <button className="px-10 py-3.5 bg-gray-900 hover:bg-gray-800 dark:bg-[#F5F5F5] dark:hover:bg-[#E5E5E5] text-white dark:text-[#090909] font-bold rounded-md shadow-md text-[15px] transition-colors">
-            View Skills
-          </button>
+          <Link to="/paths" className="inline-block px-10 py-3.5 bg-gray-900 hover:bg-gray-800 dark:bg-[#F5F5F5] dark:hover:bg-[#E5E5E5] text-white dark:text-[#090909] font-bold rounded-md shadow-md text-[15px] transition-colors">
+            View All Learning Paths
+          </Link>
         </div>
       </div>
     </div>

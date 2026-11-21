@@ -298,6 +298,43 @@ export default function RoadmapDashboard() {
           </div>
         </div>
 
+        {/* ── Complete 44-Path Crawlable Topic Directory ── */}
+        <section className="mt-16 bg-white dark:bg-[#121212] rounded-lg border border-gray-200 dark:border-[#303030] p-6 sm:p-8 shadow-sm" aria-labelledby="paths-directory-heading">
+          <div className="mb-6">
+            <h3 id="paths-directory-heading" className="text-lg font-bold text-gray-900 dark:text-[#F5F5F5] tracking-tight">
+              Complete ServiceNow Learning Paths Index (44 Roadmaps)
+            </h3>
+            <p className="text-xs text-gray-500 dark:text-[#A3A3A3] mt-1">
+              Browse the complete official curriculum directory by specialization.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 text-xs">
+            {['Core Role-Based', 'Artificial Intelligence', 'Implementer Paths', 'Bridging the Gap'].map((cat) => {
+              const catRoadmaps = roadmaps.filter(r => r.category === cat);
+              return (
+                <div key={cat} className="space-y-3">
+                  <h4 className="font-semibold text-gray-900 dark:text-white uppercase tracking-wider text-[11px] pb-1 border-b border-gray-100 dark:border-[#262626]">
+                    {cat} ({catRoadmaps.length})
+                  </h4>
+                  <ul className="space-y-2">
+                    {catRoadmaps.map((r) => (
+                      <li key={r.id}>
+                        <Link
+                          to={`/paths/${r.slug}`}
+                          className="text-gray-600 dark:text-[#A3A3A3] hover:text-now-primary dark:hover:text-white transition-colors block leading-snug"
+                        >
+                          {r.title}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
       </div>
 
       <FloatingAIBotButton />

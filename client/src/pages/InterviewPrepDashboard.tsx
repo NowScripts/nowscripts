@@ -408,6 +408,53 @@ export default function InterviewPrepDashboard() {
              <div className="border-b pb-3"></div>
            </div>
 
+            {/* Contextual Learning Path & Certification Cross-Links */}
+            {activeCategory?.id !== "references" && (
+              <div className="p-4 rounded-xl bg-gray-50 border border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-now-primary/10 text-now-primary flex items-center justify-center shrink-0">
+                    <Target className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-gray-500">Structured Study Recommendation</h4>
+                    <p className="text-xs text-gray-700 mt-0.5">
+                      {activeCategory?.id?.includes("csa") || activeCategory?.title?.toLowerCase().includes("admin")
+                        ? "Master the fundamentals first with the official System Administrator learning path."
+                        : activeCategory?.id?.includes("cad") || activeCategory?.title?.toLowerCase().includes("develop")
+                        ? "Follow the complete Application Developer roadmap covering Glide APIs and scripting."
+                        : activeCategory?.id?.includes("itsm")
+                        ? "Explore the end-to-end IT Service Management implementation curriculum."
+                        : "Review complete role roadmaps, blueprint requirements, and verified community experiences."}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <Link
+                    to={
+                      activeCategory?.id?.includes("csa") || activeCategory?.title?.toLowerCase().includes("admin")
+                        ? "/paths/system-administrator"
+                        : activeCategory?.id?.includes("cad") || activeCategory?.title?.toLowerCase().includes("develop")
+                        ? "/paths/developer-cad"
+                        : activeCategory?.id?.includes("itsm")
+                        ? "/paths/it-service-management"
+                        : "/paths"
+                    }
+                    className="px-3 py-1.5 rounded-lg bg-white border border-gray-200 hover:border-gray-400 text-gray-800 text-xs font-semibold inline-flex items-center gap-1 transition-colors"
+                  >
+                    <span>View Roadmap</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                  <Link
+                    to="/interviews"
+                    className="px-3 py-1.5 rounded-lg bg-now-primary text-white hover:bg-now-primary/90 text-xs font-semibold inline-flex items-center gap-1 transition-colors"
+                  >
+                    <span>Interview Experiences</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              </div>
+            )}
+
             {activeCategory?.id === "references" ? (
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse border border-gray-200 bg-white shadow-sm rounded-lg overflow-hidden">
