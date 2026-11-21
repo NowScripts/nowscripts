@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "build:render": "vite build && npm run sitemap",
+    "build:render": "node --max-old-space-size=4096 node_modules/vite/bin/vite.js build && npm run sitemap",
     "postbuild": "npm run sitemap",
     "preview": "vite preview",
     "test": "vitest run",

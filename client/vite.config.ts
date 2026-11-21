@@ -10,6 +10,7 @@ export default defineConfig({
   build: {
     target: 'es2020',
     chunkSizeWarningLimit: 2500,
+    reportCompressedSize: false,
     rollupOptions: {
       output: {
         manualChunks: {

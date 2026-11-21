@@ -4,6 +4,9 @@ services:
     runtime: static
     buildCommand: cd client && npm install --legacy-peer-deps && npm run build:render
     staticPublishPath: ./client/dist
+    envVars:
+      - key: NODE_OPTIONS
+        value: "--max-old-space-size=4096"
     pullRequestPreviewsEnabled: false
     routes:
       - type: rewrite

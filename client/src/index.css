@@ -430,7 +430,7 @@ body {
 .editorial-blog-content .text-gray-900,
 .editorial-blog-content .text-gray-800,
 .editorial-blog-content .text-gray-700,
-.editorial-blog-content .text-[#111827] {
+.editorial-blog-content .text-\[\#111827\] {
   color: #111827 !important;
 }
 
