@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Mail, Users, ArrowRight, ShieldCheck, CheckCircle2, RefreshCw, FileText } from 'lucide-react';
+import { ShieldCheck, CheckCircle2, RefreshCw, FileText } from 'lucide-react';
 import LandingNavbar from '../components/LandingNavbar';
 import { FooterV2 } from '../components/landing/FooterV2';
 import { SEO } from '../components/SEO';
@@ -124,7 +124,7 @@ export default function AboutUs() {
     <div className="bg-white dark:bg-gray-900 min-h-screen text-gray-800 dark:text-gray-100 font-sans antialiased flex flex-col selection:bg-sky-200 dark:selection:bg-sky-400 selection:text-slate-900 dark:selection:text-slate-950">
       <SEO 
         title="About NowScripts | High Quality ServiceNow Education & Community"
-        description="Learn about NowScripts, our open source mission, hands-on learning methodology, and the team empowering ServiceNow professionals worldwide."
+        description="Learn about NowScripts, our open source mission, hands-on learning methodology, and educational platform empowering ServiceNow professionals worldwide."
         canonicalUrl="https://www.nowscripts.in/about"
         schema={[
           breadcrumbSchema,
@@ -336,132 +336,7 @@ export default function AboutUs() {
           </div>
         </section>
 
-        {/* ── 4. TEAM SECTION ── */}
-        <section className="py-16 sm:py-20 px-6 max-w-6xl mx-auto">
-          <div className="text-center mb-12">
-            <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white tracking-tight mb-3">
-              Maintainers &amp; Team
-            </h2>
-            <p className="text-gray-500 dark:text-gray-400 text-base max-w-xl mx-auto">
-              Built and curated by dedicated engineers passionate about making enterprise ServiceNow skills accessible to everyone.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 text-center">
-            
-            {/* Kanam Ramu */}
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-100 dark:border-gray-700 shadow-xs flex flex-col items-center">
-              <img
-                src="/images/founder.png"
-                alt="Kanam Ramu - Founder"
-                className="w-28 h-28 rounded-full object-cover shadow-xs border-2 border-amber-400/30 mb-4"
-                onError={(e) => {
-                  (e.target as HTMLElement).style.display = 'none';
-                }}
-              />
-              <h3 className="font-bold text-lg text-gray-900 dark:text-white">
-                Kanam Ramu
-              </h3>
-              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                Founder &amp; Architect
-              </p>
-              <div className="flex items-center gap-2 mt-4">
-                <a
-                  href="https://www.linkedin.com/in/kanamramu581/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-7 h-7 rounded-full bg-[#0A66C2] text-white flex items-center justify-center text-xs font-bold hover:opacity-90 transition-opacity"
-                  title="Connect on LinkedIn"
-                >
-                  in
-                </a>
-                <a
-                  href="mailto:kanamram@gmail.com"
-                  className="w-7 h-7 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-200 flex items-center justify-center hover:bg-gray-200 transition-colors"
-                  title="Send Email"
-                >
-                  <Mail className="w-3.5 h-3.5" />
-                </a>
-              </div>
-            </div>
-
-            {/* Balu Nagulapalli */}
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-100 dark:border-gray-700 shadow-xs flex flex-col items-center">
-              <img
-                src="/images/balu-nagulapalli.jpg"
-                alt="Balu Nagulapalli - Operations"
-                className="w-28 h-28 rounded-full object-cover shadow-xs border-2 border-amber-400/30 mb-4"
-                onError={(e) => {
-                  (e.target as HTMLElement).style.display = 'none';
-                }}
-              />
-              <h3 className="font-bold text-lg text-gray-900 dark:text-white">
-                Balu Nagulapalli
-              </h3>
-              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                Operations &amp; Community
-              </p>
-              <div className="flex items-center gap-2 mt-4">
-                <a
-                  href="https://www.linkedin.com/in/balu-nagulapalli/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-7 h-7 rounded-full bg-[#0A66C2] text-white flex items-center justify-center text-xs font-bold hover:opacity-90 transition-opacity"
-                  title="Connect on LinkedIn"
-                >
-                  in
-                </a>
-                <a
-                  href="mailto:balunagulapalli22@gmail.com"
-                  className="w-7 h-7 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-200 flex items-center justify-center hover:bg-gray-200 transition-colors"
-                  title="Send Email"
-                >
-                  <Mail className="w-3.5 h-3.5" />
-                </a>
-              </div>
-            </div>
-
-            {/* Community Maintainer 1 */}
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-100 dark:border-gray-700 shadow-xs flex flex-col items-center">
-              <div className="w-28 h-28 rounded-full bg-amber-50 dark:bg-amber-950/30 border-2 border-dashed border-amber-200 dark:border-amber-800/40 flex flex-col items-center justify-center text-amber-600 dark:text-amber-400 mb-4">
-                <Users className="w-8 h-8" />
-              </div>
-              <h3 className="font-bold text-lg text-gray-900 dark:text-white">
-                Curriculum Maintainers
-              </h3>
-              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                Content &amp; Code Review
-              </p>
-              <span className="inline-block mt-4 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300">
-                Open Source
-              </span>
-            </div>
-
-            {/* Community Contributors */}
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-100 dark:border-gray-700 shadow-xs flex flex-col items-center">
-              <div className="w-28 h-28 rounded-full bg-teal-50 dark:bg-teal-950/30 border-2 border-dashed border-teal-200 dark:border-teal-800/40 flex flex-col items-center justify-center text-teal-600 dark:text-teal-400 mb-4">
-                <GithubIcon className="w-8 h-8" />
-              </div>
-              <h3 className="font-bold text-lg text-gray-900 dark:text-white">
-                Global Contributors
-              </h3>
-              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                10+ Contributors &amp; Growing
-              </p>
-              <a 
-                href="https://github.com/NowScripts" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="inline-flex items-center gap-1 mt-4 text-[12px] font-semibold text-teal-700 dark:text-teal-300 hover:underline"
-              >
-                Join the team <ArrowRight className="w-3.5 h-3.5" />
-              </a>
-            </div>
-
-          </div>
-        </section>
-
-        {/* ── 4.5. EDITORIAL PRINCIPLES & COMMUNITY STANDARDS ── */}
+        {/* ── 4. EDITORIAL PRINCIPLES & COMMUNITY STANDARDS ── */}
         <section id="editorial-policy" className="py-16 sm:py-20 px-6 max-w-6xl mx-auto border-t border-gray-200/60 dark:border-gray-800">
           <div className="text-center mb-12">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 text-xs font-semibold mb-3 border border-emerald-200 dark:border-emerald-800/60">

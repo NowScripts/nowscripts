@@ -69,7 +69,6 @@ export function FooterV2() {
             <ul className="space-y-4 text-gray-600 dark:text-[#A3A3A3] text-sm font-medium">
               <li><Link to="/learn" className="hover:text-gray-900 dark:hover:text-[#F5F5F5] transition-colors flex items-center gap-2 group">Learn <ArrowRight className="w-3 h-3 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-gray-900 dark:text-[#F5F5F5]" /></Link></li>
               <li><Link to="/paths" className="hover:text-gray-900 dark:hover:text-[#F5F5F5] transition-colors flex items-center gap-2 group">All Paths <ArrowRight className="w-3 h-3 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-gray-900 dark:text-[#F5F5F5]" /></Link></li>
-              <li><Link to="/certifications" className="hover:text-gray-900 dark:hover:text-[#F5F5F5] transition-colors flex items-center gap-2 group">Certifications <ArrowRight className="w-3 h-3 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-gray-900 dark:text-[#F5F5F5]" /></Link></li>
             </ul>
           </div>
           

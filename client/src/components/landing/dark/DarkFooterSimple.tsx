@@ -6,7 +6,6 @@ const FOOTER_LINKS = [
   { label: 'Learning Paths', to: '/paths' },
   { label: 'Documentation', to: '/learn' },
   { label: 'Interview Prep', to: '/interview-prep' },
-  { label: 'Certifications', to: '/certifications' },
   { label: 'Community', to: '/community' },
   { label: 'Blog', to: '/blogs' },
   { label: 'About', to: '/about' },
