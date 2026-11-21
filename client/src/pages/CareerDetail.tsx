@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { DarkFooterSimple } from '../components/landing/dark/DarkFooterSimple';
 import { ChevronLeft } from 'lucide-react';
+import { SEO } from '../components/SEO';
 
 export default function CareerDetail() {
   const { id } = useParams();
@@ -14,6 +15,11 @@ export default function CareerDetail() {
   if (id === 'servicenow-sme') {
     return (
       <div className="min-h-screen bg-[#F7F9FC] font-sans text-[#333333] flex flex-col justify-between">
+        <SEO 
+          title="Role Currently Unavailable | Careers | NowScripts"
+          description="The ServiceNow Subject Matter Expert position is currently being updated and is not accepting applications right now."
+          noindex={true}
+        />
         <div className="max-w-md mx-auto px-6 pt-36 md:pt-44 pb-20 text-center">
           <div className="bg-white p-8 rounded-2xl border border-gray-100 shadow-[0_4px_20px_rgba(0,0,0,0.03)]">
             <h1 className="text-2xl font-bold text-[#0B2538] mb-2">Role Currently Unavailable</h1>
@@ -34,8 +40,15 @@ export default function CareerDetail() {
     );
   }
 
+  const roleTitle = id ? id.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : "Career Opening";
+
   return (
     <div className="min-h-screen bg-white font-sans text-[#333333]">
+      <SEO 
+        title={`${roleTitle} | Careers | NowScripts`}
+        description={`Join NowScripts as a ${roleTitle}. Help us build the ultimate learning platform and developer roadmap for the ServiceNow ecosystem.`}
+        canonicalUrl={`https://www.nowscripts.in/careers/${id}`}
+      />
       {/* Intro Section */}
       <div className="max-w-4xl mx-auto px-6 pt-32 md:pt-40 pb-12 md:pb-16 text-center border-b border-gray-100">
         <div className="flex justify-center mb-6">

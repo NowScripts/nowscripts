@@ -5,6 +5,8 @@ import axios from "axios";
 import { Search, Filter, Calendar, ExternalLink, Sparkles, BookOpen, Settings, Users, Flame, ChevronLeft, ChevronRight, Briefcase } from "lucide-react";
 import { useAppContext } from "../App";
 import { url } from "../baseUrl";
+import { SEO } from "../components/SEO";
+import { createBreadcrumbSchema } from '../utils/schemaHelper';
 
 interface Article {
   _id: string;
@@ -104,6 +106,17 @@ export default function Newsletter() {
 
   return (
     <div className="min-h-screen bg-white text-[#111928] pt-24 pb-20 relative overflow-hidden font-sans">
+      <SEO 
+        title="ServiceNow Pulse Newsletter | Platform Releases & Ecosystem Updates | NowScripts"
+        description="Your daily digest of ServiceNow ecosystem updates, platform releases, certifications, and technical community highlights."
+        canonicalUrl="https://www.nowscripts.in/newsletter"
+        schema={[
+          createBreadcrumbSchema([
+            { name: "Home", url: "/" },
+            { name: "Newsletter", url: "/newsletter" }
+          ])
+        ]}
+      />
       
       <div className="max-w-[1400px] mx-auto px-6 lg:px-8 relative z-10">
         

@@ -1,55 +1,93 @@
+---
+title: "Business Rules in ServiceNow: Execution Order, Timing & Best Practices"
+description: "Master ServiceNow Business Rules (Before, After, Async, Display), current execution lifecycle, g_scratchpad, and recursion prevention on Washington DC and Xanadu."
+difficulty: "Intermediate"
+order: 1
+tags: ["ServiceNow Development", "Business Rules", "Server-Side", "CAD Exam", "Automation"]
+author: "NowScripts Technical Team"
+lastUpdated: "2026-11-20"
+verifiedRelease: "Washington DC / Xanadu"
+---
+
 # Business Rules in ServiceNow
 
-A **Business Rule** is a server-side JavaScript logic engine that runs automatically when records are displayed, queried, inserted, updated, or deleted. In the ServiceNow platform architecture, Business Rules enforce critical database constraints, orchestrate automated workflows, maintain data integrity, and manage data interchange across related tables. Unlike client scripts, which execute in the user's browser, Business Rules execute entirely on the ServiceNow application tier, ensuring that business logic is enforced regardless of whether a record is modified through the web interface, a mobile app, an Import Set, or an incoming REST API.
+A **Business Rule** is a server-side JavaScript logic engine that executes automatically whenever records are displayed, queried, inserted, updated, or deleted. In the ServiceNow platform architecture, Business Rules enforce database integrity, orchestrate automated workflows, maintain cross-table relational consistency, and manage data interchange. 
+
+Unlike Client Scripts, which execute in the user's browser, Business Rules run entirely on the ServiceNow application tier. This guarantees that business logic is strictly enforced regardless of whether a record is modified through the web interface (Next Experience Workspace or Core UI), a mobile application, an Import Set transform map, or an incoming REST/SOAP API call.
 
 ---
 
-## The Business Rule Lifecycle and Timing
+## 1. Prerequisites & Access Roles
+- **Roles Required:** `admin` or `business_rule_admin` (in global scope), or delegated application developer in a custom application scope.
+- **Execution Environment:** Server-side JavaScript runtime (Rhino engine / ECMAScript 2021 in modern releases).
+- **Core Principle:** Always leverage the visual **Condition Builder** before writing script logic; condition checks are evaluated by the platform's C++ core before invoking the JavaScript virtual machine.
 
-Every Business Rule is configured with a specific execution timing (**When to run**) relative to the underlying database transaction:
+---
 
-1. **Before**: Executes synchronously *before* the database operation is committed. Ideal for data validation, field calculations, and transaction cancellation.
-2. **After**: Executes synchronously *after* the database commit. Ideal for cascading updates to related records, auditing, and generating events.
-3. **Async**: Executes asynchronously in a background scheduler queue (`sys_trigger`) after the transaction completes. Used for heavy processing, external integrations, and decoupled rollups.
-4. **Display**: Executes on the server *before* a form is rendered to the client. Used primarily to seed `g_scratchpad` with server data for client-side consumption.
+## 2. Business Rule Lifecycle & Execution Timing
 
-In addition to timing, Business Rules specify the trigger database operations: **Insert**, **Update**, **Delete**, or **Query**.
+Every Business Rule is configured with a specific timing (**When to run**) relative to the underlying database transaction:
+
+| Timing | Database Transaction Context | Primary Use Cases | Availability of `previous` |
+| :--- | :--- | :--- | :--- |
+| **Before** | Executes *before* the database write is committed. | Data validation, calculated fields, setting default values, transaction aborts (`setAbortAction`). | Available (on update) |
+| **After** | Executes *after* the database write is committed. | Cascading updates to related records, generating system events (`gs.eventQueue`), audit logging. | Available |
+| **Async** | Executes asynchronously in the scheduler queue (`sys_trigger`) after the client transaction completes. | Third-party REST calls, heavy data rollups, calculations where the end user should not wait. | `null` |
+| **Display** | Executes on the server *before* a form is sent to the client browser. | Populating `g_scratchpad` with server data for client-side consumption without extra network round trips. | `null` |
+
+---
+
+## 3. Production Implementation Example
 
 ```javascript
-// Production-grade Business Rule template for data validation
+// Production-Grade Before Update Business Rule
 (function executeRule(current, previous /*null when async*/) {
 
-    // Validate that critical incidents have an assigned group
-    if (current.getValue('priority') == '1' && current.assignment_group.nil()) {
-        gs.addErrorMessage('Critical (P1) incidents must be assigned to an Assignment Group before saving.');
+    // 1. Guard Clause: Enforce required Assignment Group for P1 Incidents
+    if (current.getValue('priority') === '1' && current.assignment_group.nil()) {
+        gs.addErrorMessage('Critical (Priority 1) incidents must have an Assignment Group defined before saving.');
         
-        // Halt database commit and retain form state
+        // Safely halt the database write and retain user form entries
         current.setAbortAction(true);
         return;
     }
 
-    // Server-side audit note logging
-    gs.info('Business Rule validated record: ' + current.getValue('number'));
+    // 2. Automated Calculations: Auto-populate initial response time if empty
+    if (current.getValue('state') === '2' && !current.getValue('u_initial_response_at')) {
+        current.setValue('u_initial_response_at', new GlideDateTime().getValue());
+    }
 
 })(current, previous);
 ```
 
----
-
-## Platform Scope and Core Context Objects
-
-When a Business Rule executes, ServiceNow automatically injects several global context objects into the runtime scope:
-
-- **`current`**: A `GlideRecord` representing the record undergoing the database operation.
-- **`previous`**: A read-only `GlideRecord` representing the record's values *before* the current transaction. Note: `previous` is `null` for `async` Business Rules and during `insert` operations.
-- **`gs`**: The `GlideSystem` API providing user session details, logging functions, date calculations, and system properties.
-- **`g_scratchpad`**: A JavaScript object available exclusively during `display` rules to ferry server data directly to client scripts without additional network overhead.
+### Script Execution Analysis:
+- `current.setAbortAction(true)`: Cancels the SQL `INSERT` or `UPDATE` operation, leaving the database unmodified and rolling back the immediate transaction.
+- `current.setValue(...)` in a **Before** rule: Directly modifies the record buffer that is about to be saved. **Never call `current.update()` in a Before rule**, because values written to `current` are saved automatically.
 
 ---
 
-## Best Practices & CAD Exam Essentials
+## 4. Platform Context Objects
 
-- **Leverage the Condition Builder**: Always define execution criteria in the UI **Filter Conditions** rather than checking `if` statements inside the script body. The platform evaluates condition builder clauses in C++ before spinning up the JavaScript engine, saving significant CPU cycles.
-- **Understand Order of Execution**: Business Rules run in ascending order of their **Order** field (e.g., 100 runs before 200). Validation rules should run early (Order 50–100), while cascading updates run later (Order 200–500).
-- **Aborting Transactions**: Use `current.setAbortAction(true)` to halt database writes safely. Always pair this with `gs.addErrorMessage()` to notify fulfillers why the action was rejected.
-- **The Infinite Loop Anti-Pattern**: Never call `current.update()` within a `before` or `after` Business Rule. In `before` rules, values save automatically; in `after` rules, `current.update()` triggers the rule recursively, risking stack overflow and instance instability.
+When a Business Rule runs, ServiceNow injects several global objects into scope:
+- **`current`**: A `GlideRecord` representing the record undergoing the transaction.
+- **`previous`**: A read-only snapshot of the record *before* the user's modifications.
+- **`gs`**: The `GlideSystem` API for user sessions, system dates, logs, and properties.
+- **`g_scratchpad`**: Available exclusively during **Display** rules to transfer server-side data directly to client-side scripts.
+
+---
+
+## 5. Common Pitfalls & Troubleshooting
+
+| Anti-Pattern | Root Cause | Best Practice Solution |
+| :--- | :--- | :--- |
+| **Recursive Infinite Loop** | Calling `current.update()` within a `before` or `after` Business Rule. | In `before` rules, remove `current.update()` (values commit automatically). In `after` rules, only update related records, never `current`. |
+| **Performance Drag on Forms** | Running heavy queries or REST calls in synchronous `before` or `after` rules. | Shift non-blocking logic to **Async Business Rules** or **Flow Designer** asynchronous flows. |
+| **Silent Failures** | Misconfigured Condition Builder logic evaluating to false. | Enable `System Diagnostics > Session Debug > Debug Business Rules` to inspect rule evaluation step-by-step. |
+| **Order Collision** | Multiple Business Rules running on the same table with identical `Order` values (e.g. 100). | Space order values by increments of 100 (e.g. 100 for validation, 200 for calculation, 300 for logging). |
+
+---
+
+## 6. Official Documentation & References
+- [ServiceNow Product Documentation: Business Rules](https://docs.servicenow.com)
+- [ServiceNow Developer Portal: Server-Side APIs](https://developer.servicenow.com)
+- [ServiceNow Community: Best Practices for Business Rules](https://www.servicenow.com/community)

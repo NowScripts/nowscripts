@@ -3,16 +3,39 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { SEO } from '../../components/SEO';
 import { DarkFooterSimple } from '../../components/landing/dark/DarkFooterSimple';
+import { createBreadcrumbSchema, createBlogPostingSchema } from '../../utils/schemaHelper';
 
 export default function LawFirmsOndaroPost() {
   const [subscribed, setSubscribed] = useState(false);
+
+  const postUrl = "https://www.nowscripts.in/blogs/why-law-firms-choose-servicenow-partner";
+  const postDescription = "Discover why top global and mid-sized law firms choose NowScripts to modernize practice management, workplace delivery, IT asset management, and governed AI on ServiceNow.";
+
+  const breadcrumbSchema = createBreadcrumbSchema([
+    { name: "Home", url: "https://www.nowscripts.in/" },
+    { name: "Blog", url: "https://www.nowscripts.in/blogs" },
+    { name: "Why Law Firms Choose NowScripts", url: postUrl }
+  ]);
+
+  const blogPostingSchema = createBlogPostingSchema({
+    headline: "Why Law Firms Choose NowScripts as Their ServiceNow Partner",
+    description: postDescription,
+    url: postUrl,
+    imageUrl: "https://www.nowscripts.in/images/ondaro/hero_artboard.webp",
+    datePublished: "2026-11-14T08:00:00+00:00",
+    dateModified: "2026-11-19T06:00:00+00:00",
+    authorName: "NowScripts Legal Enterprise Practice"
+  });
 
   return (
     <div className="bg-white min-h-screen text-[#010B19] font-sans antialiased selection:bg-sky-200 selection:text-slate-900 dark:selection:bg-sky-400 dark:selection:text-slate-950">
       <SEO 
         title="Why Law Firms Choose NowScripts as Their ServiceNow Partner | NowScripts Blog"
-        description="Discover why top global and mid-sized law firms choose NowScripts to modernize practice management, workplace delivery, IT asset management, and governed AI on ServiceNow."
-        canonicalUrl="https://www.nowscripts.in/blogs/why-law-firms-choose-servicenow-partner"
+        description={postDescription}
+        canonicalUrl={postUrl}
+        ogImage="https://www.nowscripts.in/images/ondaro/hero_artboard.webp"
+        type="article"
+        schema={[breadcrumbSchema, blogPostingSchema]}
       />
 
       {/* =========================================================================
@@ -462,6 +485,45 @@ export default function LawFirmsOndaroPost() {
                 <span>Get In Touch</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
+            </div>
+
+            {/* Related Learning Paths Card */}
+            <div className="bg-white rounded-[10px] p-6 shadow-xs border border-gray-200">
+              <h4 className="text-base font-bold text-[#010B19] mb-3">
+                Related Learning Paths
+              </h4>
+              <p className="text-xs text-gray-600 mb-4 leading-relaxed">
+                Explore the official ServiceNow architecture roadmaps powering enterprise legal operations:
+              </p>
+              <ul className="space-y-3 text-xs">
+                <li>
+                  <Link 
+                    to="/paths/legal-contract-operations"
+                    className="font-semibold text-sky-700 hover:text-sky-900 hover:underline block"
+                  >
+                    Legal & Contract Operations Path &rarr;
+                  </Link>
+                  <span className="text-gray-500 text-[11px]">Workflow automation & matter management</span>
+                </li>
+                <li>
+                  <Link 
+                    to="/paths/now-assist-ai-agent"
+                    className="font-semibold text-sky-700 hover:text-sky-900 hover:underline block"
+                  >
+                    Now Assist & Agentic AI Path &rarr;
+                  </Link>
+                  <span className="text-gray-500 text-[11px]">Generative AI for case summarization</span>
+                </li>
+                <li>
+                  <Link 
+                    to="/paths/system-administrator"
+                    className="font-semibold text-sky-700 hover:text-sky-900 hover:underline block"
+                  >
+                    System Administrator Foundation &rarr;
+                  </Link>
+                  <span className="text-gray-500 text-[11px]">Baseline platform configuration</span>
+                </li>
+              </ul>
             </div>
 
           </aside>

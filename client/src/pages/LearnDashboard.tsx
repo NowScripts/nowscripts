@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { MarkdownRenderer } from "../components/markdown/MarkdownRenderer";
-import { allTrackData, TrackData, LessonData, Subtopic, generateSlug } from "../utils/markdownParser";
+import { allTrackData, TrackData, LessonData, Subtopic, generateSlug, loadLessonMarkdown } from "../utils/markdownParser";
 import { TrackItemType } from "../data/sharedModules";
 import { useAuth } from "../contexts/Auth";
 import { useAuthModal } from "../contexts/AuthModalContext";
@@ -16,6 +16,8 @@ import { CertificationPath } from "../components/learn/CertificationPath";
 import { PracticeViewer } from "../components/learn/PracticeViewer";
 import FloatingAIBotButton from "../components/FloatingAIBotButton";
 import { BrandLogo } from "../components/BrandLogo";
+import { SEO } from "../components/SEO";
+import { createBreadcrumbSchema, createLearningResourceSchema } from "../utils/schemaHelper";
 import { httpRequest } from "../interceptor/axiosInterceptor";
 import { url } from "../baseUrl";
 
@@ -549,35 +551,75 @@ export default function LearnDashboard() {
   };
 
   const renderBottomNav = () => (
-    <div className="relative z-[60] flex items-center justify-between font-sans mt-16 pt-8 border-t border-now-primary/20" style={{ fontFamily: '"Euclid Circular A", "Helvetica Neue", Helvetica, Arial, sans-serif' }}>
-      <a
-        href={previousLesson ? `/learn/${previousLesson.categorySlug}/${previousLesson.slug}` : undefined}
-        aria-disabled={!previousLesson}
-        className={`group flex items-center gap-2 text-[15px] font-normal text-[#001E2B] hover:text-now-primary transition-colors ${previousLesson ? "cursor-pointer" : "pointer-events-none opacity-40"}`}
-      >
-        <div className="w-8 h-8 rounded-full bg-now-primary text-white flex items-center justify-center shrink-0 transition-colors group-hover:bg-[#E0484C]">
-          <ChevronLeft className="w-4 h-4 text-white" />
+    <div className="relative z-[60] font-sans mt-16 pt-8 border-t border-now-primary/20" style={{ fontFamily: '"Euclid Circular A", "Helvetica Neue", Helvetica, Arial, sans-serif' }}>
+      {/* Contextual Technical Cross-Links */}
+      <div className="mb-8 p-4 rounded-xl bg-gray-50 border border-gray-200/80 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div>
+          <span className="text-xs font-semibold uppercase tracking-wider text-gray-500 block">Recommended Next Step</span>
+          <p className="text-sm font-medium text-gray-800 mt-0.5">
+            Follow the structured role roadmap or test your knowledge with real-world interview scenarios.
+          </p>
         </div>
-        Previous
-      </a>
-      <a
-        href={nextLesson ? `/learn/${nextLesson.categorySlug}/${nextLesson.slug}` : undefined}
-        aria-disabled={!nextLesson}
-        onClick={event => {
-          if (!nextLesson) {
+        <div className="flex items-center gap-3 shrink-0">
+          <Link
+            to={
+              activeLesson?.categorySlug?.includes('script') || activeLesson?.categorySlug?.includes('develop')
+                ? '/paths/developer-cad'
+                : activeLesson?.categorySlug?.includes('itsm')
+                ? '/paths/it-service-management'
+                : '/paths/system-administrator'
+            }
+            className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white border border-gray-200 hover:border-gray-400 text-gray-700 transition-colors inline-flex items-center gap-1 shadow-2xs"
+          >
+            <span>Role Roadmap</span>
+            <ChevronRight size={14} />
+          </Link>
+          <Link
+            to={
+              activeLesson?.categorySlug?.includes('script') || activeLesson?.categorySlug?.includes('develop')
+                ? '/interview-prep/cad'
+                : activeLesson?.categorySlug?.includes('itsm')
+                ? '/interview-prep/itsm'
+                : '/interview-prep/csa'
+            }
+            className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-now-primary text-white hover:bg-now-primary/90 transition-colors inline-flex items-center gap-1 shadow-2xs"
+          >
+            <span>Interview Prep</span>
+            <ChevronRight size={14} />
+          </Link>
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between">
+        <a
+          href={previousLesson ? `/learn/${previousLesson.categorySlug}/${previousLesson.slug}` : undefined}
+          aria-disabled={!previousLesson}
+          className={`group flex items-center gap-2 text-[15px] font-normal text-[#001E2B] hover:text-now-primary transition-colors ${previousLesson ? "cursor-pointer" : "pointer-events-none opacity-40"}`}
+        >
+          <div className="w-8 h-8 rounded-full bg-now-primary text-white flex items-center justify-center shrink-0 transition-colors group-hover:bg-[#E0484C]">
+            <ChevronLeft className="w-4 h-4 text-white" />
+          </div>
+          Previous
+        </a>
+        <a
+          href={nextLesson ? `/learn/${nextLesson.categorySlug}/${nextLesson.slug}` : undefined}
+          aria-disabled={!nextLesson}
+          onClick={event => {
+            if (!nextLesson) {
+              event.preventDefault();
+              return;
+            }
             event.preventDefault();
-            return;
-          }
-          event.preventDefault();
-          window.location.href = `/learn/${nextLesson.categorySlug}/${nextLesson.slug}`;
-        }}
-        className={`group flex items-center gap-2 text-[15px] font-normal text-[#001E2B] hover:text-now-primary transition-colors ${nextLesson ? "cursor-pointer" : "pointer-events-none opacity-40"}`}
-      >
-        Next
-        <div className="w-8 h-8 rounded-full bg-now-primary text-white flex items-center justify-center shrink-0 transition-colors group-hover:bg-[#E0484C]">
-          <IconNext className="w-4 h-4 text-white" />
-        </div>
-      </a>
+            window.location.href = `/learn/${nextLesson.categorySlug}/${nextLesson.slug}`;
+          }}
+          className={`group flex items-center gap-2 text-[15px] font-normal text-[#001E2B] hover:text-now-primary transition-colors ${nextLesson ? "cursor-pointer" : "pointer-events-none opacity-40"}`}
+        >
+          Next
+          <div className="w-8 h-8 rounded-full bg-now-primary text-white flex items-center justify-center shrink-0 transition-colors group-hover:bg-[#E0484C]">
+            <IconNext className="w-4 h-4 text-white" />
+          </div>
+        </a>
+      </div>
     </div>
   );
 
@@ -589,6 +631,11 @@ export default function LearnDashboard() {
  if (!activeLesson) {
  return (
  <div className="flex flex-col items-center justify-center h-screen bg-gray-50 p-8 text-center">
+   <SEO 
+     title="Content Coming Soon | ServiceNow Learning | NowScripts"
+     description="The requested ServiceNow learning module is currently being updated with latest platform content."
+     noindex={true}
+   />
  <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 max-w-md">
  <div className="w-16 h-16 bg-now-primary/10 text-now-primary rounded-full flex items-center justify-center mx-auto mb-6">
  <BookOpen className="w-8 h-8" />
@@ -608,15 +655,76 @@ export default function LearnDashboard() {
  );
  }
 
-  // We slice the rawMarkdown to remove the frontmatter block at the top before rendering
-  const contentToRender = activeLesson.rawMarkdown ? activeLesson.rawMarkdown.replace(/^---[\s\S]+?---/, '').trim() : "";
+  const [loadedContent, setLoadedContent] = useState<string>("");
+  const [loadedExerciseContent, setLoadedExerciseContent] = useState<string>("");
 
-  // Find the lab lesson for the current module if the user clicks the Exercise tab
   const labLessonForCurrentModule = allLessons.find(l => l.type === 'project' && l.categorySlug === activeLesson.categorySlug);
-  const exerciseContent = labLessonForCurrentModule?.rawMarkdown ? labLessonForCurrentModule.rawMarkdown.replace(/^---[\s\S]+?---/, '').trim() : "";
+
+  useEffect(() => {
+    let active = true;
+    if (activeLesson) {
+      if (activeLesson.rawMarkdown) {
+        setLoadedContent(activeLesson.rawMarkdown.replace(/^---[\s\S]+?---/, '').trim());
+      } else {
+        loadLessonMarkdown(activeLesson.categorySlug, activeLesson.slug).then((text) => {
+          if (active) setLoadedContent(text.replace(/^---[\s\S]+?---/, '').trim());
+        });
+      }
+    }
+    return () => { active = false; };
+  }, [activeLesson?.categorySlug, activeLesson?.slug, activeLesson?.rawMarkdown]);
+
+  useEffect(() => {
+    let active = true;
+    if (labLessonForCurrentModule) {
+      if (labLessonForCurrentModule.rawMarkdown) {
+        setLoadedExerciseContent(labLessonForCurrentModule.rawMarkdown.replace(/^---[\s\S]+?---/, '').trim());
+      } else {
+        loadLessonMarkdown(labLessonForCurrentModule.categorySlug, labLessonForCurrentModule.slug).then((text) => {
+          if (active) setLoadedExerciseContent(text.replace(/^---[\s\S]+?---/, '').trim());
+        });
+      }
+    }
+    return () => { active = false; };
+  }, [labLessonForCurrentModule?.categorySlug, labLessonForCurrentModule?.slug, labLessonForCurrentModule?.rawMarkdown]);
+
+  const contentToRender = loadedContent || (activeLesson.rawMarkdown ? activeLesson.rawMarkdown.replace(/^---[\s\S]+?---/, '').trim() : "");
+  const exerciseContent = loadedExerciseContent || (labLessonForCurrentModule?.rawMarkdown ? labLessonForCurrentModule.rawMarkdown.replace(/^---[\s\S]+?---/, '').trim() : "");
+
+  const brandSuffix = activeLesson.title.toLowerCase().includes('servicenow')
+    ? ' | NowScripts'
+    : ' | ServiceNow Tutorial | NowScripts';
+  const seoTitle = `${activeLesson.title}${brandSuffix}`;
+  const seoDescription = activeLesson.description 
+    ? activeLesson.description 
+    : `Learn ${activeLesson.title} in ServiceNow. In-depth developer tutorial covering platform configuration, code examples, best practices, and enterprise scenarios.`;
+  const seoCanonical = `https://www.nowscripts.in/learn/${activeLesson.categorySlug}/${activeLesson.slug}`;
+
+  const breadcrumbSchema = createBreadcrumbSchema([
+    { name: 'Home', url: 'https://www.nowscripts.in/' },
+    { name: 'Learning Catalog', url: 'https://www.nowscripts.in/learn' },
+    { name: activeLesson.category || 'Module', url: `https://www.nowscripts.in/learn/${activeLesson.categorySlug}` },
+    { name: activeLesson.title, url: seoCanonical }
+  ]);
+
+  const resourceSchema = createLearningResourceSchema({
+    name: activeLesson.title,
+    description: seoDescription,
+    url: seoCanonical,
+    category: activeLesson.category,
+    isPartOfCourseUrl: `https://www.nowscripts.in/learn/${activeTrack.slug || activeLesson.categorySlug}`,
+    isPartOfCourseName: activeTrack.title || 'ServiceNow Curriculum'
+  });
 
   return (
     <>
+      <SEO 
+        title={seoTitle}
+        description={seoDescription}
+        canonicalUrl={seoCanonical}
+        type="article"
+        schema={[breadcrumbSchema, resourceSchema]}
+      />
  {activeTab === 'practice' && (
    <style>{`
      @media (max-width: 1023px) {

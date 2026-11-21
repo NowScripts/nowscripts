@@ -2,7 +2,7 @@ import React from 'react';
 import Markdown from 'markdown-to-jsx';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { Clock, BookOpen, Settings, Target, Calendar, User, MessageSquare, Edit2, MoreVertical, ExternalLink, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Clock, BookOpen, Settings, Target, Calendar, User, MessageSquare, Edit2, MoreVertical, ExternalLink, ChevronLeft, ChevronRight, ShieldCheck } from 'lucide-react';
 import type { LessonData } from '../../utils/markdownParser';
 
 import { getModuleTheme } from '../../utils/themeUtils';
@@ -53,6 +53,38 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, les
               {lessonData.title}
             </h1>
             <span className="text-now-primary font-medium text-[18px]">/ Learn</span>
+          </div>
+
+          {/* Editorial Metadata Bar */}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mt-2.5 text-xs text-slate-500 font-medium">
+            {lessonData.category && (
+              <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold border border-slate-200">
+                {lessonData.category}
+              </span>
+            )}
+            {lessonData.difficulty && (
+              <span className="px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 font-semibold border border-sky-200">
+                {lessonData.difficulty}
+              </span>
+            )}
+            {lessonData.readingTime && (
+              <span className="flex items-center gap-1">
+                <Clock className="w-3.5 h-3.5 text-slate-400" />
+                {lessonData.readingTime}
+              </span>
+            )}
+            {lessonData.author && (
+              <span className="flex items-center gap-1">
+                <User className="w-3.5 h-3.5 text-slate-400" />
+                {lessonData.author}
+              </span>
+            )}
+            {lessonData.lastUpdated && (
+              <span className="flex items-center gap-1">
+                <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                Updated {formatDate(lessonData.lastUpdated)}
+              </span>
+            )}
           </div>
           
           <div className="w-full h-[3px] bg-gray-200 mt-4 relative mb-6">
@@ -227,6 +259,35 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, les
       >
         {content}
       </Markdown>
+      </div>
+
+      {/* Open Source Curriculum & Community Review */}
+      <div className="mt-12 p-5 bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-600 dark:text-slate-400">
+        <div>
+          <p className="font-semibold text-slate-900 dark:text-slate-100 text-sm mb-0.5 flex items-center gap-1.5">
+            <BookOpen className="w-4 h-4 text-amber-600" />
+            NowScripts Open Source Curriculum &amp; Community Review
+          </p>
+          <p className="text-slate-500 dark:text-slate-400">
+            NowScripts tutorials are community-maintained and continually improved. Found an outdated method or release difference?
+          </p>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <a
+            href="https://github.com/NowScripts"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-3 py-1.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:border-slate-400 text-slate-800 dark:text-slate-200 font-semibold rounded-md transition-colors shadow-2xs"
+          >
+            Report Correction
+          </a>
+          <a
+            href="/about#editorial-policy"
+            className="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white font-semibold rounded-md transition-colors shadow-2xs"
+          >
+            Editorial Policy
+          </a>
+        </div>
       </div>
 
     </div>

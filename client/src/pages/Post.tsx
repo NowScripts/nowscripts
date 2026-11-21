@@ -25,6 +25,7 @@ import { Heart, MessageSquare, Eye, Bookmark, Share2, Award, ChevronRight, Clock
 import { motion, AnimatePresence } from "framer-motion";
 import { formatNumber } from "../utils/helper";
 import ReactTimeAgo from "react-time-ago";
+import { SEO } from "../components/SEO";
 
 export default function Post() {
  const { webShare } = useShare();
@@ -166,7 +167,12 @@ export default function Post() {
  handleClose();
  }
 
- if (error) return <div className="text-center py-20 text-red-500 font-bold">Something went wrong...</div>;
+ if (error) return (
+   <div className="text-center py-20 text-red-500 font-bold">
+     <SEO title="Post Not Found | NowScripts" noindex={true} />
+     Something went wrong...
+   </div>
+ );
  if (isLoading) return <div className="text-center py-20 text-gray-500 font-bold">Loading Community Post...</div>;
 
  const postData = data?.data.post;
@@ -179,8 +185,17 @@ export default function Post() {
  };
  const diffColor = difficultyColors[postData?.difficulty || "Beginner"] || difficultyColors.Beginner;
 
+ const isThinContent = Boolean(!postData?.content || postData.content.trim().length < 300);
+
  return (
  <div className="bg-gray-50 min-h-screen pt-8 pb-24 text-gray-900 font-sans selection:bg-sky-200 dark:selection:bg-sky-400 selection:text-slate-900 dark:selection:text-slate-950 ">
+ <SEO 
+   title={`${postData?.title || 'Community Article'} | NowScripts`}
+   description={postData?.description || (postData?.title ? `${postData.title} - ServiceNow community discussion on NowScripts.` : "ServiceNow community discussion and insights on NowScripts.")}
+   canonicalUrl={`https://www.nowscripts.in/blog/${id}`}
+   type="article"
+   noindex={isThinContent}
+ />
  <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
  
  {/* BACK BUTTON */}

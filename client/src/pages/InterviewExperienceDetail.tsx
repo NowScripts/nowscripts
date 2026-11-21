@@ -6,6 +6,8 @@ import { url } from "../baseUrl";
 import { ArrowLeft, Briefcase, MapPin, Calendar, Star, Clock, CheckCircle2, XCircle, ThumbsUp, Bookmark, MessageSquare, AlertCircle, Award, BookOpen, Share2, Eye } from "lucide-react";
 import { format } from "date-fns";
 import toast from "react-hot-toast";
+import { SEO } from "../components/SEO";
+import { createBreadcrumbSchema } from "../utils/schemaHelper";
 
 export default function InterviewExperienceDetail() {
  const { id } = useParams();
@@ -65,6 +67,11 @@ export default function InterviewExperienceDetail() {
  if (!experience) {
  return (
  <div className="flex flex-col justify-center items-center min-h-screen bg-[#F8FAFC]">
+   <SEO 
+     title="Interview Experience Not Found | NowScripts"
+     description="The requested ServiceNow interview experience could not be found."
+     noindex={true}
+   />
  <AlertCircle className="w-16 h-16 text-gray-400 mb-4" />
  <h2 className="text-2xl font-bold text-gray-800">Experience not found</h2>
  <Link to="/interviews" className="mt-4 text-indigo-600 hover:underline">Back to all experiences</Link>
@@ -75,8 +82,24 @@ export default function InterviewExperienceDetail() {
  const isLiked = user && experience.likes?.includes(user._id);
  const isBookmarked = user && experience.bookmarks?.includes(user._id);
 
- return (
+  const expTitle = experience.title || `${experience.company} ServiceNow Interview Experience (${experience.role})`;
+  const expDesc = `Read candidate interview experience for ${experience.role} at ${experience.company}. Detailed technical round questions, difficulty (${experience.difficulty || 'Medium'}), and outcome.`;
+
+  const breadcrumbSchema = createBreadcrumbSchema([
+    { name: "Home", url: "https://www.nowscripts.in/" },
+    { name: "Interview Experiences", url: "https://www.nowscripts.in/interviews" },
+    { name: expTitle, url: `https://www.nowscripts.in/interviews/${id}` }
+  ]);
+
+  return (
  <div className="min-h-screen bg-[#F8FAFC] py-8">
+   <SEO 
+     title={`${expTitle} | NowScripts`}
+     description={expDesc}
+     canonicalUrl={`https://www.nowscripts.in/interviews/${id}`}
+     type="article"
+     schema={[breadcrumbSchema]}
+   />
  <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
  
  {/* Navigation */}

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Printer, ListFilter, Globe, ChevronDown, Check } from 'lucide-react';
 import { SEO } from '../components/SEO';
+import { createBreadcrumbSchema } from '../utils/schemaHelper';
 import { DarkFooterSimple } from '../components/landing/dark/DarkFooterSimple';
 
 export default function Terms() {
@@ -27,24 +28,10 @@ export default function Terms() {
     { code: 'hi', name: 'हिन्दी' },
   ];
 
-  const breadcrumbSchema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      {
-        "@type": "ListItem",
-        "position": 1,
-        "name": "Home",
-        "item": "https://www.nowscripts.in/"
-      },
-      {
-        "@type": "ListItem",
-        "position": 2,
-        "name": "Terms and Conditions",
-        "item": "https://www.nowscripts.in/terms"
-      }
-    ]
-  };
+  const breadcrumbSchema = createBreadcrumbSchema([
+    { name: "Home", url: "/" },
+    { name: "Terms and Conditions", url: "/terms" }
+  ]);
 
   const legalDocumentSchema = {
     "@context": "https://schema.org",
@@ -63,7 +50,7 @@ export default function Terms() {
   return (
     <div className="bg-white min-h-screen text-[#111827] font-sans selection:bg-sky-200 dark:selection:bg-sky-400 selection:text-slate-900 dark:selection:text-slate-950">
       <SEO 
-        title="Terms and Conditions - NowScripts"
+        title="Terms and Conditions | NowScripts"
         description="Review the terms and conditions governing your use of NowScripts, our educational content, developer tools, and community services."
         canonicalUrl="https://www.nowscripts.in/terms"
         schema={[breadcrumbSchema, legalDocumentSchema]}

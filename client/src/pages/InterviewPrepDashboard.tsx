@@ -11,6 +11,7 @@ import { useAuthModal } from "../contexts/AuthModalContext";
 import { motion, AnimatePresence } from "framer-motion";
 import { SEO } from "../components/SEO";
 import { Breadcrumbs } from "../components/common/Breadcrumbs";
+import { createBreadcrumbSchema } from "../utils/schemaHelper";
 
 // --- Types ---
 interface Category {
@@ -229,40 +230,31 @@ export default function InterviewPrepDashboard() {
  <div className="bg-white text-gray-900 font-sans flex flex-1 min-h-[calc(100vh-56px)] relative items-start pt-[72px]">
  
   <SEO 
-    title={activeCategory ? `${activeCategory.title} | Interview Questions & Answers` : "ServiceNow Interview Questions & Preparation"}
-    description={activeCategory ? `Practice real-world ${activeCategory.title} interview questions with detailed explanations and answers.` : "Prepare for your ServiceNow interviews with our comprehensive database of real-world questions for CSA, CAD, ITSM, and more."}
+    title={activeCategory ? `${activeCategory.title} | ServiceNow Interview Questions & Answers | NowScripts` : "ServiceNow Interview Questions & Answers (CSA, CAD, ITSM) | NowScripts"}
+    description={activeCategory ? `Master real-world ServiceNow ${activeCategory.title} interview questions with verified answers, architecture explanations, and code examples.` : "Prepare for technical interviews with 250+ verified ServiceNow interview questions and scenario answers across Administration, Development, ITSM, and Glide APIs."}
     canonicalUrl={`https://www.nowscripts.in/interview-prep${categoryId ? `/${categoryId}` : ''}`}
     schema={[
-      {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        "itemListElement": [
-          {
-            "@type": "ListItem",
-            "position": 1,
-            "name": "Home",
-            "item": "https://www.nowscripts.in/"
-          },
-          {
-            "@type": "ListItem",
-            "position": 2,
-            "name": "Interview Prep",
-            "item": "https://www.nowscripts.in/interview-prep"
-          }
-        ]
-      },
-      questionBank ? {
+      createBreadcrumbSchema([
+        { name: "Home", url: "/" },
+        { name: "Interview Prep", url: "/interview-prep" },
+        ...(activeCategory && categoryId ? [{ name: activeCategory.title, url: `/interview-prep/${categoryId}` }] : [])
+      ]),
+      ...(questionBank && activeCategory?.id !== "references" ? [{
         "@context": "https://schema.org",
         "@type": "FAQPage",
-        "mainEntity": questionBank.modules.flatMap(m => m.questions).slice(0, 10).map(q => ({
-          "@type": "Question",
-          "name": q.question_text,
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": q.explanation || "Answer available on the platform."
-          }
-        }))
-      } : {}
+        "mainEntity": questionBank.modules
+          .flatMap(m => m.questions)
+          .filter(q => q.question_text && q.explanation && q.explanation.trim().length > 10)
+          .slice(0, 10)
+          .map(q => ({
+            "@type": "Question",
+            "name": q.question_text.trim(),
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": q.explanation.trim()
+            }
+          }))
+      }].filter(faq => faq.mainEntity.length > 0) : [])
     ]}
   />
 
@@ -415,6 +407,53 @@ export default function InterviewPrepDashboard() {
              )}
              <div className="border-b pb-3"></div>
            </div>
+
+            {/* Contextual Learning Path & Certification Cross-Links */}
+            {activeCategory?.id !== "references" && (
+              <div className="p-4 rounded-xl bg-gray-50 border border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-now-primary/10 text-now-primary flex items-center justify-center shrink-0">
+                    <Target className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-gray-500">Structured Study Recommendation</h4>
+                    <p className="text-xs text-gray-700 mt-0.5">
+                      {activeCategory?.id?.includes("csa") || activeCategory?.title?.toLowerCase().includes("admin")
+                        ? "Master the fundamentals first with the official System Administrator learning path."
+                        : activeCategory?.id?.includes("cad") || activeCategory?.title?.toLowerCase().includes("develop")
+                        ? "Follow the complete Application Developer roadmap covering Glide APIs and scripting."
+                        : activeCategory?.id?.includes("itsm")
+                        ? "Explore the end-to-end IT Service Management implementation curriculum."
+                        : "Review complete role roadmaps, blueprint requirements, and verified community experiences."}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <Link
+                    to={
+                      activeCategory?.id?.includes("csa") || activeCategory?.title?.toLowerCase().includes("admin")
+                        ? "/paths/system-administrator"
+                        : activeCategory?.id?.includes("cad") || activeCategory?.title?.toLowerCase().includes("develop")
+                        ? "/paths/developer-cad"
+                        : activeCategory?.id?.includes("itsm")
+                        ? "/paths/it-service-management"
+                        : "/paths"
+                    }
+                    className="px-3 py-1.5 rounded-lg bg-white border border-gray-200 hover:border-gray-400 text-gray-800 text-xs font-semibold inline-flex items-center gap-1 transition-colors"
+                  >
+                    <span>View Roadmap</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                  <Link
+                    to="/interviews"
+                    className="px-3 py-1.5 rounded-lg bg-now-primary text-white hover:bg-now-primary/90 text-xs font-semibold inline-flex items-center gap-1 transition-colors"
+                  >
+                    <span>Interview Experiences</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              </div>
+            )}
 
             {activeCategory?.id === "references" ? (
               <div className="overflow-x-auto">

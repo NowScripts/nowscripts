@@ -13,6 +13,7 @@ import {
 import LandingNavbar from "../components/LandingNavbar";
 import { FooterV2 } from "../components/landing/FooterV2";
 import { SEO } from "../components/SEO";
+import { createBreadcrumbSchema, createLearningResourceSchema } from "../utils/schemaHelper";
 import { nowAssistLessons } from "../data/nowAssistLessons";
 import { NOW_ASSIST_MODULES } from "../data/nowAssistTypes";
 
@@ -157,12 +158,33 @@ export default function PathLessonViewer() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [tocSections]);
 
+  const isUnknownLesson = Boolean(lessonSlug && !nowAssistLessons[lessonSlug] && lessonSlug !== 'how-this-course-will-work');
+  const lessonCanonical = `https://www.nowscripts.in/paths/now-assist-ai-agent/lessons/${activeLessonKey}`;
+
+  const breadcrumbSchema = createBreadcrumbSchema([
+    { name: 'Home', url: 'https://www.nowscripts.in/' },
+    { name: 'Learning Paths', url: 'https://www.nowscripts.in/paths' },
+    { name: 'Now Assist & Agentic AI', url: 'https://www.nowscripts.in/paths/now-assist-ai-agent' },
+    { name: currentLesson?.title || 'Lesson', url: lessonCanonical }
+  ]);
+
+  const learningResourceSchema = createLearningResourceSchema({
+    name: currentLesson?.title || 'Now Assist Lesson',
+    description: currentLesson?.subtitle || 'Learn ServiceNow Generative AI, Now Assist, and Agentic Workflows.',
+    url: lessonCanonical,
+    category: 'Now Assist & Agentic AI',
+    isPartOfCourseUrl: 'https://www.nowscripts.in/paths/now-assist-ai-agent',
+    isPartOfCourseName: 'Now Assist & Agentic AI'
+  });
+
   return (
     <div className="min-h-screen bg-white dark:bg-[#090909] flex flex-col font-sans text-gray-700 dark:text-gray-300 selection:bg-sky-200 selection:text-slate-900 dark:selection:bg-sky-400 dark:selection:text-slate-950 antialiased transition-colors duration-200">
       <SEO 
-        title={`${currentLesson?.title || 'Lesson'} | The Odin Project Style | NowScripts`}
-        description={currentLesson?.subtitle || "Learn ServiceNow Generative AI, Now Assist, and Agentic Workflows."}
-        canonicalUrl={`https://www.nowscripts.in/paths/${slug}/lessons/${lessonSlug}`}
+        title={`${currentLesson?.title || 'Lesson'} | Now Assist & AI Agent Path | NowScripts`}
+        description={currentLesson?.subtitle || "Learn ServiceNow Generative AI, Now Assist, and Agentic Workflows with hands-on labs and certification prep."}
+        canonicalUrl={lessonCanonical}
+        noindex={isUnknownLesson}
+        schema={!isUnknownLesson ? [breadcrumbSchema, learningResourceSchema] : undefined}
       />
 
       <LandingNavbar />

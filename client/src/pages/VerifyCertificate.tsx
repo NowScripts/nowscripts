@@ -6,6 +6,7 @@ import { url } from "../baseUrl";
 import { useAppContext } from "../App";
 import { Search, CheckCircle, XCircle, AlertTriangle, Download, Award, Calendar, User, Briefcase, Hash } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
+import { SEO } from "../components/SEO";
 
 export default function VerifyCertificate() {
   const { certificateId: urlCertId } = useParams();
@@ -53,7 +54,11 @@ export default function VerifyCertificate() {
 
   return (
     <div className="min-h-screen bg-white text-[#111928] pt-24 pb-20 font-sans relative overflow-hidden">
-      
+      <SEO 
+        title="Verify Credentials | NowScripts"
+        description="Verify the authenticity of NowScripts certificates, accreditations, and professional credentials."
+        noindex={true}
+      />
       <div className="max-w-4xl mx-auto px-6 lg:px-8 relative z-10">
         
         {/* Search Header */}

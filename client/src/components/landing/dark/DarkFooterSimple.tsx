@@ -2,6 +2,19 @@ import { Link } from "react-router-dom";
 import { BrandLogo } from "../../BrandLogo";
 import { DMCABadge } from "../../common/DMCABadge";
 
+const FOOTER_LINKS = [
+  { label: 'Learning Paths', to: '/paths' },
+  { label: 'Documentation', to: '/learn' },
+  { label: 'Interview Prep', to: '/interview-prep' },
+  { label: 'Community', to: '/community' },
+  { label: 'Blog', to: '/blogs' },
+  { label: 'About', to: '/about' },
+  { label: 'Careers', to: '/careers' },
+  { label: 'Contact', to: '/contact' },
+  { label: 'Terms', to: '/terms' },
+  { label: 'Privacy', to: '/privacy' },
+];
+
 export function DarkFooterSimple() {
   return (
     <footer className="bg-[#F8F9FA] dark:bg-[#090909] border-t border-gray-200 dark:border-[#303030] pt-12 pb-16 transition-colors duration-200">
@@ -16,18 +29,18 @@ export function DarkFooterSimple() {
             <p className="text-gray-500 dark:text-[#A3A3A3] text-[13px] font-medium">Where ServiceNow Developers Connect</p>
           </div>
 
-          {/* Center: Horizontal Links */}
-          <div className="flex flex-wrap justify-center gap-6 md:gap-8">
-            {['About', 'Careers', 'Blog', 'Privacy', 'Terms', 'Contact', 'Community'].map((item) => (
+          {/* Center: Comprehensive Internal Navigation Links */}
+          <nav aria-label="Footer Navigation" className="flex flex-wrap justify-center gap-x-6 gap-y-3 md:gap-x-8 max-w-2xl">
+            {FOOTER_LINKS.map((item) => (
               <Link 
-                key={item} 
-                to={item === 'Blog' ? '/blogs' : `/${item.toLowerCase()}`} 
+                key={item.label} 
+                to={item.to} 
                 className="text-[14px] font-bold text-gray-700 hover:text-black dark:text-[#D4D4D4] dark:hover:text-[#F5F5F5] transition-colors"
               >
-                {item}
+                {item.label}
               </Link>
             ))}
-          </div>
+          </nav>
 
           {/* Right: Social Icons */}
           <div className="flex items-center gap-4">

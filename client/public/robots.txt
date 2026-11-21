@@ -1,4 +1,24 @@
+# Robots.txt for NowScripts (https://www.nowscripts.in)
 User-agent: *
 Allow: /
 
+# Disallow private user areas and internal dashboards
+Disallow: /admin/
+Disallow: /dashboard
+Disallow: /profile
+Disallow: /bookmarks
+Disallow: /notifications
+Disallow: /settings
+
+# Disallow authentication endpoints (auth handled via modal / protected routes)
+Disallow: /login
+Disallow: /auth/
+Disallow: /signin
+Disallow: /signup
+
+# Disallow API routes
+Disallow: /api/
+
+# XML Sitemaps
 Sitemap: https://www.nowscripts.in/sitemap_index.xml
+Sitemap: https://www.nowscripts.in/sitemap.xml

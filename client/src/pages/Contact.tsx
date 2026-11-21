@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { SEO } from '../components/SEO';
+import { createBreadcrumbSchema } from '../utils/schemaHelper';
 import { DarkFooterSimple } from '../components/landing/dark/DarkFooterSimple';
 
 export default function Contact() {
@@ -29,24 +30,10 @@ export default function Contact() {
     }, 600);
   };
 
-  const breadcrumbSchema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      {
-        "@type": "ListItem",
-        "position": 1,
-        "name": "Home",
-        "item": "https://www.nowscripts.in/"
-      },
-      {
-        "@type": "ListItem",
-        "position": 2,
-        "name": "Contact",
-        "item": "https://www.nowscripts.in/contact"
-      }
-    ]
-  };
+  const breadcrumbSchema = createBreadcrumbSchema([
+    { name: "Home", url: "/" },
+    { name: "Contact", url: "/contact" }
+  ]);
 
   const contactPageSchema = {
     "@context": "https://schema.org",
@@ -72,7 +59,7 @@ export default function Contact() {
   return (
     <div className="bg-[#EDEDED] min-h-[calc(100vh-80px)] text-[#222222] font-sans selection:bg-sky-200 dark:selection:bg-sky-400 selection:text-slate-900 dark:selection:text-slate-950 flex flex-col justify-between">
       <SEO 
-        title="Contact Us - NowScripts"
+        title="Contact Us | NowScripts"
         description="Have a question or want to collaborate? Contact the NowScripts team directly."
         canonicalUrl="https://www.nowscripts.in/contact"
         schema={[breadcrumbSchema, contactPageSchema]}

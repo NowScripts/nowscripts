@@ -8,15 +8,24 @@ import { RoadmapCard } from '../components/roadmap/RoadmapCard';
 import { OdinBadge } from '../components/roadmap/OdinBadge';
 import FloatingAIBotButton from '../components/FloatingAIBotButton';
 import { roadmaps } from '../data/roadmapsData';
+import { createBreadcrumbSchema } from '../utils/schemaHelper';
 
-// ─── JSON-LD schemas ──────────────────────────────────────────────────────────
-const breadcrumbSchema = {
+const breadcrumbSchema = createBreadcrumbSchema([
+  { name: 'Home', url: 'https://www.nowscripts.in/' },
+  { name: 'Learning Paths', url: 'https://www.nowscripts.in/paths' },
+]);
+
+const itemListSchema = {
   '@context': 'https://schema.org',
-  '@type': 'BreadcrumbList',
-  itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.nowscripts.in/' },
-    { '@type': 'ListItem', position: 2, name: 'All Paths', item: 'https://www.nowscripts.in/paths' },
-  ],
+  '@type': 'ItemList',
+  'name': 'ServiceNow Learning Paths & Roadmaps',
+  'description': 'Role-based ServiceNow learning roadmaps covering CSA, CAD, CIS, ITOM, and Now Assist AI.',
+  'itemListElement': roadmaps.map((r, index) => ({
+    '@type': 'ListItem',
+    'position': index + 1,
+    'name': r.title,
+    'url': `https://www.nowscripts.in/paths/${r.slug}`
+  }))
 };
 
 const CATEGORIES = [
@@ -81,25 +90,13 @@ export default function RoadmapDashboard() {
     );
   }, [query, foundationPath]);
 
-  const courseSchemas = roadmaps.map(r => ({
-    '@context': 'https://schema.org',
-    '@type': 'Course',
-    name: r.title,
-    description: r.description,
-    provider: {
-      '@type': 'Organization',
-      name: 'NowScripts',
-      sameAs: 'https://www.nowscripts.in/',
-    },
-  }));
-
   return (
     <div className="bg-gray-50 dark:bg-[#090909] min-h-screen font-sans selection:bg-sky-200 selection:text-slate-900 dark:selection:bg-sky-400 dark:selection:text-slate-950 pb-32 pt-20 transition-colors duration-200">
       <SEO
-        title="All Paths | ServiceNow University Learning Paths"
-        description="Structured ServiceNow learning paths modeled on the official ServiceNow University curriculum. Master System Administration, CAD, AI, and 35+ Implementer specializations."
+        title="ServiceNow Learning Paths & Career Roadmaps | NowScripts"
+        description="Explore 40+ structured ServiceNow learning paths modeled on official enterprise specializations. Step-by-step curriculum for CSA, CAD, Now Assist AI, ITSM, and ITOM."
         canonicalUrl="https://www.nowscripts.in/paths"
-        schema={[breadcrumbSchema, ...courseSchemas]}
+        schema={[breadcrumbSchema, itemListSchema]}
       />
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -300,6 +297,43 @@ export default function RoadmapDashboard() {
             </div>
           </div>
         </div>
+
+        {/* ── Complete 44-Path Crawlable Topic Directory ── */}
+        <section className="mt-16 bg-white dark:bg-[#121212] rounded-lg border border-gray-200 dark:border-[#303030] p-6 sm:p-8 shadow-sm" aria-labelledby="paths-directory-heading">
+          <div className="mb-6">
+            <h3 id="paths-directory-heading" className="text-lg font-bold text-gray-900 dark:text-[#F5F5F5] tracking-tight">
+              Complete ServiceNow Learning Paths Index (44 Roadmaps)
+            </h3>
+            <p className="text-xs text-gray-500 dark:text-[#A3A3A3] mt-1">
+              Browse the complete official curriculum directory by specialization.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 text-xs">
+            {['Core Role-Based', 'Artificial Intelligence', 'Implementer Paths', 'Bridging the Gap'].map((cat) => {
+              const catRoadmaps = roadmaps.filter(r => r.category === cat);
+              return (
+                <div key={cat} className="space-y-3">
+                  <h4 className="font-semibold text-gray-900 dark:text-white uppercase tracking-wider text-[11px] pb-1 border-b border-gray-100 dark:border-[#262626]">
+                    {cat} ({catRoadmaps.length})
+                  </h4>
+                  <ul className="space-y-2">
+                    {catRoadmaps.map((r) => (
+                      <li key={r.id}>
+                        <Link
+                          to={`/paths/${r.slug}`}
+                          className="text-gray-600 dark:text-[#A3A3A3] hover:text-now-primary dark:hover:text-white transition-colors block leading-snug"
+                        >
+                          {r.title}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+        </section>
 
       </div>
 

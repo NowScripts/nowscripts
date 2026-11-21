@@ -7,6 +7,8 @@ import { Link } from "react-router-dom";
 import { Search, Filter, Briefcase, MapPin, Calendar, Clock, Star, Plus, ThumbsUp, Eye, MessageSquare, ChevronRight, Menu, X, CheckCircle2, XCircle, PenTool } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { format } from "date-fns";
+import { SEO } from "../components/SEO";
+import { createBreadcrumbSchema } from "../utils/schemaHelper";
 
 const CATEGORIES = [
  "All Experiences", "Freshers", "Experienced (1-2 Years)", "Experienced (2-5 Years)", 
@@ -89,8 +91,19 @@ export default function InterviewExperiences() {
 
  const toggleMobileMenu = () => setIsMobileMenuOpen(!isMobileMenuOpen);
 
+ const breadcrumbSchema = createBreadcrumbSchema([
+   { name: "Home", url: "https://www.nowscripts.in/" },
+   { name: "Interview Experiences", url: "https://www.nowscripts.in/interviews" }
+ ]);
+
  return (
  <div className="flex min-h-screen bg-[#F8FAFC]">
+   <SEO 
+     title="ServiceNow Interview Experiences & Real Technical Questions | NowScripts"
+     description="Explore real ServiceNow interview experiences from candidates at top enterprise firms (Accenture, Deloitte, Infosys, TCS, Cognizant, ServiceNow). Coding rounds, scenario questions, and salary insights."
+     canonicalUrl="https://www.nowscripts.in/interviews"
+     schema={[breadcrumbSchema]}
+   />
  {/* Mobile Sidebar Overlay */}
  <AnimatePresence>
  {isMobileMenuOpen && (

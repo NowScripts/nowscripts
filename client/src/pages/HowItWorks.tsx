@@ -18,6 +18,7 @@ import {
   HelpCircle 
 } from 'lucide-react';
 import { SEO } from '../components/SEO';
+import { createBreadcrumbSchema } from '../utils/schemaHelper';
 import { DarkFooterSimple } from '../components/landing/dark/DarkFooterSimple';
 import { useAuth } from '../contexts/Auth';
 import { useAuthModal } from '../contexts/AuthModalContext';
@@ -149,6 +150,12 @@ export default function HowItWorks() {
         title="How It Works | NowScripts"
         description="Discover how NowScripts guides you from foundational ServiceNow platform administration to enterprise architecture, hands-on ITOM projects, and career success."
         canonicalUrl="https://www.nowscripts.in/how-it-works"
+        schema={[
+          createBreadcrumbSchema([
+            { name: "Home", url: "/" },
+            { name: "How It Works", url: "/how-it-works" }
+          ])
+        ]}
       />
 
       {/* =========================================================================

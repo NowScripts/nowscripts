@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { httpRequest } from "../../interceptor/axiosInterceptor";
 import { url } from "../../baseUrl";
 import { button, primary } from "../ai-interview/interviewApi";
-import { allTrackData, generateSlug } from "../../utils/markdownParser";
+import { allTrackData, generateSlug, loadLessonMarkdown } from "../../utils/markdownParser";
 
 type Module = { _id: string; title: string; courseId: string; difficulty?: string };
 type Course = { _id: string; slug?: string; title: string; level: TrackLevel };
@@ -155,7 +155,13 @@ export default function AdminContent() {
     setTitle(lesson.title || "");
     setCategorySlug(lesson.categorySlug || "");
     setSlug(lesson.slug || "");
-    setMarkdown(lesson.contentMarkdown);
+    if (lesson.contentMarkdown) {
+      setMarkdown(lesson.contentMarkdown);
+    } else if (lesson.categorySlug && lesson.slug) {
+      loadLessonMarkdown(lesson.categorySlug, lesson.slug).then(md => setMarkdown(md));
+    } else {
+      setMarkdown("");
+    }
     setStatus(lesson.status);
     setNotice("");
   };

@@ -3,6 +3,7 @@ import { useSearchParams, Link, useNavigate } from "react-router-dom";
 import { Search, BookOpen, Code, MessageSquare, ArrowLeft } from "lucide-react";
 import axios from "axios";
 import { url } from "../baseUrl";
+import { SEO } from "../components/SEO";
 
 export default function GlobalSearchResults() {
   const [searchParams] = useSearchParams();
@@ -47,6 +48,10 @@ export default function GlobalSearchResults() {
 
   return (
     <div className="min-h-screen bg-slate-50 pt-8 pb-20">
+      <SEO 
+        title={`Search Results for "${query}" | NowScripts`}
+        noindex={true}
+      />
       <div className="max-w-7xl px-4 md:px-8 mx-auto w-full">
         
         {/* Header */}

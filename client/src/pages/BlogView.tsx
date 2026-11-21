@@ -3463,6 +3463,11 @@ export default function BlogView() {
   if (!blog) {
     return (
       <div className="bg-[#FAF9F6] min-h-screen pt-20 pb-24 text-center px-4">
+        <SEO 
+          title="Article Coming Soon | NowScripts"
+          description="This ServiceNow article is currently being updated with latest platform information."
+          noindex={true}
+        />
         <div className="max-w-md mx-auto bg-white p-8 rounded-2xl border border-gray-200 shadow-sm">
           <BookOpen className="w-12 h-12 text-purple-600 mx-auto mb-4" />
           <h1 className="text-2xl font-bold text-gray-900 mb-3">Article Coming Soon</h1>
@@ -3484,9 +3489,10 @@ export default function BlogView() {
   return (
     <div className="bg-white min-h-screen font-sans text-[#374151] selection:bg-sky-200 selection:text-slate-900 dark:selection:bg-sky-400 dark:selection:text-slate-950">
       <SEO 
-        title={`${blog.title} | NowScripts Blogs`}
-        description={blog.title}
+        title={`${blog.title} | NowScripts`}
+        description={blog.title ? `${blog.title}. In-depth ServiceNow guide, architecture patterns, and enterprise best practices on NowScripts.` : "ServiceNow platform insights and developer guides."}
         canonicalUrl={`https://www.nowscripts.in/blogs/${slug}`}
+        type="article"
       />
 
       {/* =========================================================================

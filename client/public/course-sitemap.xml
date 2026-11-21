@@ -1,214 +1,310 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
+    <loc>https://www.nowscripts.in/paths</loc>
+    <lastmod>2026-11-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
     <loc>https://www.nowscripts.in/learn</loc>
-    <lastmod>2026-11-07</lastmod>
+    <lastmod>2026-11-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.nowscripts.in/roadmaps</loc>
+    <loc>https://www.nowscripts.in/paths/system-administrator</loc>
     <lastmod>2026-11-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://www.nowscripts.in/projects</loc>
-    <lastmod>2026-10-18</lastmod>
+    <loc>https://www.nowscripts.in/paths/developer-citizen</loc>
+    <lastmod>2026-11-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://www.nowscripts.in/interview-prep</loc>
-    <lastmod>2026-09-26</lastmod>
+    <loc>https://www.nowscripts.in/paths/developer-application</loc>
+    <lastmod>2026-11-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://www.nowscripts.in/interview-prep/administration-acl</loc>
-    <lastmod>2026-08-07</lastmod>
+    <loc>https://www.nowscripts.in/paths/developer-cad</loc>
+    <lastmod>2026-11-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://www.nowscripts.in/interview-prep/administration-notifications</loc>
-    <lastmod>2026-08-07</lastmod>
+    <loc>https://www.nowscripts.in/paths/process-platform-owner</loc>
+    <lastmod>2026-11-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://www.nowscripts.in/interview-prep/administration-users-groups-roles</loc>
-    <lastmod>2026-08-07</lastmod>
+    <loc>https://www.nowscripts.in/paths/now-assist-ai-agent</loc>
+    <lastmod>2026-11-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://www.nowscripts.in/interview-prep/cad-cad-scenarios</loc>
-    <lastmod>2026-08-07</lastmod>
+    <loc>https://www.nowscripts.in/paths/predictive-intelligence</loc>
+    <lastmod>2026-11-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://www.nowscripts.in/interview-prep/cad-top-100-cad-questions</loc>
-    <lastmod>2026-08-07</lastmod>
+    <loc>https://www.nowscripts.in/paths/ai-control-tower</loc>
+    <lastmod>2026-11-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://www.nowscripts.in/interview-prep/cmdb-discovery-cmdb-basics</loc>
-    <lastmod>2026-08-07</lastmod>
+    <loc>https://www.nowscripts.in/paths/crm-customer-service-management</loc>
+    <lastmod>2026-11-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://www.nowscripts.in/interview-prep/cmdb-discovery-discovery</loc>
-    <lastmod>2026-08-07</lastmod>
+    <loc>https://www.nowscripts.in/paths/crm-field-service-management</loc>
+    <lastmod>2026-11-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://www.nowscripts.in/interview-prep/csa-csa-scenarios</loc>
-    <lastmod>2026-08-07</lastmod>
+    <loc>https://www.nowscripts.in/paths/crm-sales-order-management</loc>
+    <lastmod>2026-11-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://www.nowscripts.in/interview-prep/csa-top-100-csa-questions</loc>
-    <lastmod>2026-08-07</lastmod>
+    <loc>https://www.nowscripts.in/paths/enterprise-architecture</loc>
+    <lastmod>2026-11-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://www.nowscripts.in/interview-prep/development-business-rules</loc>
-    <lastmod>2026-08-07</lastmod>
+    <loc>https://www.nowscripts.in/paths/grc-risk-compliance</loc>
+    <lastmod>2026-11-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://www.nowscripts.in/interview-prep/development-client-scripts</loc>
-    <lastmod>2026-08-07</lastmod>
+    <loc>https://www.nowscripts.in/paths/grc-third-party-risk</loc>
+    <lastmod>2026-11-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://www.nowscripts.in/interview-prep/development-glide-record</loc>
-    <lastmod>2026-08-07</lastmod>
+    <loc>https://www.nowscripts.in/paths/grc-business-continuity</loc>
+    <lastmod>2026-11-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://www.nowscripts.in/interview-prep/development-script-includes</loc>
-    <lastmod>2026-08-07</lastmod>
+    <loc>https://www.nowscripts.in/paths/grc-esg-management</loc>
+    <lastmod>2026-11-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://www.nowscripts.in/interview-prep/flow-designer-approvals</loc>
-    <lastmod>2026-08-07</lastmod>
+    <loc>https://www.nowscripts.in/paths/hr-service-delivery</loc>
+    <lastmod>2026-11-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://www.nowscripts.in/interview-prep/flow-designer-flow-designer-basics</loc>
-    <lastmod>2026-08-07</lastmod>
+    <loc>https://www.nowscripts.in/paths/it-asset-management</loc>
+    <lastmod>2026-11-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://www.nowscripts.in/interview-prep/hr-hr-questions</loc>
-    <lastmod>2026-08-07</lastmod>
+    <loc>https://www.nowscripts.in/paths/itom-service-mapping</loc>
+    <lastmod>2026-11-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://www.nowscripts.in/interview-prep/integrations-rest-api</loc>
-    <lastmod>2026-08-07</lastmod>
+    <loc>https://www.nowscripts.in/paths/itom-data-foundations</loc>
+    <lastmod>2026-11-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://www.nowscripts.in/interview-prep/integrations-soap-api</loc>
-    <lastmod>2026-08-07</lastmod>
+    <loc>https://www.nowscripts.in/paths/itom-discovery-event-mgmt</loc>
+    <lastmod>2026-11-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://www.nowscripts.in/interview-prep/interview-experiences-accenture</loc>
-    <lastmod>2026-08-07</lastmod>
+    <loc>https://www.nowscripts.in/paths/operational-technology</loc>
+    <lastmod>2026-11-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://www.nowscripts.in/interview-prep/interview-experiences-infosys</loc>
-    <lastmod>2026-08-07</lastmod>
+    <loc>https://www.nowscripts.in/paths/it-service-management</loc>
+    <lastmod>2026-11-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://www.nowscripts.in/interview-prep/interview-experiences-tcs</loc>
-    <lastmod>2026-08-07</lastmod>
+    <loc>https://www.nowscripts.in/paths/legal-contract-operations</loc>
+    <lastmod>2026-11-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://www.nowscripts.in/interview-prep/itsm-fundamentals-change-management</loc>
-    <lastmod>2026-08-07</lastmod>
+    <loc>https://www.nowscripts.in/paths/platform-analytics</loc>
+    <lastmod>2026-11-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://www.nowscripts.in/interview-prep/itsm-fundamentals-incident-management</loc>
-    <lastmod>2026-08-07</lastmod>
+    <loc>https://www.nowscripts.in/paths/security-operations</loc>
+    <lastmod>2026-11-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://www.nowscripts.in/interview-prep/itsm-fundamentals-problem-management</loc>
-    <lastmod>2026-08-07</lastmod>
+    <loc>https://www.nowscripts.in/paths/service-provider</loc>
+    <lastmod>2026-11-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://www.nowscripts.in/interview-prep/mock-interviews-admin-mock</loc>
-    <lastmod>2026-08-07</lastmod>
+    <loc>https://www.nowscripts.in/paths/sourcing-procurement-operations</loc>
+    <lastmod>2026-11-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://www.nowscripts.in/interview-prep/mock-interviews-developer-mock</loc>
-    <lastmod>2026-08-07</lastmod>
+    <loc>https://www.nowscripts.in/paths/accounts-payable-operations</loc>
+    <lastmod>2026-11-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://www.nowscripts.in/interview-prep/scenario-questions-real-world-scenarios</loc>
-    <lastmod>2026-08-15</lastmod>
+    <loc>https://www.nowscripts.in/paths/supplier-lifecycle-operations</loc>
+    <lastmod>2026-11-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://www.nowscripts.in/interview-prep/servicenow-basics-architecture</loc>
-    <lastmod>2026-08-07</lastmod>
+    <loc>https://www.nowscripts.in/paths/finance-case-management</loc>
+    <lastmod>2026-11-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://www.nowscripts.in/interview-prep/servicenow-basics-cloud-computing</loc>
-    <lastmod>2026-08-07</lastmod>
+    <loc>https://www.nowscripts.in/paths/strategic-portfolio-management</loc>
+    <lastmod>2026-11-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://www.nowscripts.in/interview-prep/servicenow-basics-multi-tenant-architecture</loc>
-    <lastmod>2026-08-07</lastmod>
+    <loc>https://www.nowscripts.in/paths/workplace-health-safety</loc>
+    <lastmod>2026-11-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://www.nowscripts.in/interview-prep/servicenow-basics-what-is-servicenow</loc>
-    <lastmod>2026-08-07</lastmod>
+    <loc>https://www.nowscripts.in/paths/financial-services-operations</loc>
+    <lastmod>2026-11-17</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.nowscripts.in/paths/public-sector-digital-services</loc>
+    <lastmod>2026-11-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.nowscripts.in/paths/healthcare-life-sciences</loc>
+    <lastmod>2026-11-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.nowscripts.in/paths/clinical-device-management</loc>
+    <lastmod>2026-11-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.nowscripts.in/paths/manufacturing-commercial-operations</loc>
+    <lastmod>2026-11-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.nowscripts.in/paths/technology-provider-service-management</loc>
+    <lastmod>2026-11-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.nowscripts.in/paths/telecom-media-service-management</loc>
+    <lastmod>2026-11-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.nowscripts.in/paths/telecom-network-inventory</loc>
+    <lastmod>2026-11-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.nowscripts.in/paths/telecom-service-operations-management</loc>
+    <lastmod>2026-11-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.nowscripts.in/paths/retail</loc>
+    <lastmod>2026-11-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.nowscripts.in/paths/bridging-gap-csm</loc>
+    <lastmod>2026-11-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.nowscripts.in/paths/now-assist-ai-agent/lessons/introduction-to-generative-ai</loc>
+    <lastmod>2026-11-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.nowscripts.in/paths/now-assist-ai-agent/lessons/now-assist-essentials</loc>
+    <lastmod>2026-11-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.nowscripts.in/paths/now-assist-ai-agent/lessons/introduction-to-agentic-ai</loc>
+    <lastmod>2026-11-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.nowscripts.in/paths/now-assist-ai-agent/lessons/ai-agent-essentials</loc>
+    <lastmod>2026-11-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.nowscripts.in/paths/now-assist-ai-agent/lessons/ai-agent-delivery-accreditation</loc>
+    <lastmod>2026-11-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.nowscripts.in/learn/advanced-development/application-menus</loc>
@@ -362,7 +458,7 @@
   </url>
   <url>
     <loc>https://www.nowscripts.in/learn/cad-business-rules-1/topic-12-business-rules</loc>
-    <lastmod>2026-09-14</lastmod>
+    <lastmod>2026-11-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -458,7 +554,7 @@
   </url>
   <url>
     <loc>https://www.nowscripts.in/learn/cad-glide-apis-1/topic-1-glide-api-gliderecord</loc>
-    <lastmod>2026-09-14</lastmod>
+    <lastmod>2026-11-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -974,7 +1070,7 @@
   </url>
   <url>
     <loc>https://www.nowscripts.in/learn/csa-intro-setup/ch1-servicenow-intro</loc>
-    <lastmod>2026-10-26</lastmod>
+    <lastmod>2026-11-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -4310,7 +4406,7 @@
   </url>
   <url>
     <loc>https://www.nowscripts.in/learn/itsm-problem-management/problem-management-overview</loc>
-    <lastmod>2026-10-11</lastmod>
+    <lastmod>2026-11-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -8063,5 +8159,29 @@
     <lastmod>2026-10-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.nowscripts.in/interview-prep/2026-guide</loc>
+    <lastmod>2026-11-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.nowscripts.in/interview-prep/interview-questions</loc>
+    <lastmod>2026-11-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.nowscripts.in/interview-prep/scenario</loc>
+    <lastmod>2026-11-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.nowscripts.in/interview-prep/references</loc>
+    <lastmod>2026-11-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
 </urlset>

@@ -1,3 +1,14 @@
+---
+title: "Introduction to ServiceNow: Architecture, History & Core Concepts"
+description: "Comprehensive introduction to the ServiceNow cloud platform, multi-instance architecture, release history (Washington DC / Xanadu), and CSA exam fundamentals."
+difficulty: "Beginner"
+order: 1
+tags: ["ServiceNow Fundamentals", "Architecture", "CSA Exam", "Administration"]
+author: "NowScripts Technical Team"
+lastUpdated: "2026-11-20"
+verifiedRelease: "Washington DC / Xanadu"
+---
+
 
 ## What is ServiceNow?
 
@@ -131,14 +142,16 @@ ServiceNow was founded in **2004 by Fred Luddy**, a former executive at BMC Soft
 
 | Year | Milestone |
 |---|---|
-| 2004 | ServiceNow was founded by Fred Luddy. |
-| 2005 | Launched its first product: ServiceNow ITSM. |
-| 2006 | Raised its first round of venture capital funding. |
-| 2007 | Began expanding product offerings beyond ITSM. |
-| 2012 | Went public on the New York Stock Exchange (NYSE). |
-| 2016 | Acquired Zendesk, a popular customer service platform. |
-| 2019 | Acquired AppDynamics (software performance management). |
-| 2020 | Acquired Passage AI (conversational AI company). |
+| 2004 | ServiceNow was founded by Fred Luddy (originally as Glidesoft, Inc.). |
+| 2005 | Launched its initial enterprise cloud workflow application. |
+| 2006 | Rebranded to ServiceNow and raised venture capital funding. |
+| 2012 | Completed Initial Public Offering (IPO) on the New York Stock Exchange (NYSE: NOW). |
+| 2017 | Acquired DxContinuum, laying the groundwork for platform Predictive Intelligence. |
+| 2019 | Bill McDermott appointed Chief Executive Officer. |
+| 2020 | Acquired Passage AI and Element AI, establishing the foundation for generative AI. |
+| 2021 | Acquired Lightstep (cloud-native observability) and Intellibot (RPA). |
+| 2023 | Launched generative AI capabilities across ITSM and CSM in the Vancouver release. |
+| 2024 | Introduced Now Assist and autonomous AI Agents across Washington DC and Xanadu releases. |
 
 > **NOTE:** Today ServiceNow is one of the leading providers of cloud-based enterprise software, expanded to cover ITOM, HR, CSM, and Security Operations, serving customers in virtually every industry worldwide.
 
@@ -229,3 +242,10 @@ ServiceNow is built on a **modular architecture** allowing flexibility and custo
 * **Infrastructure Layer:** Underlying hardware, software, and networking resources.
 
 > **REMEMBER:** The specific architecture of a ServiceNow instance will vary depending on the customer's needs and requirements.
+
+---
+
+## Official References & Product Documentation
+- [ServiceNow Official Product Documentation](https://docs.servicenow.com)
+- [ServiceNow Developer Program & Personal Developer Instances](https://developer.servicenow.com)
+- [ServiceNow Multi-Instance Architecture Whitepaper](https://www.servicenow.com)

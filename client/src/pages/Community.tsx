@@ -25,6 +25,7 @@ import {
 import LandingNavbar from "../components/LandingNavbar";
 import { FooterV2 } from "../components/landing/FooterV2";
 import { SEO } from "../components/SEO";
+import { createBreadcrumbSchema } from '../utils/schemaHelper';
 
 // Discord SVG Icon matching Odin's Discord button
 function DiscordIcon({ className = "w-5 h-5" }: { className?: string }) {
@@ -253,9 +254,15 @@ export default function Community() {
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col font-sans text-gray-900">
       <SEO 
-        title="Join the Community | NowScripts"
-        description="Join the NowScripts ServiceNow Developer Community. Grow alongside other developers, review real-world Glide scripts, prepare for CSA and CAD certifications, and collaborate."
+        title="NowScripts Community | ServiceNow Developers, Mentorship & Collaboration"
+        description="Join thousands of ServiceNow developers, administrators, and architects. Discuss Glide scripts, prepare for CSA and CAD certifications, share interview tips, and solve real-world platform challenges."
         canonicalUrl="https://www.nowscripts.in/community"
+        schema={[
+          createBreadcrumbSchema([
+            { name: "Home", url: "/" },
+            { name: "Community", url: "/community" }
+          ])
+        ]}
       />
 
       <LandingNavbar />
