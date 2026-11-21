@@ -1,8 +1,14 @@
 import { motion } from "framer-motion";
 import { ArrowRight, Award, Search, CheckCircle } from "lucide-react";
 import { SEO } from "../components/SEO";
+import { createBreadcrumbSchema } from "../utils/schemaHelper";
 
 export default function CertificationCenter() {
+ const breadcrumbSchema = createBreadcrumbSchema([
+   { name: "Home", url: "https://www.nowscripts.in/" },
+   { name: "Certifications", url: "https://www.nowscripts.in/certifications" }
+ ]);
+
  const certifications = [
  {
  title: "ServiceNow Certified System Administrator",
@@ -36,6 +42,7 @@ export default function CertificationCenter() {
      title="ServiceNow Certification Center | CSA, CAD & CIS-ITSM Exam Prep | NowScripts"
      description="Track your progress towards official ServiceNow certifications. Complete study roadmaps, exam blueprint domain coverage, and hands-on preparation for CSA, CAD, and CIS-ITSM credentials."
      canonicalUrl="https://www.nowscripts.in/certifications"
+     schema={[breadcrumbSchema]}
    />
  
  <div className="max-w-7xl mx-auto px-6 lg:px-8 pt-12">

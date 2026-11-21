@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { SEO } from '../components/SEO';
+import { createBreadcrumbSchema } from '../utils/schemaHelper';
 import { DarkFooterSimple } from '../components/landing/dark/DarkFooterSimple';
 
 export default function Contact() {
@@ -29,24 +30,10 @@ export default function Contact() {
     }, 600);
   };
 
-  const breadcrumbSchema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      {
-        "@type": "ListItem",
-        "position": 1,
-        "name": "Home",
-        "item": "https://www.nowscripts.in/"
-      },
-      {
-        "@type": "ListItem",
-        "position": 2,
-        "name": "Contact",
-        "item": "https://www.nowscripts.in/contact"
-      }
-    ]
-  };
+  const breadcrumbSchema = createBreadcrumbSchema([
+    { name: "Home", url: "/" },
+    { name: "Contact", url: "/contact" }
+  ]);
 
   const contactPageSchema = {
     "@context": "https://schema.org",

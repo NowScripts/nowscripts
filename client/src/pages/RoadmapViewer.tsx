@@ -13,6 +13,7 @@ import {
 import { roadmaps } from '../data/roadmapsData';
 import { OdinBadge } from '../components/roadmap/OdinBadge';
 import { SEO } from '../components/SEO';
+import { createBreadcrumbSchema, createCourseSchema } from '../utils/schemaHelper';
 import type { RoadmapNode } from '../types/roadmap';
 
 // ─── Lesson type badge styling ────────────────────────────────────────────────
@@ -130,6 +131,19 @@ export default function RoadmapViewer() {
 
   const badgeType = getBadgeType(roadmap.category, roadmap.id);
 
+  const breadcrumbSchema = useMemo(() => createBreadcrumbSchema([
+    { name: 'Home', url: 'https://www.nowscripts.in/' },
+    { name: 'Learning Paths', url: 'https://www.nowscripts.in/paths' },
+    { name: roadmap.title, url: `https://www.nowscripts.in/paths/${roadmap.slug}` },
+  ]), [roadmap]);
+
+  const courseSchema = useMemo(() => createCourseSchema({
+    name: `${roadmap.title} Learning Path`,
+    description: roadmap.description,
+    url: `https://www.nowscripts.in/paths/${roadmap.slug}`,
+    educationalLevel: roadmap.category || 'All Levels',
+  }), [roadmap]);
+
   return (
     <div className="bg-gray-50 dark:bg-[#090909] min-h-screen font-sans text-gray-600 dark:text-[#D4D4D4] pb-32 pt-20 transition-colors duration-200">
       <SEO
@@ -137,6 +151,7 @@ export default function RoadmapViewer() {
         description={roadmap.description}
         canonicalUrl={`https://www.nowscripts.in/paths/${roadmap.slug}`}
         type="article"
+        schema={[breadcrumbSchema, courseSchema]}
       />
 
       <div className="max-w-3xl mx-auto px-4 sm:px-6">

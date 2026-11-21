@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { SEO } from '../components/SEO';
+import { createBreadcrumbSchema } from '../utils/schemaHelper';
 import { DarkFooterSimple } from '../components/landing/dark/DarkFooterSimple';
 
 export default function Privacy() {
@@ -72,24 +73,10 @@ export default function Privacy() {
     { id: 'contact', label: 'How to contact us' },
   ];
 
-  const breadcrumbSchema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      {
-        "@type": "ListItem",
-        "position": 1,
-        "name": "Home",
-        "item": "https://www.nowscripts.in/"
-      },
-      {
-        "@type": "ListItem",
-        "position": 2,
-        "name": "Privacy Policy",
-        "item": "https://www.nowscripts.in/privacy"
-      }
-    ]
-  };
+  const breadcrumbSchema = createBreadcrumbSchema([
+    { name: "Home", url: "/" },
+    { name: "Privacy Policy", url: "/privacy" }
+  ]);
 
   const privacySchema = {
     "@context": "https://schema.org",

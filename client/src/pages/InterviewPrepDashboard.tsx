@@ -11,6 +11,7 @@ import { useAuthModal } from "../contexts/AuthModalContext";
 import { motion, AnimatePresence } from "framer-motion";
 import { SEO } from "../components/SEO";
 import { Breadcrumbs } from "../components/common/Breadcrumbs";
+import { createBreadcrumbSchema } from "../utils/schemaHelper";
 
 // --- Types ---
 interface Category {
@@ -233,25 +234,12 @@ export default function InterviewPrepDashboard() {
     description={activeCategory ? `Master real-world ServiceNow ${activeCategory.title} interview questions with verified answers, architecture explanations, and code examples.` : "Prepare for technical interviews with 250+ verified ServiceNow interview questions and scenario answers across Administration, Development, ITSM, and Glide APIs."}
     canonicalUrl={`https://www.nowscripts.in/interview-prep${categoryId ? `/${categoryId}` : ''}`}
     schema={[
-      {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        "itemListElement": [
-          {
-            "@type": "ListItem",
-            "position": 1,
-            "name": "Home",
-            "item": "https://www.nowscripts.in/"
-          },
-          {
-            "@type": "ListItem",
-            "position": 2,
-            "name": "Interview Prep",
-            "item": "https://www.nowscripts.in/interview-prep"
-          }
-        ]
-      },
-      questionBank ? {
+      createBreadcrumbSchema([
+        { name: "Home", url: "/" },
+        { name: "Interview Prep", url: "/interview-prep" },
+        ...(activeCategory && categoryId ? [{ name: activeCategory.title, url: `/interview-prep/${categoryId}` }] : [])
+      ]),
+      ...(questionBank ? [{
         "@context": "https://schema.org",
         "@type": "FAQPage",
         "mainEntity": questionBank.modules.flatMap(m => m.questions).slice(0, 10).map(q => ({
@@ -262,7 +250,7 @@ export default function InterviewPrepDashboard() {
             "text": q.explanation || "Answer available on the platform."
           }
         }))
-      } : {}
+      }] : [])
     ]}
   />
 

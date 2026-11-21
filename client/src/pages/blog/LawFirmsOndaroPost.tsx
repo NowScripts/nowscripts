@@ -3,18 +3,39 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { SEO } from '../../components/SEO';
 import { DarkFooterSimple } from '../../components/landing/dark/DarkFooterSimple';
+import { createBreadcrumbSchema, createBlogPostingSchema } from '../../utils/schemaHelper';
 
 export default function LawFirmsOndaroPost() {
   const [subscribed, setSubscribed] = useState(false);
+
+  const postUrl = "https://www.nowscripts.in/blogs/why-law-firms-choose-servicenow-partner";
+  const postDescription = "Discover why top global and mid-sized law firms choose NowScripts to modernize practice management, workplace delivery, IT asset management, and governed AI on ServiceNow.";
+
+  const breadcrumbSchema = createBreadcrumbSchema([
+    { name: "Home", url: "https://www.nowscripts.in/" },
+    { name: "Blog", url: "https://www.nowscripts.in/blogs" },
+    { name: "Why Law Firms Choose NowScripts", url: postUrl }
+  ]);
+
+  const blogPostingSchema = createBlogPostingSchema({
+    headline: "Why Law Firms Choose NowScripts as Their ServiceNow Partner",
+    description: postDescription,
+    url: postUrl,
+    imageUrl: "https://www.nowscripts.in/images/ondaro/hero_artboard.webp",
+    datePublished: "2026-11-14T08:00:00+00:00",
+    dateModified: "2026-11-19T06:00:00+00:00",
+    authorName: "NowScripts Legal Enterprise Practice"
+  });
 
   return (
     <div className="bg-white min-h-screen text-[#010B19] font-sans antialiased selection:bg-sky-200 selection:text-slate-900 dark:selection:bg-sky-400 dark:selection:text-slate-950">
       <SEO 
         title="Why Law Firms Choose NowScripts as Their ServiceNow Partner | NowScripts Blog"
-        description="Discover why top global and mid-sized law firms choose NowScripts to modernize practice management, workplace delivery, IT asset management, and governed AI on ServiceNow."
-        canonicalUrl="https://www.nowscripts.in/blogs/why-law-firms-choose-servicenow-partner"
+        description={postDescription}
+        canonicalUrl={postUrl}
         ogImage="https://www.nowscripts.in/images/ondaro/hero_artboard.webp"
         type="article"
+        schema={[breadcrumbSchema, blogPostingSchema]}
       />
 
       {/* =========================================================================

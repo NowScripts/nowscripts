@@ -1,0 +1,175 @@
+/**
+ * Schema.org Structured Data Generators for NowScripts
+ * Adheres strictly to Schema.org standards without fabricating
+ * ratings, reviews, prices, or false completion statistics.
+ */
+
+export const ORGANIZATION_ID = "https://www.nowscripts.in/#organization";
+export const WEBSITE_ID = "https://www.nowscripts.in/#website";
+
+export const BASE_ORGANIZATION_SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": ORGANIZATION_ID,
+  "name": "NowScripts",
+  "url": "https://www.nowscripts.in/",
+  "logo": "https://www.nowscripts.in/nowscripts-logo-dark.png",
+  "description": "Where the ServiceNow Community Learns, Connects, and Grows. Independent learning platform for ServiceNow developers, administrators, and architects.",
+  "sameAs": [
+    "https://www.linkedin.com/company/nowscripts",
+    "https://github.com/NowScripts",
+    "https://discord.gg/22ubf5fVR"
+  ]
+};
+
+export const BASE_WEBSITE_SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": WEBSITE_ID,
+  "name": "NowScripts",
+  "url": "https://www.nowscripts.in/",
+  "publisher": {
+    "@id": ORGANIZATION_ID
+  },
+  "inLanguage": "en-US"
+};
+
+export interface BreadcrumbItem {
+  name: string;
+  url: string;
+}
+
+/**
+ * Generates valid BreadcrumbList structured data with absolute URLs
+ */
+export function createBreadcrumbSchema(items: BreadcrumbItem[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": items.map((item, index) => ({
+      "@type": "ListItem",
+      "position": index + 1,
+      "name": item.name,
+      "item": item.url.startsWith('http') ? item.url : `https://www.nowscripts.in${item.url.startsWith('/') ? '' : '/'}${item.url}`
+    }))
+  };
+}
+
+export interface BlogPostingOptions {
+  headline: string;
+  description: string;
+  url: string;
+  imageUrl: string;
+  datePublished: string;
+  dateModified?: string;
+  authorName?: string;
+}
+
+/**
+ * Generates valid BlogPosting schema for published editorial articles
+ */
+export function createBlogPostingSchema({
+  headline,
+  description,
+  url,
+  imageUrl,
+  datePublished,
+  dateModified,
+  authorName = "NowScripts Editorial Team"
+}: BlogPostingOptions) {
+  const fullUrl = url.startsWith('http') ? url : `https://www.nowscripts.in${url.startsWith('/') ? '' : '/'}${url}`;
+  const fullImageUrl = imageUrl.startsWith('http') ? imageUrl : `https://www.nowscripts.in${imageUrl.startsWith('/') ? '' : '/'}${imageUrl}`;
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": `${fullUrl}#article`,
+    "headline": headline,
+    "description": description,
+    "url": fullUrl,
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": fullUrl
+    },
+    "image": fullImageUrl,
+    "datePublished": datePublished,
+    "dateModified": dateModified || datePublished,
+    "author": {
+      "@type": "Organization",
+      "name": authorName,
+      "url": "https://www.nowscripts.in/"
+    },
+    "publisher": {
+      "@id": ORGANIZATION_ID
+    }
+  };
+}
+
+export interface CourseSchemaOptions {
+  name: string;
+  description: string;
+  url: string;
+  educationalLevel?: string;
+}
+
+/**
+ * Generates verified Course schema for learning paths
+ * Never fabricates ratings, reviews, prices, or instructors
+ */
+export function createCourseSchema({
+  name,
+  description,
+  url,
+  educationalLevel
+}: CourseSchemaOptions) {
+  const fullUrl = url.startsWith('http') ? url : `https://www.nowscripts.in${url.startsWith('/') ? '' : '/'}${url}`;
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "Course",
+    "@id": `${fullUrl}#course`,
+    "name": name,
+    "description": description,
+    "url": fullUrl,
+    "provider": {
+      "@id": ORGANIZATION_ID
+    },
+    "isAccessibleForFree": true,
+    ...(educationalLevel ? { "educationalLevel": educationalLevel } : {})
+  };
+}
+
+export interface LearningResourceOptions {
+  name: string;
+  description: string;
+  url: string;
+  category?: string;
+}
+
+/**
+ * Generates verified LearningResource schema for individual lessons
+ */
+export function createLearningResourceSchema({
+  name,
+  description,
+  url,
+  category
+}: LearningResourceOptions) {
+  const fullUrl = url.startsWith('http') ? url : `https://www.nowscripts.in${url.startsWith('/') ? '' : '/'}${url}`;
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "LearningResource",
+    "@id": `${fullUrl}#resource`,
+    "name": name,
+    "description": description,
+    "url": fullUrl,
+    "learningResourceType": "Lesson",
+    "educationalUse": "Instruction",
+    "provider": {
+      "@id": ORGANIZATION_ID
+    },
+    "isAccessibleForFree": true,
+    ...(category ? { "genre": category } : {})
+  };
+}

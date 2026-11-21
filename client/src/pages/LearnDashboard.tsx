@@ -17,6 +17,7 @@ import { PracticeViewer } from "../components/learn/PracticeViewer";
 import FloatingAIBotButton from "../components/FloatingAIBotButton";
 import { BrandLogo } from "../components/BrandLogo";
 import { SEO } from "../components/SEO";
+import { createBreadcrumbSchema, createLearningResourceSchema } from "../utils/schemaHelper";
 import { httpRequest } from "../interceptor/axiosInterceptor";
 import { url } from "../baseUrl";
 
@@ -627,6 +628,20 @@ export default function LearnDashboard() {
     : `Master ServiceNow ${activeLesson.title} with step-by-step developer tutorials, architecture explanations, and practical implementation scenarios.`;
   const seoCanonical = `https://www.nowscripts.in/learn/${activeLesson.categorySlug}/${activeLesson.slug}`;
 
+  const breadcrumbSchema = createBreadcrumbSchema([
+    { name: 'Home', url: 'https://www.nowscripts.in/' },
+    { name: 'Learning Catalog', url: 'https://www.nowscripts.in/learn' },
+    { name: activeLesson.category || 'Module', url: `https://www.nowscripts.in/learn/${activeLesson.categorySlug}` },
+    { name: activeLesson.title, url: seoCanonical }
+  ]);
+
+  const resourceSchema = createLearningResourceSchema({
+    name: activeLesson.title,
+    description: seoDescription,
+    url: seoCanonical,
+    category: activeLesson.category
+  });
+
   return (
     <>
       <SEO 
@@ -634,6 +649,7 @@ export default function LearnDashboard() {
         description={seoDescription}
         canonicalUrl={seoCanonical}
         type="article"
+        schema={[breadcrumbSchema, resourceSchema]}
       />
  {activeTab === 'practice' && (
    <style>{`

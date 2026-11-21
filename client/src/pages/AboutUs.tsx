@@ -4,6 +4,7 @@ import { Mail, Users, ArrowRight } from 'lucide-react';
 import LandingNavbar from '../components/LandingNavbar';
 import { FooterV2 } from '../components/landing/FooterV2';
 import { SEO } from '../components/SEO';
+import { createBreadcrumbSchema, BASE_ORGANIZATION_SCHEMA } from '../utils/schemaHelper';
 
 function GithubIcon({ className = "w-8 h-8" }: { className?: string }) {
   return (
@@ -102,31 +103,13 @@ export default function AboutUs() {
     window.scrollTo(0, 0);
   }, []);
 
-  const breadcrumbSchema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      {
-        "@type": "ListItem",
-        "position": 1,
-        "name": "Home",
-        "item": "https://www.nowscripts.in/"
-      },
-      {
-        "@type": "ListItem",
-        "position": 2,
-        "name": "About",
-        "item": "https://www.nowscripts.in/about"
-      }
-    ]
-  };
+  const breadcrumbSchema = createBreadcrumbSchema([
+    { name: "Home", url: "/" },
+    { name: "About", url: "/about" }
+  ]);
 
   const organizationSchema = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": "NowScripts",
-    "url": "https://www.nowscripts.in/",
-    "logo": "https://www.nowscripts.in/nowscripts-logo-dark.png",
+    ...BASE_ORGANIZATION_SCHEMA,
     "founder": [
       {
         "@type": "Person",

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { DarkFooterSimple } from '../components/landing/dark/DarkFooterSimple';
 import { Search, Users, MapPin, Globe } from 'lucide-react';
 import { SEO } from '../components/SEO';
+import { createBreadcrumbSchema } from '../utils/schemaHelper';
 
 export interface JobListing {
   id: string;
@@ -36,6 +37,12 @@ export default function Careers() {
         title="Careers at NowScripts | Join the ServiceNow Education Team"
         description="Explore career opportunities at NowScripts. Join our mission to build open source, high-quality ServiceNow education and developer tools."
         canonicalUrl="https://www.nowscripts.in/careers"
+        schema={[
+          createBreadcrumbSchema([
+            { name: "Home", url: "/" },
+            { name: "Careers", url: "/careers" }
+          ])
+        ]}
       />
       <div className="max-w-[1200px] mx-auto px-6 pt-32 md:pt-40 pb-20">
         

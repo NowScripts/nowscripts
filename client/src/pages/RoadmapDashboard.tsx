@@ -8,15 +8,24 @@ import { RoadmapCard } from '../components/roadmap/RoadmapCard';
 import { OdinBadge } from '../components/roadmap/OdinBadge';
 import FloatingAIBotButton from '../components/FloatingAIBotButton';
 import { roadmaps } from '../data/roadmapsData';
+import { createBreadcrumbSchema } from '../utils/schemaHelper';
 
-// ─── JSON-LD schemas ──────────────────────────────────────────────────────────
-const breadcrumbSchema = {
+const breadcrumbSchema = createBreadcrumbSchema([
+  { name: 'Home', url: 'https://www.nowscripts.in/' },
+  { name: 'Learning Paths', url: 'https://www.nowscripts.in/paths' },
+]);
+
+const itemListSchema = {
   '@context': 'https://schema.org',
-  '@type': 'BreadcrumbList',
-  itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.nowscripts.in/' },
-    { '@type': 'ListItem', position: 2, name: 'All Paths', item: 'https://www.nowscripts.in/paths' },
-  ],
+  '@type': 'ItemList',
+  'name': 'ServiceNow Learning Paths & Roadmaps',
+  'description': 'Role-based ServiceNow learning roadmaps covering CSA, CAD, CIS, ITOM, and Now Assist AI.',
+  'itemListElement': roadmaps.map((r, index) => ({
+    '@type': 'ListItem',
+    'position': index + 1,
+    'name': r.title,
+    'url': `https://www.nowscripts.in/paths/${r.slug}`
+  }))
 };
 
 const CATEGORIES = [
@@ -81,25 +90,13 @@ export default function RoadmapDashboard() {
     );
   }, [query, foundationPath]);
 
-  const courseSchemas = roadmaps.map(r => ({
-    '@context': 'https://schema.org',
-    '@type': 'Course',
-    name: r.title,
-    description: r.description,
-    provider: {
-      '@type': 'Organization',
-      name: 'NowScripts',
-      sameAs: 'https://www.nowscripts.in/',
-    },
-  }));
-
   return (
     <div className="bg-gray-50 dark:bg-[#090909] min-h-screen font-sans selection:bg-sky-200 selection:text-slate-900 dark:selection:bg-sky-400 dark:selection:text-slate-950 pb-32 pt-20 transition-colors duration-200">
       <SEO
         title="ServiceNow Learning Paths & Career Roadmaps | NowScripts"
         description="Explore 40+ structured ServiceNow learning paths modeled on official enterprise specializations. Step-by-step curriculum for CSA, CAD, Now Assist AI, ITSM, and ITOM."
         canonicalUrl="https://www.nowscripts.in/paths"
-        schema={[breadcrumbSchema, ...courseSchemas]}
+        schema={[breadcrumbSchema, itemListSchema]}
       />
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">

@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { SEO } from '../../components/SEO';
 import { DarkFooterSimple } from '../../components/landing/dark/DarkFooterSimple';
+import { createBreadcrumbSchema, createBlogPostingSchema } from '../../utils/schemaHelper';
 
 export default function ServiceNowFortune500Post() {
   const [copied, setCopied] = useState(false);
@@ -28,14 +29,34 @@ export default function ServiceNowFortune500Post() {
     setTimeout(() => setCopied(false), 2500);
   };
 
+  const postUrl = "https://www.nowscripts.in/blogs/servicenow-is-a-fortune-500-company-for-the-fourth-year-in-a-row";
+  const postDescription = "ServiceNow makes the Fortune 500 for the fourth consecutive year, advancing to #333 with $13.28B in revenue. Here is what the verified financial numbers show and why enterprises standardize on one platform.";
+
+  const breadcrumbSchema = createBreadcrumbSchema([
+    { name: "Home", url: "https://www.nowscripts.in/" },
+    { name: "Blog", url: "https://www.nowscripts.in/blogs" },
+    { name: "ServiceNow Fortune 500 Recognition", url: postUrl }
+  ]);
+
+  const blogPostingSchema = createBlogPostingSchema({
+    headline: "ServiceNow Is a Fortune 500 Company for the Fourth Year in a Row",
+    description: postDescription,
+    url: postUrl,
+    imageUrl: "https://www.nowscripts.in/images/blogs/servicenow-fortune-500-2026.jpg",
+    datePublished: "2026-11-19T08:00:00+00:00",
+    dateModified: "2026-11-21T06:00:00+00:00",
+    authorName: "NowScripts Platform Intelligence"
+  });
+
   return (
     <div className="bg-white min-h-screen text-[#171A1E] font-sans selection:bg-sky-200 selection:text-slate-900">
       <SEO 
         title="ServiceNow Is a Fortune 500 Company for the Fourth Year in a Row | NowScripts Blog"
-        description="ServiceNow makes the Fortune 500 for the fourth consecutive year, advancing to #333 with $13.28B in revenue. Here is what the verified financial numbers show and why enterprises standardize on one platform."
-        canonicalUrl="https://www.nowscripts.in/blogs/servicenow-is-a-fortune-500-company-for-the-fourth-year-in-a-row"
+        description={postDescription}
+        canonicalUrl={postUrl}
         ogImage="https://www.nowscripts.in/images/blogs/servicenow-fortune-500-2026.jpg"
         type="article"
+        schema={[breadcrumbSchema, blogPostingSchema]}
       />
 
       {/* ── TOP HERO BANNER (Soft Enterprise Blue #EDF4FF) ── */}

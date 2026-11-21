@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Printer, ListFilter, Globe, ChevronDown, Check } from 'lucide-react';
 import { SEO } from '../components/SEO';
+import { createBreadcrumbSchema } from '../utils/schemaHelper';
 import { DarkFooterSimple } from '../components/landing/dark/DarkFooterSimple';
 
 export default function Terms() {
@@ -27,24 +28,10 @@ export default function Terms() {
     { code: 'hi', name: 'हिन्दी' },
   ];
 
-  const breadcrumbSchema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      {
-        "@type": "ListItem",
-        "position": 1,
-        "name": "Home",
-        "item": "https://www.nowscripts.in/"
-      },
-      {
-        "@type": "ListItem",
-        "position": 2,
-        "name": "Terms and Conditions",
-        "item": "https://www.nowscripts.in/terms"
-      }
-    ]
-  };
+  const breadcrumbSchema = createBreadcrumbSchema([
+    { name: "Home", url: "/" },
+    { name: "Terms and Conditions", url: "/terms" }
+  ]);
 
   const legalDocumentSchema = {
     "@context": "https://schema.org",

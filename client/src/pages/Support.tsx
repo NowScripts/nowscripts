@@ -19,6 +19,7 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { SEO } from '../components/SEO';
+import { createBreadcrumbSchema } from '../utils/schemaHelper';
 import { DarkFooterSimple } from '../components/landing/dark/DarkFooterSimple';
 
 interface GuideItem {
@@ -184,6 +185,12 @@ export default function Support() {
         title="Help Center & Support | NowScripts"
         description="Search NowScripts guides, learn ServiceNow fundamentals, explore 2026 certification roadmaps, or ask our support team a question."
         canonicalUrl="https://www.nowscripts.in/support"
+        schema={[
+          createBreadcrumbSchema([
+            { name: "Home", url: "/" },
+            { name: "Help & Support", url: "/support" }
+          ])
+        ]}
       />
 
       {/* =========================================================================

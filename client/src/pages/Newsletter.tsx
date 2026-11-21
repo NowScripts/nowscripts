@@ -6,6 +6,7 @@ import { Search, Filter, Calendar, ExternalLink, Sparkles, BookOpen, Settings, U
 import { useAppContext } from "../App";
 import { url } from "../baseUrl";
 import { SEO } from "../components/SEO";
+import { createBreadcrumbSchema } from '../utils/schemaHelper';
 
 interface Article {
   _id: string;
@@ -109,6 +110,12 @@ export default function Newsletter() {
         title="ServiceNow Pulse Newsletter | Platform Releases & Ecosystem Updates | NowScripts"
         description="Your daily digest of ServiceNow ecosystem updates, platform releases, certifications, and technical community highlights."
         canonicalUrl="https://www.nowscripts.in/newsletter"
+        schema={[
+          createBreadcrumbSchema([
+            { name: "Home", url: "/" },
+            { name: "Newsletter", url: "/newsletter" }
+          ])
+        ]}
       />
       
       <div className="max-w-[1400px] mx-auto px-6 lg:px-8 relative z-10">
