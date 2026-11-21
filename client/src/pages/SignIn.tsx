@@ -26,9 +26,10 @@ export default function SignIn() {
  return (
  <>
   <SEO 
-    title="Login | NowScripts"
-    description="Sign in to your NowScripts account to access ServiceNow courses, track your progress, and participate in the community."
+    title="Sign In to NowScripts | ServiceNow Learning & Community"
+    description="Sign in to your NowScripts account to access ServiceNow courses, track your certification progress, and participate in technical discussions."
     canonicalUrl="https://www.nowscripts.in/login"
+    noindex={true}
   />
   <div
  style={{

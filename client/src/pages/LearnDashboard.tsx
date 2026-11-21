@@ -16,6 +16,7 @@ import { CertificationPath } from "../components/learn/CertificationPath";
 import { PracticeViewer } from "../components/learn/PracticeViewer";
 import FloatingAIBotButton from "../components/FloatingAIBotButton";
 import { BrandLogo } from "../components/BrandLogo";
+import { SEO } from "../components/SEO";
 import { httpRequest } from "../interceptor/axiosInterceptor";
 import { url } from "../baseUrl";
 
@@ -589,6 +590,11 @@ export default function LearnDashboard() {
  if (!activeLesson) {
  return (
  <div className="flex flex-col items-center justify-center h-screen bg-gray-50 p-8 text-center">
+   <SEO 
+     title="Content Coming Soon | ServiceNow Learning | NowScripts"
+     description="The requested ServiceNow learning module is currently being updated with latest platform content."
+     noindex={true}
+   />
  <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 max-w-md">
  <div className="w-16 h-16 bg-now-primary/10 text-now-primary rounded-full flex items-center justify-center mx-auto mb-6">
  <BookOpen className="w-8 h-8" />
@@ -615,8 +621,20 @@ export default function LearnDashboard() {
   const labLessonForCurrentModule = allLessons.find(l => l.type === 'project' && l.categorySlug === activeLesson.categorySlug);
   const exerciseContent = labLessonForCurrentModule?.rawMarkdown ? labLessonForCurrentModule.rawMarkdown.replace(/^---[\s\S]+?---/, '').trim() : "";
 
+  const seoTitle = `${activeLesson.title} | ServiceNow ${activeLesson.category || 'Tutorial'} | NowScripts`;
+  const seoDescription = activeLesson.description 
+    ? activeLesson.description 
+    : `Master ServiceNow ${activeLesson.title} with step-by-step developer tutorials, architecture explanations, and practical implementation scenarios.`;
+  const seoCanonical = `https://www.nowscripts.in/learn/${activeLesson.categorySlug}/${activeLesson.slug}`;
+
   return (
     <>
+      <SEO 
+        title={seoTitle}
+        description={seoDescription}
+        canonicalUrl={seoCanonical}
+        type="article"
+      />
  {activeTab === 'practice' && (
    <style>{`
      @media (max-width: 1023px) {

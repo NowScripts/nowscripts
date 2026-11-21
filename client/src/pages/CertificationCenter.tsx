@@ -1,5 +1,7 @@
 import { motion } from "framer-motion";
 import { ArrowRight, Award, Search, CheckCircle } from "lucide-react";
+import { SEO } from "../components/SEO";
+
 export default function CertificationCenter() {
  const certifications = [
  {
@@ -30,6 +32,11 @@ export default function CertificationCenter() {
 
  return (
  <div className="bg-now-background min-h-screen text-white font-sans selection:bg-sky-200 dark:selection:bg-sky-400 selection:text-slate-900 dark:selection:text-slate-950 pb-20">
+   <SEO 
+     title="ServiceNow Certification Center | CSA, CAD & CIS-ITSM Exam Prep | NowScripts"
+     description="Track your progress towards official ServiceNow certifications. Complete study roadmaps, exam blueprint domain coverage, and hands-on preparation for CSA, CAD, and CIS-ITSM credentials."
+     canonicalUrl="https://www.nowscripts.in/certifications"
+   />
  
  <div className="max-w-7xl mx-auto px-6 lg:px-8 pt-12">
  <div className="mb-12 text-center">

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { DarkFooterSimple } from '../components/landing/dark/DarkFooterSimple';
 import { Search, Users, MapPin, Globe } from 'lucide-react';
+import { SEO } from '../components/SEO';
 
 export interface JobListing {
   id: string;
@@ -31,6 +32,11 @@ export default function Careers() {
 
   return (
     <div className="min-h-screen bg-[#F7F9FC] font-sans text-[#333333]">
+      <SEO 
+        title="Careers at NowScripts | Join the ServiceNow Education Team"
+        description="Explore career opportunities at NowScripts. Join our mission to build open source, high-quality ServiceNow education and developer tools."
+        canonicalUrl="https://www.nowscripts.in/careers"
+      />
       <div className="max-w-[1200px] mx-auto px-6 pt-32 md:pt-40 pb-20">
         
         {/* Header Section */}

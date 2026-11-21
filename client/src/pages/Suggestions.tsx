@@ -4,6 +4,7 @@ import Topic from "../components/Topic";
 import { useQuery } from "@tanstack/react-query";
 import { httpRequest } from "../interceptor/axiosInterceptor";
 import { url } from "../baseUrl";
+import { SEO } from "../components/SEO";
 
 export default function Suggestions() {
  const { user } = useAuth();
@@ -22,6 +23,7 @@ export default function Suggestions() {
  className="container"
  style={{ display: "flex", flexDirection: "row" }}
  >
+ <SEO title="Topic Suggestions | NowScripts" noindex={true} />
  <div
  className="postsList"
  style={{

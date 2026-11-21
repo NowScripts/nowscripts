@@ -229,8 +229,8 @@ export default function InterviewPrepDashboard() {
  <div className="bg-white text-gray-900 font-sans flex flex-1 min-h-[calc(100vh-56px)] relative items-start pt-[72px]">
  
   <SEO 
-    title={activeCategory ? `${activeCategory.title} | Interview Questions & Answers` : "ServiceNow Interview Questions & Preparation"}
-    description={activeCategory ? `Practice real-world ${activeCategory.title} interview questions with detailed explanations and answers.` : "Prepare for your ServiceNow interviews with our comprehensive database of real-world questions for CSA, CAD, ITSM, and more."}
+    title={activeCategory ? `${activeCategory.title} | ServiceNow Interview Questions & Answers | NowScripts` : "ServiceNow Interview Questions & Answers (CSA, CAD, ITSM) | NowScripts"}
+    description={activeCategory ? `Master real-world ServiceNow ${activeCategory.title} interview questions with verified answers, architecture explanations, and code examples.` : "Prepare for technical interviews with 250+ verified ServiceNow interview questions and scenario answers across Administration, Development, ITSM, and Glide APIs."}
     canonicalUrl={`https://www.nowscripts.in/interview-prep${categoryId ? `/${categoryId}` : ''}`}
     schema={[
       {

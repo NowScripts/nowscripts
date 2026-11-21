@@ -11,6 +11,7 @@ import UserCard from "../components/UserCard";
 import { useAuth } from "../contexts/Auth";
 import { httpRequest } from "../interceptor/axiosInterceptor";
 import WhoToFollow from "../components/WhoToFollow";
+import { SEO } from "../components/SEO";
 
 const SEARCHBAR_OPTIONS = [
  {
@@ -85,10 +86,15 @@ export default function SearchResults() {
  }
 
  return (
- <div
- className="container"
- style={{ display: "flex", flexDirection: "row" }}
- >
+ <>
+   <SEO 
+     title={`Results for "${query}" | NowScripts`}
+     noindex={true}
+   />
+   <div
+   className="container"
+   style={{ display: "flex", flexDirection: "row" }}
+   >
  <div
  className="postsList"
  style={{
@@ -216,5 +222,6 @@ export default function SearchResults() {
  {isAuthenticated && <WhoToFollow />}
  </div>
  </div>
+ </>
  );
 }

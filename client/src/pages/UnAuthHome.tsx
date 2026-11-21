@@ -54,10 +54,10 @@ export default function UnAuthHome({ initialStandard = false }: { initialStandar
   return (
     <div className="min-h-screen font-sans selection:bg-sky-200 selection:text-slate-900 dark:selection:bg-sky-400 dark:selection:text-slate-950 overflow-x-hidden text-[#090909] dark:text-[#F5F5F5] bg-white dark:bg-[#090909] transition-colors duration-200">
       <SEO 
-        title="NowScripts : ServiceNow Development for Impact"
-        description="Join thousands of learners on NowScripts. Fast-track your career with structured roadmaps, 253+ real-world interview questions, and 100+ practice labs."
+        title="NowScripts | Learn, Connect, and Grow in the ServiceNow Community"
+        description="Master ServiceNow with 40+ structured learning paths, real-world development projects, 250+ interview questions, and hands-on practice labs. Free, community-driven education for CSA, CAD, and enterprise architects."
         canonicalUrl="https://www.nowscripts.in/"
-        keywords="ServiceNow, ServiceNow training, ServiceNow interview questions, CSA, CAD, CIS, ServiceNow courses, ServiceNow developer"
+        keywords="ServiceNow developer roadmap, ServiceNow training, ServiceNow CSA CAD certification, ServiceNow interview questions, Now Assist, Agentic AI, GlideRecord, Business Rules"
       />
       
       {!isStandardView ? (

@@ -100,9 +100,10 @@ export default function Blogs() {
   return (
     <div className="bg-[#F8F5F0] min-h-screen text-[#171A1E] font-sans selection:bg-sky-200 selection:text-slate-900 dark:selection:bg-sky-400 dark:selection:text-slate-950">
       <SEO 
-        title="Blog & Insights | ServiceNow Technical Articles & Architecture"
-        description="Explore the latest ServiceNow strategic perspectives, AI-driven transformations, and technical architecture insights."
+        title="NowScripts Blog | ServiceNow Architecture, AI & Enterprise Strategy"
+        description="Verified ServiceNow platform intelligence, weekly enterprise analysis, architecture blueprints, and implementation strategies for IT leaders and developers."
         canonicalUrl="https://www.nowscripts.in/blogs"
+        ogImage="https://www.nowscripts.in/images/blogs/servicenow-fortune-500-2026.jpg"
       />
 
       {/* =========================================================================

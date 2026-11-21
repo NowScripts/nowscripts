@@ -33,6 +33,9 @@ export default function ServiceNowFortune500Post() {
       <SEO 
         title="ServiceNow Is a Fortune 500 Company for the Fourth Year in a Row | NowScripts Blog"
         description="ServiceNow makes the Fortune 500 for the fourth consecutive year, climbing from #499 to #333 with $13.3B in revenue. Here is what the numbers say and why the enterprise standardizes on one platform."
+        canonicalUrl="https://www.nowscripts.in/blogs/servicenow-is-a-fortune-500-company-for-the-fourth-year-in-a-row"
+        ogImage="https://www.nowscripts.in/images/blogs/servicenow-fortune-500-2026.jpg"
+        type="article"
       />
 
       {/* ── TOP HERO BANNER (Soft Enterprise Blue #EDF4FF) ── */}

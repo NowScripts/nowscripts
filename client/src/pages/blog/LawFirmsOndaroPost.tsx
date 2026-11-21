@@ -13,6 +13,8 @@ export default function LawFirmsOndaroPost() {
         title="Why Law Firms Choose NowScripts as Their ServiceNow Partner | NowScripts Blog"
         description="Discover why top global and mid-sized law firms choose NowScripts to modernize practice management, workplace delivery, IT asset management, and governed AI on ServiceNow."
         canonicalUrl="https://www.nowscripts.in/blogs/why-law-firms-choose-servicenow-partner"
+        ogImage="https://www.nowscripts.in/images/ondaro/hero_artboard.webp"
+        type="article"
       />
 
       {/* =========================================================================

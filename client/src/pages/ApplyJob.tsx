@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { DarkFooterSimple } from '../components/landing/dark/DarkFooterSimple';
 import { ChevronLeft, Upload } from 'lucide-react';
+import { SEO } from '../components/SEO';
 
 export default function ApplyJob() {
   const { id } = useParams();
@@ -43,6 +44,10 @@ export default function ApplyJob() {
   if (id === 'servicenow-sme') {
     return (
       <div className="min-h-screen bg-[#F7F9FC] font-sans text-[#333333] flex flex-col justify-between">
+        <SEO 
+          title="Applications Closed | Careers | NowScripts"
+          noindex={true}
+        />
         <div className="max-w-md mx-auto px-6 pt-36 md:pt-44 pb-20 text-center">
           <div className="bg-white p-8 rounded-2xl border border-gray-100 shadow-[0_4px_20px_rgba(0,0,0,0.03)]">
             <h1 className="text-2xl font-bold text-[#0B2538] mb-2">Applications Closed</h1>
@@ -112,6 +117,10 @@ Requires Visa Sponsorship: ${formData.requireVisa}
 
   return (
     <div className="min-h-screen bg-[#F7F9FC] font-sans text-[#333333]">
+      <SEO 
+        title={`Apply for ${jobTitle} | Careers | NowScripts`}
+        noindex={true}
+      />
       <div className="max-w-[800px] mx-auto px-6 pt-32 md:pt-40 pb-20">
         
         <Link to={`/careers/${id}`} className="inline-flex items-center text-[#FF5A5F] hover:text-[#E82C45] font-medium text-sm mb-8 transition-colors">

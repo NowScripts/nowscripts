@@ -133,9 +133,10 @@ export default function RoadmapViewer() {
   return (
     <div className="bg-gray-50 dark:bg-[#090909] min-h-screen font-sans text-gray-600 dark:text-[#D4D4D4] pb-32 pt-20 transition-colors duration-200">
       <SEO
-        title={`${roadmap.title} | ServiceNow Learning Path`}
+        title={`${roadmap.title} Roadmap & Learning Path | NowScripts`}
         description={roadmap.description}
         canonicalUrl={`https://www.nowscripts.in/paths/${roadmap.slug}`}
+        type="article"
       />
 
       <div className="max-w-3xl mx-auto px-4 sm:px-6">

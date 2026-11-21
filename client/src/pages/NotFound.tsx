@@ -1,9 +1,15 @@
 import { Link } from "react-router-dom";
 import { Home } from "lucide-react";
+import { SEO } from "../components/SEO";
 
 export default function NotFound() {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-slate-50 text-slate-900 p-4">
+      <SEO 
+        title="404 - Page Not Found | NowScripts"
+        description="The requested page could not be found on NowScripts."
+        noindex={true}
+      />
       <h1 className="text-9xl font-extrabold text-now-primary mb-4 tracking-tighter">404</h1>
       <h2 className="text-3xl font-bold mb-6 text-center">Page Not Found</h2>
       <p className="text-gray-600 mb-8 max-w-md text-center">

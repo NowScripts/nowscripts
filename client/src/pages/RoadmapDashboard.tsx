@@ -96,8 +96,8 @@ export default function RoadmapDashboard() {
   return (
     <div className="bg-gray-50 dark:bg-[#090909] min-h-screen font-sans selection:bg-sky-200 selection:text-slate-900 dark:selection:bg-sky-400 dark:selection:text-slate-950 pb-32 pt-20 transition-colors duration-200">
       <SEO
-        title="All Paths | ServiceNow University Learning Paths"
-        description="Structured ServiceNow learning paths modeled on the official ServiceNow University curriculum. Master System Administration, CAD, AI, and 35+ Implementer specializations."
+        title="ServiceNow Learning Paths & Career Roadmaps | NowScripts"
+        description="Explore 40+ structured ServiceNow learning paths modeled on official enterprise specializations. Step-by-step curriculum for CSA, CAD, Now Assist AI, ITSM, and ITOM."
         canonicalUrl="https://www.nowscripts.in/paths"
         schema={[breadcrumbSchema, ...courseSchemas]}
       />
