@@ -249,7 +249,7 @@ export default function App() {
             {/* Public Layout Routes (Accessible to all, but shows AvatarMenu if logged in) */}
             <Route element={<PublicLayout notificationsCount={notificationsCount} />}>
               <Route path="/" element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <UnAuthHome />} />
-              <Route path="/standard" element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <UnAuthHome initialStandard={true} />} />
+              <Route path="/standard" element={<Navigate to="/" replace />} />
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/about" element={<AboutUs />} />
               <Route path="/about-us" element={<AboutUs />} />
