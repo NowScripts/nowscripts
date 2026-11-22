@@ -40,6 +40,17 @@ export interface ModuleInfo {
   }[];
 }
 
+export const ADDITIONAL_COURSE_SLUG_MAP: Record<string, string> = {
+  'Technology: ITSM, HAM, SAM, ITOM, CMDB Implementer (O, Micro)': 'technology-itsm-ham-sam-itom-cmdb',
+  'CRM and Industry: CSM, FSM, FSO, PSDS Implementer (O, Micro)': 'crm-industry-csm-fsm-fso-psds',
+  'Risk and Security: GRC/IRM, SecOps/SIR Implementer (O)': 'risk-security-grc-secops',
+  'Core Business: HRSD Implementer (O, Micro)': 'core-business-hrsd',
+  'Finance & Supply Chain: APO, SPO, SLO Implementer (O)': 'finance-supply-chain-apo-spo-slo',
+  'Custom App Development: Build Custom AI Solutions (O)': 'custom-app-dev-ai-solutions',
+  'Now Assist for Creator Implementer (O, Micro)': 'now-assist-for-creator',
+  'ServiceNow AI Implementation (2D)': 'servicenow-ai-implementation-2d',
+};
+
 export const NOW_ASSIST_MODULES: ModuleInfo[] = [
   {
     title: "Foundation & Configuration",
@@ -82,6 +93,103 @@ export const NOW_ASSIST_MODULES: ModuleInfo[] = [
         title: "AI Agent Delivery Accreditation & Exam Prep",
         duration: "45 min",
         type: "accreditation",
+      },
+    ],
+  },
+  {
+    title: "Technology Workflows (ITSM, ITOM & CMDB)",
+    moduleIndex: 3,
+    isOpenDefault: false,
+    lessons: [
+      {
+        slug: "technology-itsm-ham-sam-itom-cmdb",
+        title: "Technology: ITSM, HAM, SAM, ITOM & CMDB Implementer",
+        duration: "50 min",
+        type: "certification",
+      },
+    ],
+  },
+  {
+    title: "Customer & Industry Workflows (CSM, FSM, FSO, PSDS)",
+    moduleIndex: 4,
+    isOpenDefault: false,
+    lessons: [
+      {
+        slug: "crm-industry-csm-fsm-fso-psds",
+        title: "CRM and Industry: CSM, FSM, FSO, PSDS Implementer",
+        duration: "45 min",
+        type: "certification",
+      },
+    ],
+  },
+  {
+    title: "Security & Risk Workflows (GRC & SecOps)",
+    moduleIndex: 5,
+    isOpenDefault: false,
+    lessons: [
+      {
+        slug: "risk-security-grc-secops",
+        title: "Risk and Security: GRC/IRM, SecOps/SIR Implementer",
+        duration: "45 min",
+        type: "certification",
+      },
+    ],
+  },
+  {
+    title: "Core Business Workflows (HRSD)",
+    moduleIndex: 6,
+    isOpenDefault: false,
+    lessons: [
+      {
+        slug: "core-business-hrsd",
+        title: "Core Business: HRSD Implementer",
+        duration: "45 min",
+        type: "certification",
+      },
+    ],
+  },
+  {
+    title: "Finance & Supply Chain (APO, SPO, SLO)",
+    moduleIndex: 7,
+    isOpenDefault: false,
+    lessons: [
+      {
+        slug: "finance-supply-chain-apo-spo-slo",
+        title: "Finance & Supply Chain: APO, SPO, SLO Implementer",
+        duration: "50 min",
+        type: "certification",
+      },
+    ],
+  },
+  {
+    title: "Creator & Custom AI Solutions",
+    moduleIndex: 8,
+    isOpenDefault: false,
+    lessons: [
+      {
+        slug: "custom-app-dev-ai-solutions",
+        title: "Custom App Development: Build Custom AI Solutions",
+        duration: "60 min",
+        type: "certification",
+      },
+      {
+        slug: "now-assist-for-creator",
+        title: "Now Assist for Creator Implementer",
+        duration: "45 min",
+        type: "certification",
+      },
+    ],
+  },
+  {
+    title: "Enterprise Implementation & Delivery",
+    moduleIndex: 9,
+    isOpenDefault: false,
+    lessons: [
+      {
+        slug: "servicenow-ai-implementation-2d",
+        title: "ServiceNow AI Implementation (2D)",
+        duration: "75 min",
+        type: "certification",
       },
     ],
   },

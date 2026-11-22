@@ -5,6 +5,14 @@ import {
   CheckCircle2
 } from 'lucide-react';
 import type { LessonContent } from './nowAssistTypes';
+import { technologyWorkflowsLesson } from './lessons/technologyWorkflowsLesson';
+import { crmIndustryLesson } from './lessons/crmIndustryLesson';
+import { riskSecurityLesson } from './lessons/riskSecurityLesson';
+import { coreBusinessHrsdLesson } from './lessons/coreBusinessHrsdLesson';
+import { financeSupplyChainLesson } from './lessons/financeSupplyChainLesson';
+import { customAppDevAiLesson } from './lessons/customAppDevAiLesson';
+import { nowAssistCreatorLesson } from './lessons/nowAssistCreatorLesson';
+import { serviceNowAiImplementation2dLesson } from './lessons/serviceNowAiImplementation2dLesson';
 
 export const nowAssistLessons: Record<string, LessonContent> = {
   // ═══════════════════════════════════════════════════════════════════════════
@@ -1004,7 +1012,10 @@ gs.info("Tokens used: " + response.tokenUsage.totalTokens);`}</code>
       slug: 'ai-agent-essentials',
       title: 'AI Agent Essentials',
     },
-    nextLesson: undefined,
+    nextLesson: {
+      slug: 'technology-itsm-ham-sam-itom-cmdb',
+      title: 'Technology: ITSM, HAM, SAM, ITOM & CMDB Implementer',
+    },
     renderContent: () => (
       <div className="space-y-6 text-[16px] text-gray-700 dark:text-gray-300 leading-7 font-normal">
         {/* Section 1: Introduction */}
@@ -1314,4 +1325,16 @@ gs.info("Tokens used: " + response.tokenUsage.totalTokens);`}</code>
       </div>
     ),
   },
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // ADDITIONAL RECOMMENDED COURSES & ELECTIVE MODULES
+  // ═══════════════════════════════════════════════════════════════════════════
+  'technology-itsm-ham-sam-itom-cmdb': technologyWorkflowsLesson,
+  'crm-industry-csm-fsm-fso-psds': crmIndustryLesson,
+  'risk-security-grc-secops': riskSecurityLesson,
+  'core-business-hrsd': coreBusinessHrsdLesson,
+  'finance-supply-chain-apo-spo-slo': financeSupplyChainLesson,
+  'custom-app-dev-ai-solutions': customAppDevAiLesson,
+  'now-assist-for-creator': nowAssistCreatorLesson,
+  'servicenow-ai-implementation-2d': serviceNowAiImplementation2dLesson,
 };

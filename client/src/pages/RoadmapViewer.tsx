@@ -14,6 +14,7 @@ import {
   HelpCircle,
 } from 'lucide-react';
 import { roadmaps } from '../data/roadmapsData';
+import { ADDITIONAL_COURSE_SLUG_MAP } from '../data/nowAssistTypes';
 import { OdinBadge } from '../components/roadmap/OdinBadge';
 import { SEO } from '../components/SEO';
 import { createBreadcrumbSchema, createCourseSchema } from '../utils/schemaHelper';
@@ -318,22 +319,39 @@ export default function RoadmapViewer() {
               </div>
 
               <div className="p-3 sm:p-4 space-y-1">
-                {roadmap.additionalCourses.map((course, idx) => (
-                  <div
-                    key={idx}
-                    className="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-[#1c1c1c] transition-colors group"
-                  >
-                    <div className="flex items-center gap-3.5 grow min-w-0 pr-3">
-                      <BookOpen className="w-4 h-4 text-gray-400 group-hover:text-gray-600 dark:text-gray-500 dark:group-hover:text-gray-300 flex-shrink-0" />
-                      <span className="text-[15px] font-medium text-gray-800 dark:text-[#E5E5E5] group-hover:text-black dark:group-hover:text-white transition-colors truncate">
-                        {course}
-                      </span>
+                {roadmap.additionalCourses.map((course, idx) => {
+                  const targetSlug = ADDITIONAL_COURSE_SLUG_MAP[course];
+                  const itemContent = (
+                    <div className="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-[#1c1c1c] transition-colors group">
+                      <div className="flex items-center gap-3.5 grow min-w-0 pr-3">
+                        <BookOpen className="w-4 h-4 text-gray-400 group-hover:text-blue-600 dark:text-gray-500 dark:group-hover:text-blue-400 flex-shrink-0" />
+                        <span className="text-[15px] font-medium text-gray-800 dark:text-[#E5E5E5] group-hover:text-blue-600 dark:group-hover:text-white transition-colors truncate">
+                          {course}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2 flex-shrink-0">
+                        <span className="text-xs px-2.5 py-0.5 rounded-full border border-gray-200 dark:border-[#303030] bg-gray-50 dark:bg-[#1c1c1c] text-gray-600 dark:text-[#A3A3A3] font-medium whitespace-nowrap">
+                          Recommended
+                        </span>
+                        {targetSlug && (
+                          <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 group-hover:translate-x-0.5 transition-transform" />
+                        )}
+                      </div>
                     </div>
-                    <span className="text-xs px-2.5 py-0.5 rounded-full border border-gray-200 dark:border-[#303030] bg-gray-50 dark:bg-[#1c1c1c] text-gray-600 dark:text-[#A3A3A3] font-medium whitespace-nowrap flex-shrink-0">
-                      Recommended
-                    </span>
-                  </div>
-                ))}
+                  );
+
+                  return targetSlug ? (
+                    <Link
+                      key={idx}
+                      to={`/paths/${roadmap.slug}/lessons/${targetSlug}`}
+                      className="block focus:outline-none"
+                    >
+                      {itemContent}
+                    </Link>
+                  ) : (
+                    <div key={idx}>{itemContent}</div>
+                  );
+                })}
               </div>
             </motion.div>
           )}
