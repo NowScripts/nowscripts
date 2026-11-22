@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { 
   Search, ChevronDown, ChevronRight, PlayCircle, FileText, Menu, Home,
   CheckSquare, Award, Clock, Target, List, Video, BookOpen, ChevronLeft, ChevronRight as IconNext, CheckCircle, X,
-  Laptop, Cloud, Settings, Code, Server, Workflow, Shield, Layout, Box, Hammer, Mic, Flag, Bot
+  Laptop, Cloud, Settings, Code, Server, Workflow, Shield, Layout, Box, Hammer, Mic, Flag, Bot, Lock
 } from "lucide-react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { MarkdownRenderer } from "../components/markdown/MarkdownRenderer";
@@ -49,6 +49,20 @@ const REDIRECT_MAP: Record<string, { categorySlug: string, lessonSlug: string }>
   'development/glide-api-s': { categorySlug: 'development', lessonSlug: 'gliderecord' },
   'administration/workflow': { categorySlug: 'workflow-automation', lessonSlug: 'workflow-editor' },
   'administration/configure-mid-server': { categorySlug: 'cmdb-discovery', lessonSlug: 'mid-server-configuration' }
+};
+
+const COMING_SOON_SLUG_NAMES: Record<string, string> = {
+  'it-asset-management-itam': 'IT Asset Management (ITAM)',
+  'wsd-fundamentals': 'Workplace Service Delivery',
+  'workplace-service-delivery': 'Workplace Service Delivery',
+  'js-getting-started': 'Javascript for ServiceNow',
+  'javascript': 'Javascript for ServiceNow',
+  'web-api-fundamentals': 'Integration',
+  'employee-center-and-self-service': 'Service Portal',
+  'aes-intro': 'App Engine Studio',
+  'predictive-intelligence': 'Predictive Intelligence',
+  'agentic-ai': 'Agentic AI',
+  'servicenow-ai': 'ServiceNow AI',
 };
 
 export default function LearnDashboard() {
@@ -715,6 +729,57 @@ export default function LearnDashboard() {
     isPartOfCourseUrl: `https://www.nowscripts.in/learn/${activeTrack.slug || activeLesson.categorySlug}`,
     isPartOfCourseName: activeTrack.title || 'ServiceNow Curriculum'
   });
+
+  const matchedComingSoonName = categorySlug ? (
+    (categorySlug.toLowerCase() === 'csa-service-catalog-automation' && lessonSlug?.toLowerCase() === 'ch18-flow-designer')
+      ? 'Flow Designer'
+      : COMING_SOON_SLUG_NAMES[categorySlug.toLowerCase()]
+  ) : null;
+
+  if (matchedComingSoonName) {
+    return (
+      <div className="min-h-screen bg-white dark:bg-[#090909] text-gray-900 dark:text-[#F5F5F5] flex flex-col font-sans selection:bg-sky-200 dark:selection:bg-sky-400">
+        <SEO 
+          title={`${matchedComingSoonName} - Adding Soon | NowScripts Learn`}
+          description={`We are adding content soon for ${matchedComingSoonName}. This module is currently empty and unable to open.`}
+        />
+        <header className="border-b border-gray-100 dark:border-[#222] px-6 py-4 flex items-center justify-between bg-white dark:bg-[#0c0c0c]">
+          <Link to="/learn" className="flex items-center gap-2 text-sm font-semibold text-gray-600 hover:text-gray-900 dark:text-[#A3A3A3] dark:hover:text-white transition-colors">
+            <ChevronLeft className="w-4 h-4" /> Back to Learning Catalog
+          </Link>
+          <span className="text-xs font-bold uppercase tracking-widest text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/50 px-2.5 py-1 rounded">
+            ADDING SOON &bull; UNABLE TO OPEN
+          </span>
+        </header>
+
+        <main className="flex-1 flex flex-col items-center justify-center p-6 text-center max-w-xl mx-auto">
+          <div className="w-16 h-16 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 flex items-center justify-center mb-6 shadow-sm">
+            <Clock className="w-8 h-8 text-amber-600 dark:text-amber-400" />
+          </div>
+          
+          <h1 className="text-2xl md:text-3xl font-extrabold text-gray-900 dark:text-white mb-3 tracking-tight">
+            {matchedComingSoonName}
+          </h1>
+          
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-100/70 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-900/50 text-amber-800 dark:text-amber-300 text-xs font-semibold mb-6">
+            <Lock className="w-3.5 h-3.5" />
+            Module Empty &bull; We are adding soon &bull; Unable to open
+          </div>
+
+          <p className="text-gray-600 dark:text-[#A3A3A3] text-[15px] leading-relaxed mb-8">
+            The curriculum, documentation, and hands-on labs for <strong>{matchedComingSoonName}</strong> are currently being authored. This module is kept empty and is unable to open until officially released.
+          </p>
+
+          <Link 
+            to="/learn" 
+            className="px-6 py-3 bg-gray-900 hover:bg-gray-800 dark:bg-[#F5F5F5] dark:hover:bg-[#E5E5E5] text-white dark:text-[#090909] font-bold rounded-lg text-sm transition-colors flex items-center gap-2 shadow-sm"
+          >
+            <ChevronLeft className="w-4 h-4" /> Explore Available Learning Modules
+          </Link>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <>

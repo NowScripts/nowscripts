@@ -1,30 +1,46 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Search, Play, FileText, CheckCircle, TrendingUp, Sparkles, Layers, Box, Settings, Cpu, ChevronRight, Award, Shield, Users, MessageSquare, Building } from "lucide-react";
+import { Search, Play, FileText, CheckCircle, TrendingUp, Sparkles, Layers, Box, Settings, Cpu, ChevronRight, Award, Shield, Users, MessageSquare, Building, Clock, Lock } from "lucide-react";
 
 // Placeholder for icons not imported directly
 function Code(props: any) { return <svg {...props} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>; }
 function Layout(props: any) { return <svg {...props} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>; }
 
-  const courses = [
-    { badge: "SKILL", badgeColor: "bg-green-100 text-green-700", icon: Layers, iconColor: "text-red-500", title: "ServiceNow Fundamentals", desc: "Learn the core concepts, platform navigation and basic configuration.", href: "/learn/csa-intro-setup/ch1-servicenow-intro" },
-    { badge: "SKILL", badgeColor: "bg-green-100 text-green-700", icon: Code, iconColor: "text-red-500", title: "ServiceNow Development", desc: "Learn to build applications using App Engine Studio and scripting.", href: "/learn/cad-glide-apis-1/topic-1-glide-api-gliderecord" },
-    { badge: "MODULE", badgeColor: "bg-blue-100 text-blue-700", icon: Box, iconColor: "text-blue-500", title: "IT Service Management", desc: "Understand ITSM modules, incident, problem, and change management.", href: "/learn/itsm-introduction/what-is-itsm" },
-    { badge: "MODULE", badgeColor: "bg-blue-100 text-blue-700", icon: Box, iconColor: "text-blue-500", title: "IT Asset Management (ITAM)", desc: "Learn IT asset lifecycle, hardware and software asset management, licensing, and compliance.", href: "/learn/it-asset-management-itam" },
-    { badge: "MODULE", badgeColor: "bg-blue-100 text-blue-700", icon: Cpu, iconColor: "text-cyan-500", title: "IT Operations Management", desc: "Learn CMDB, Discovery, and ITOM strategies.", href: "/learn/itom-fundamentals/what-is-itom" },
-    { badge: "MODULE", badgeColor: "bg-pink-100 text-pink-700", icon: Users, iconColor: "text-pink-500", title: "HR Service Delivery", desc: "Manage employee requests, lifecycle onboarding, COEs, and Employee Center.", href: "/learn/hrsd-fundamentals/what-is-hrsd" },
-    { badge: "MODULE", badgeColor: "bg-blue-100 text-blue-700", icon: Building, iconColor: "text-blue-500", title: "Workplace Service Delivery", desc: "Master WSD, facility management integrations, space planning, and Otto AI.", href: "/learn/wsd-fundamentals/what-is-wsd" },
-    { badge: "SKILL", badgeColor: "bg-green-100 text-green-700", icon: Settings, iconColor: "text-orange-500", title: "Flow Designer", desc: "Automate processes and create workflows with Flow Designer.", href: "/learn/csa-service-catalog-automation/ch18-flow-designer" },
-    { badge: "SKILL", badgeColor: "bg-green-100 text-green-700", icon: Code, iconColor: "text-yellow-500", title: "Javascript for ServiceNow", desc: "Master the fundamental JavaScript syntax and ServiceNow-specific APIs.", href: "/learn/js-getting-started/lesson-1-getting-started" },
-  { badge: "CERTIFICATION", badgeColor: "bg-purple-100 text-purple-700", icon: FileText, iconColor: "text-purple-500", title: "CSA Preparation", desc: "Prepare for the Certified System Administrator exam with curated content.", href: "/paths/system-administrator" },
-  { badge: "CERTIFICATION", badgeColor: "bg-purple-100 text-purple-700", icon: Award, iconColor: "text-purple-500", title: "CAD Preparation", desc: "Prepare for the Certified Application Developer exam with practical examples.", href: "/paths/developer-cad" },
-  { badge: "PROJECT", badgeColor: "bg-orange-100 text-orange-700", icon: Box, iconColor: "text-orange-500", title: "Real-World Projects", desc: "Build hands-on ServiceNow projects to apply what you learn.", href: "/paths" },
-  { badge: "SKILL", badgeColor: "bg-green-100 text-green-700", icon: Cpu, iconColor: "text-indigo-500", title: "Integration", desc: "Master REST APIs, SOAP, and external system integrations.", href: "/learn/web-api-fundamentals/api-integration" },
-  { badge: "AI", badgeColor: "bg-pink-100 text-pink-700", icon: Sparkles, iconColor: "text-pink-500", title: "Predictive Intelligence", desc: "Train machine learning models to auto-route incidents.", href: "/paths/predictive-intelligence" },
-  { badge: "AI", badgeColor: "bg-pink-100 text-pink-700", icon: Sparkles, iconColor: "text-pink-500", title: "Agentic AI", desc: "Deploy multi-agent workflows across the platform.", href: "/paths/now-assist-ai-agent" },
-  { badge: "SKILL", badgeColor: "bg-green-100 text-green-700", icon: Layout, iconColor: "text-blue-500", title: "Service Portal", desc: "Build custom widgets and rich user experiences with AngularJS.", href: "/learn/employee-center-and-self-service/employee-center-overview" },
-  { badge: "SKILL", badgeColor: "bg-green-100 text-green-700", icon: Layout, iconColor: "text-purple-500", title: "App Engine Studio", desc: "Build scalable applications with low-code tools.", href: "/learn/aes-intro/introduction" },
-  { badge: "AI", badgeColor: "bg-pink-100 text-pink-700", icon: Sparkles, iconColor: "text-pink-500", title: "ServiceNow AI", desc: "Leverage Now Assist and GenAI capabilities.", href: "/paths/now-assist-ai-agent" }
+const COMING_SOON_MODULE_TITLES = new Set([
+  "IT Asset Management (ITAM)",
+  "Workplace Service Delivery",
+  "Flow Designer",
+  "Javascript for ServiceNow",
+  "CSA Preparation",
+  "CAD Preparation",
+  "Real-World Projects",
+  "Integration",
+  "Predictive Intelligence",
+  "Agentic AI",
+  "Service Portal",
+  "App Engine Studio",
+  "ServiceNow AI"
+]);
+
+const courses = [
+  { badge: "SKILL", badgeColor: "bg-green-100 text-green-700", icon: Layers, iconColor: "text-red-500", title: "ServiceNow Fundamentals", desc: "Learn the core concepts, platform navigation and basic configuration.", href: "/learn/csa-intro-setup/ch1-servicenow-intro" },
+  { badge: "SKILL", badgeColor: "bg-green-100 text-green-700", icon: Code, iconColor: "text-red-500", title: "ServiceNow Development", desc: "Learn to build applications using App Engine Studio and scripting.", href: "/learn/cad-glide-apis-1/topic-1-glide-api-gliderecord" },
+  { badge: "MODULE", badgeColor: "bg-blue-100 text-blue-700", icon: Box, iconColor: "text-blue-500", title: "IT Service Management", desc: "Understand ITSM modules, incident, problem, and change management.", href: "/learn/itsm-introduction/what-is-itsm" },
+  { badge: "MODULE", badgeColor: "bg-blue-100 text-blue-700", icon: Box, iconColor: "text-blue-500", title: "IT Asset Management (ITAM)", desc: "We are adding soon. Unable to open.", href: "" },
+  { badge: "MODULE", badgeColor: "bg-blue-100 text-blue-700", icon: Cpu, iconColor: "text-cyan-500", title: "IT Operations Management", desc: "Learn CMDB, Discovery, and ITOM strategies.", href: "/learn/itom-fundamentals/what-is-itom" },
+  { badge: "MODULE", badgeColor: "bg-pink-100 text-pink-700", icon: Users, iconColor: "text-pink-500", title: "HR Service Delivery", desc: "Manage employee requests, lifecycle onboarding, COEs, and Employee Center.", href: "/learn/hrsd-fundamentals/what-is-hrsd" },
+  { badge: "MODULE", badgeColor: "bg-blue-100 text-blue-700", icon: Building, iconColor: "text-blue-500", title: "Workplace Service Delivery", desc: "We are adding soon. Unable to open.", href: "" },
+  { badge: "SKILL", badgeColor: "bg-green-100 text-green-700", icon: Settings, iconColor: "text-orange-500", title: "Flow Designer", desc: "We are adding soon. Unable to open.", href: "" },
+  { badge: "SKILL", badgeColor: "bg-green-100 text-green-700", icon: Code, iconColor: "text-yellow-500", title: "Javascript for ServiceNow", desc: "We are adding soon. Unable to open.", href: "" },
+  { badge: "CERTIFICATION", badgeColor: "bg-purple-100 text-purple-700", icon: FileText, iconColor: "text-purple-500", title: "CSA Preparation", desc: "We are adding soon. Unable to open.", href: "" },
+  { badge: "CERTIFICATION", badgeColor: "bg-purple-100 text-purple-700", icon: Award, iconColor: "text-purple-500", title: "CAD Preparation", desc: "We are adding soon. Unable to open.", href: "" },
+  { badge: "PROJECT", badgeColor: "bg-orange-100 text-orange-700", icon: Box, iconColor: "text-orange-500", title: "Real-World Projects", desc: "We are adding soon. Unable to open.", href: "" },
+  { badge: "SKILL", badgeColor: "bg-green-100 text-green-700", icon: Cpu, iconColor: "text-indigo-500", title: "Integration", desc: "We are adding soon. Unable to open.", href: "" },
+  { badge: "AI", badgeColor: "bg-pink-100 text-pink-700", icon: Sparkles, iconColor: "text-pink-500", title: "Predictive Intelligence", desc: "We are adding soon. Unable to open.", href: "" },
+  { badge: "AI", badgeColor: "bg-pink-100 text-pink-700", icon: Sparkles, iconColor: "text-pink-500", title: "Agentic AI", desc: "We are adding soon. Unable to open.", href: "" },
+  { badge: "SKILL", badgeColor: "bg-green-100 text-green-700", icon: Layout, iconColor: "text-blue-500", title: "Service Portal", desc: "We are adding soon. Unable to open.", href: "" },
+  { badge: "SKILL", badgeColor: "bg-green-100 text-green-700", icon: Layout, iconColor: "text-purple-500", title: "App Engine Studio", desc: "We are adding soon. Unable to open.", href: "" },
+  { badge: "AI", badgeColor: "bg-pink-100 text-pink-700", icon: Sparkles, iconColor: "text-pink-500", title: "ServiceNow AI", desc: "We are adding soon. Unable to open.", href: "" }
 ];
 
 export function LearnHero() {
@@ -134,29 +150,60 @@ export function PopularTrainingCards({ searchQuery = "" }: { searchQuery?: strin
             </div>
           ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {displayCourses.map((course, i) => (
-                    <div key={i} className="bg-white dark:bg-[#171717] rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-[#303030] flex flex-col hover:shadow-md hover:border-gray-300 dark:hover:border-[#737373] transition-all">
-                      <div className="mb-4">
-                        <span className={`text-[10px] font-bold px-2 py-1 rounded tracking-widest uppercase ${course.badgeColor}`}>
-                          {course.badge}
-                        </span>
+                  {displayCourses.map((course, i) => {
+                    const isComingSoon = COMING_SOON_MODULE_TITLES.has(course.title);
+                    
+                    return (
+                      <div 
+                        key={i} 
+                        className={`bg-white dark:bg-[#171717] rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-[#303030] flex flex-col transition-all ${
+                          isComingSoon 
+                            ? "cursor-default opacity-90 border-amber-200/50 dark:border-amber-900/30 select-none" 
+                            : "hover:shadow-md hover:border-gray-300 dark:hover:border-[#737373]"
+                        }`}
+                      >
+                        <div className="mb-4 flex items-center justify-between gap-2">
+                          <span className={`text-[10px] font-bold px-2 py-1 rounded tracking-widest uppercase ${course.badgeColor} ${isComingSoon ? "opacity-75" : ""}`}>
+                            {course.badge}
+                          </span>
+                          {isComingSoon && (
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded tracking-wider uppercase bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-900/40">
+                              ADDING SOON
+                            </span>
+                          )}
+                        </div>
+                        
+                        <div className="flex items-start gap-3 mb-3">
+                          <course.icon className={`w-7 h-7 flex-shrink-0 mt-0.5 ${course.iconColor} ${isComingSoon ? "opacity-60" : ""}`} />
+                          <h3 className="font-bold text-gray-900 dark:text-[#F5F5F5] text-[17px] leading-tight">{course.title}</h3>
+                        </div>
+                        
+                        {isComingSoon ? (
+                          <div className="my-auto py-3 px-3.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/50 dark:border-amber-900/30 text-amber-800 dark:text-amber-300 text-[13px] font-medium flex items-center gap-2.5 mb-6">
+                            <Clock className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                            <span>We are adding soon &bull; Unable to open</span>
+                          </div>
+                        ) : (
+                          <p className="text-[14px] text-gray-500 dark:text-[#A3A3A3] leading-relaxed mb-6">{course.desc}</p>
+                        )}
+                        
+                        <div className="mt-auto pt-4 flex justify-between items-center border-t border-gray-50 dark:border-[#262626]">
+                          <span className="text-[13px] font-medium text-gray-500 dark:text-[#A3A3A3]">
+                            {isComingSoon ? "Module Empty" : "Free"}
+                          </span>
+                          {isComingSoon ? (
+                            <span className="text-[12px] font-semibold text-gray-500 dark:text-[#A3A3A3] bg-gray-100 dark:bg-[#202020] px-2.5 py-1 rounded-md flex items-center gap-1.5 cursor-not-allowed select-none border border-gray-200/60 dark:border-[#303030]">
+                              <Lock className="w-3.5 h-3.5 text-gray-400 dark:text-[#737373]" /> Unable to open
+                            </span>
+                          ) : (
+                            <Link to={course.href || "#"} className="text-[13px] font-bold text-gray-900 dark:text-[#F5F5F5] flex items-center gap-1 hover:gap-1.5 transition-all">
+                              Get Started <ChevronRight className="w-4 h-4" />
+                            </Link>
+                          )}
+                        </div>
                       </div>
-                      
-                      <div className="flex items-start gap-3 mb-3">
-                        <course.icon className={`w-7 h-7 flex-shrink-0 mt-0.5 ${course.iconColor}`} />
-                        <h3 className="font-bold text-gray-900 dark:text-[#F5F5F5] text-[17px] leading-tight">{course.title}</h3>
-                      </div>
-                      
-                      <p className="text-[14px] text-gray-500 dark:text-[#A3A3A3] leading-relaxed mb-6">{course.desc}</p>
-                      
-                      <div className="mt-auto pt-4 flex justify-between items-center border-t border-gray-50 dark:border-[#262626]">
-                        <span className="text-[13px] font-medium text-gray-500 dark:text-[#A3A3A3]">Free</span>
-                        <Link to={course.href || "#"} className="text-[13px] font-bold text-gray-900 dark:text-[#F5F5F5] flex items-center gap-1 hover:gap-1.5 transition-all">
-                          Get Started <ChevronRight className="w-4 h-4" />
-                        </Link>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
           )}
 
