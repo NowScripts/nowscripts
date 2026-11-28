@@ -13,6 +13,8 @@ import { financeSupplyChainLesson } from './lessons/financeSupplyChainLesson';
 import { customAppDevAiLesson } from './lessons/customAppDevAiLesson';
 import { nowAssistCreatorLesson } from './lessons/nowAssistCreatorLesson';
 import { serviceNowAiImplementation2dLesson } from './lessons/serviceNowAiImplementation2dLesson';
+import { welcomeToServiceNowLesson } from './lessons/welcomeToServiceNowLesson';
+import { serviceNowAdminFundamentalsLesson } from './lessons/serviceNowAdminFundamentalsLesson';
 
 export const nowAssistLessons: Record<string, LessonContent> = {
   // ═══════════════════════════════════════════════════════════════════════════
@@ -1337,4 +1339,10 @@ gs.info("Tokens used: " + response.tokenUsage.totalTokens);`}</code>
   'custom-app-dev-ai-solutions': customAppDevAiLesson,
   'now-assist-for-creator': nowAssistCreatorLesson,
   'servicenow-ai-implementation-2d': serviceNowAiImplementation2dLesson,
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // SYSTEM ADMINISTRATOR LEARNING PATH: PLATFORM FOUNDATIONS
+  // ═══════════════════════════════════════════════════════════════════════════
+  'welcome-to-servicenow': welcomeToServiceNowLesson,
+  'servicenow-administration-fundamentals': serviceNowAdminFundamentalsLesson,
 };

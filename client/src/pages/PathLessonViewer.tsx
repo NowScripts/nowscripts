@@ -27,6 +27,43 @@ interface ModuleSection {
   }[];
 }
 
+const SYSTEM_ADMINISTRATOR_MODULES: ModuleSection[] = [
+  {
+    title: "Platform Foundations",
+    isOpenDefault: true,
+    lessons: [
+      { slug: "welcome-to-servicenow", title: "Welcome to ServiceNow", duration: "20 min" },
+      { slug: "servicenow-administration-fundamentals", title: "ServiceNow Administration Fundamentals", duration: "45 min" },
+    ]
+  },
+  {
+    title: "Core Certification Milestone",
+    isOpenDefault: false,
+    lessons: [
+      { slug: "certified-system-administrator-csa", title: "Certified System Administrator (CSA)", duration: "60 min" },
+      { slug: "subscription-management-overview", title: "Subscription Management Overview", duration: "25 min" },
+    ]
+  },
+  {
+    title: "Testing, Upgrades & Advanced Admin",
+    isOpenDefault: false,
+    lessons: [
+      { slug: "automated-test-framework-essentials", title: "Automated Test Framework Essentials", duration: "35 min" },
+      { slug: "servicenow-upgrade-essentials", title: "ServiceNow Upgrade Essentials", duration: "30 min" },
+      { slug: "servicenow-administration-advanced", title: "ServiceNow Administration Advanced", duration: "50 min" },
+    ]
+  },
+  {
+    title: "Now Assist & Generative AI",
+    isOpenDefault: false,
+    lessons: [
+      { slug: "introduction-to-generative-ai", title: "Introduction to Generative AI", duration: "25 min" },
+      { slug: "now-assist-essentials", title: "Now Assist Essentials", duration: "35 min" },
+      { slug: "now-assist-for-creator-essentials", title: "Now Assist for Creator Essentials", duration: "30 min" },
+    ]
+  }
+];
+
 const FALLBACK_MODULES: ModuleSection[] = [
   {
     title: "Foundation & Configuration",
@@ -52,17 +89,17 @@ export default function PathLessonViewer() {
 
   // Normalize lesson key
   const activeLessonKey = useMemo(() => {
+    if (lessonSlug && nowAssistLessons[lessonSlug]) {
+      return lessonSlug;
+    }
+    if (slug === "system-administrator") {
+      return "welcome-to-servicenow";
+    }
     if (slug === "now-assist-ai-agent" || !slug) {
       if (lessonSlug === "how-this-course-will-work" || lessonSlug === "introduction-to-generative-ai") {
         return "introduction-to-generative-ai";
       }
-      if (nowAssistLessons[lessonSlug]) {
-        return lessonSlug;
-      }
       return "introduction-to-generative-ai";
-    }
-    if (nowAssistLessons[lessonSlug]) {
-      return lessonSlug;
     }
     return "introduction-to-generative-ai";
   }, [slug, lessonSlug]);
@@ -73,12 +110,18 @@ export default function PathLessonViewer() {
     if (slug === "now-assist-ai-agent") {
       return NOW_ASSIST_MODULES;
     }
+    if (slug === "system-administrator") {
+      return SYSTEM_ADMINISTRATOR_MODULES;
+    }
     return FALLBACK_MODULES;
   }, [slug]);
 
   const courseTitle = useMemo(() => {
     if (slug === "now-assist-ai-agent") {
       return "Now Assist & Agentic AI";
+    }
+    if (slug === "system-administrator") {
+      return "System Administrator";
     }
     return "Foundations";
   }, [slug]);
@@ -96,6 +139,7 @@ export default function PathLessonViewer() {
   const [openModules, setOpenModules] = useState<Record<string, boolean>>({
     "Foundation & Configuration": true,
     "Implementation & Credentialing": true,
+    "Platform Foundations": true,
   });
 
   // Automatically ensure the module containing the active lesson is open
@@ -140,6 +184,13 @@ export default function PathLessonViewer() {
     localStorage.setItem(key, String(next));
   };
 
+  // Reset scroll to top when changing lessons
+  useEffect(() => {
+    if (!window.location.hash) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }, [activeLessonKey]);
+
   // Scroll spy for table of contents
   useEffect(() => {
     if (tocSections.length === 0) return;
@@ -159,29 +210,30 @@ export default function PathLessonViewer() {
   }, [tocSections]);
 
   const isUnknownLesson = Boolean(lessonSlug && !nowAssistLessons[lessonSlug] && lessonSlug !== 'how-this-course-will-work');
-  const lessonCanonical = `https://www.nowscripts.in/paths/now-assist-ai-agent/lessons/${activeLessonKey}`;
+  const pathSlug = slug || 'now-assist-ai-agent';
+  const lessonCanonical = `https://www.nowscripts.in/paths/${pathSlug}/lessons/${activeLessonKey}`;
 
   const breadcrumbSchema = createBreadcrumbSchema([
     { name: 'Home', url: 'https://www.nowscripts.in/' },
     { name: 'Learning Paths', url: 'https://www.nowscripts.in/paths' },
-    { name: 'Now Assist & Agentic AI', url: 'https://www.nowscripts.in/paths/now-assist-ai-agent' },
+    { name: courseTitle, url: `https://www.nowscripts.in/paths/${pathSlug}` },
     { name: currentLesson?.title || 'Lesson', url: lessonCanonical }
   ]);
 
   const learningResourceSchema = createLearningResourceSchema({
-    name: currentLesson?.title || 'Now Assist Lesson',
-    description: currentLesson?.subtitle || 'Learn ServiceNow Generative AI, Now Assist, and Agentic Workflows.',
+    name: currentLesson?.title || `${courseTitle} Lesson`,
+    description: currentLesson?.subtitle || `Learn ServiceNow ${courseTitle} fundamentals and certification prep.`,
     url: lessonCanonical,
-    category: 'Now Assist & Agentic AI',
-    isPartOfCourseUrl: 'https://www.nowscripts.in/paths/now-assist-ai-agent',
-    isPartOfCourseName: 'Now Assist & Agentic AI'
+    category: courseTitle,
+    isPartOfCourseUrl: `https://www.nowscripts.in/paths/${pathSlug}`,
+    isPartOfCourseName: courseTitle
   });
 
   return (
     <div className="min-h-screen bg-white dark:bg-[#090909] flex flex-col font-sans text-gray-700 dark:text-gray-300 selection:bg-sky-200 selection:text-slate-900 dark:selection:bg-sky-400 dark:selection:text-slate-950 antialiased transition-colors duration-200">
       <SEO 
-        title={`${currentLesson?.title || 'Lesson'} | Now Assist & AI Agent Path | NowScripts`}
-        description={currentLesson?.subtitle || "Learn ServiceNow Generative AI, Now Assist, and Agentic Workflows with hands-on labs and certification prep."}
+        title={`${currentLesson?.title || 'Lesson'} | ${courseTitle} Path | NowScripts`}
+        description={currentLesson?.subtitle || `Learn ServiceNow ${courseTitle} with hands-on labs and certification prep.`}
         canonicalUrl={lessonCanonical}
         noindex={isUnknownLesson}
         schema={!isUnknownLesson ? [breadcrumbSchema, learningResourceSchema] : undefined}
