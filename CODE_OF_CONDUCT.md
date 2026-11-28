@@ -56,14 +56,17 @@ Examples of representing our community include using an official e-mail address,
 posting via an official social media account, or acting as an appointed
 representative at an online or offline event.
 
-## Enforcement
+## Enforcement and Reporting
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported to the community leaders responsible for enforcement.
-All complaints will be reviewed and investigated promptly and fairly.
+reported to the NowScripts maintainers at **kanamramu18@gmail.com** or
+via our community contact channels. All reports will be reviewed and
+investigated promptly and fairly.
 
-All community leaders are obligated to respect the privacy and security of the
-reporter of any incident.
+The project maintainers and community leaders are committed to respecting the
+privacy and security of the reporter of any incident. Reports will be handled
+with strict confidentiality. If an incident involves a maintainer, you may
+contact the other project maintainers directly.
 
 ## Enforcement Guidelines
 
