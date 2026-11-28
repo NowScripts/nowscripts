@@ -1,18 +1,14 @@
 import { Link } from "react-router-dom";
 import { BrandLogo } from "../../BrandLogo";
-import { DMCABadge } from "../../common/DMCABadge";
 
 const FOOTER_LINKS = [
-  { label: 'Learning Paths', to: '/paths' },
-  { label: 'Documentation', to: '/learn' },
-  { label: 'Interview Prep', to: '/interview-prep' },
-  { label: 'Community', to: '/community' },
-  { label: 'Blog', to: '/blogs' },
   { label: 'About', to: '/about' },
+  { label: 'Blog', to: '/blogs' },
   { label: 'Careers', to: '/careers' },
   { label: 'Contact', to: '/contact' },
   { label: 'Terms', to: '/terms' },
-  { label: 'Privacy', to: '/privacy' },
+  { label: 'Policy', to: '/privacy' },
+  { label: 'Community', to: '/community' },
 ];
 
 export function DarkFooterSimple() {
@@ -29,7 +25,7 @@ export function DarkFooterSimple() {
             <p className="text-gray-500 dark:text-[#A3A3A3] text-[13px] font-medium">Where ServiceNow Developers Connect</p>
           </div>
 
-          {/* Center: Comprehensive Internal Navigation Links */}
+          {/* Center: Essential Navigation Links */}
           <nav aria-label="Footer Navigation" className="flex flex-wrap justify-center gap-x-6 gap-y-3 md:gap-x-8 max-w-2xl">
             {FOOTER_LINKS.map((item) => (
               <Link 
@@ -86,10 +82,7 @@ export function DarkFooterSimple() {
 
         {/* Bottom Bar */}
         <div className="flex flex-col md:flex-row justify-between items-center pt-8 border-t border-gray-200 dark:border-[#303030] gap-4 sm:pr-20">
-          <div className="flex flex-col sm:flex-row items-center gap-4">
-            <p className="text-gray-500 dark:text-[#737373] text-[13px] font-medium">Learn Today. Build Tomorrow.</p>
-            <DMCABadge />
-          </div>
+          <p className="text-gray-500 dark:text-[#737373] text-[13px] font-medium">Learn Today. Build Tomorrow.</p>
           <p className="text-gray-500 dark:text-[#737373] text-[13px] font-medium">© 2026 NowScripts. All rights reserved.</p>
         </div>
       </div>
