@@ -52,7 +52,6 @@ function generatePageSitemap() {
   const routes = [
     { path: '/', file: 'src/pages/UnAuthHome.tsx', priority: '1.0', freq: 'daily' },
     { path: '/about', file: 'src/pages/AboutUs.tsx', priority: '0.8', freq: 'monthly' },
-    { path: '/certifications', file: 'src/pages/CertificationCenter.tsx', priority: '0.9', freq: 'weekly' },
     { path: '/newsletter', file: 'src/pages/Newsletter.tsx', priority: '0.8', freq: 'weekly' },
     { path: '/interview-prep', file: 'src/pages/InterviewPrepDashboard.tsx', priority: '0.9', freq: 'weekly' },
     { path: '/careers', file: 'src/pages/Careers.tsx', priority: '0.8', freq: 'weekly' },

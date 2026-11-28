@@ -42,7 +42,6 @@ const InterviewPrepDashboard = lazy(() => import("./pages/InterviewPrepDashboard
 const RoadmapDashboard = lazy(() => import("./pages/RoadmapDashboard"));
 const RoadmapViewer = lazy(() => import("./pages/RoadmapViewer"));
 const PathLessonViewer = lazy(() => import("./pages/PathLessonViewer"));
-const CertificationCenter = lazy(() => import("./pages/CertificationCenter"));
 const Newsletter = lazy(() => import("./pages/Newsletter"));
 const NowDevCard = lazy(() => import("./pages/NowDevCard"));
 const Collaborate = lazy(() => import("./pages/Collaborate"));
@@ -260,7 +259,6 @@ export default function App() {
               <Route path="/lessons/:lessonSlug" element={<PathLessonViewer />} />
               <Route path="/roadmaps" element={<Navigate to="/paths" replace />} />
               <Route path="/roadmaps/:slug" element={<RoadmapRedirect />} />
-              <Route path="/certifications" element={<CertificationCenter />} />
               <Route path="/newsletter" element={<Newsletter />} />
               <Route path="/resources" element={<Navigate to="/blogs" replace />} />
               <Route path="/collaborate" element={<Collaborate />} />
@@ -272,7 +270,6 @@ export default function App() {
               <Route path="/news" element={<Navigate to="/blogs" replace />} />
               <Route path="/ebooks" element={<Navigate to="/blogs" replace />} />
               <Route path="/blogs/:slug" element={<BlogView />} />
-              <Route path="certification-center" element={<CertificationCenter />} />
               <Route path="verify-certificate/:certificateId" element={<VerifyCertificate />} />
               
               {/* AI Module Routes moved to standalone */}

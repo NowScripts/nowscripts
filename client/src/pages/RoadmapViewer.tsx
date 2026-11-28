@@ -3,15 +3,12 @@ import { useParams, Link, Navigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   ArrowLeft,
-  ArrowRight,
   BookOpen,
   Award,
   CheckCircle2,
   Layers,
   Sparkles,
   ChevronRight,
-  GraduationCap,
-  HelpCircle,
 } from 'lucide-react';
 import { roadmaps } from '../data/roadmapsData';
 import { ADDITIONAL_COURSE_SLUG_MAP } from '../data/nowAssistTypes';
@@ -147,43 +144,6 @@ export default function RoadmapViewer() {
     url: `https://www.nowscripts.in/paths/${roadmap.slug}`,
     educationalLevel: roadmap.category || 'All Levels',
   }), [roadmap]);
-
-  // Compute related learning paths based on category and domain
-  const relatedRoadmaps = useMemo(() => {
-    const sameCategory = roadmaps.filter(r => r.id !== roadmap.id && r.category === roadmap.category);
-    const foundation = roadmaps.find(r => r.id === 'system-administrator');
-    const others = roadmaps.filter(r => r.id !== roadmap.id && r.category !== roadmap.category);
-
-    const pool = [
-      ...sameCategory,
-      ...(foundation && roadmap.id !== 'system-administrator' ? [foundation] : []),
-      ...others
-    ];
-
-    const result: typeof roadmaps = [];
-    for (const item of pool) {
-      if (!result.some(r => r.id === item.id)) {
-        result.push(item);
-      }
-      if (result.length === 3) break;
-    }
-    return result;
-  }, [roadmap]);
-
-  // Contextual interview prep link
-  const relatedInterview = useMemo(() => {
-    const s = `${roadmap.slug} ${roadmap.title}`.toLowerCase();
-    if (s.includes('admin') || s.includes('csa') || s.includes('platform-owner')) {
-      return { title: 'ServiceNow CSA Interview Questions', url: '/interview-prep/csa', desc: '100+ Administration & Configuration scenario questions with verified answers.' };
-    }
-    if (s.includes('develop') || s.includes('cad') || s.includes('script') || s.includes('api')) {
-      return { title: 'ServiceNow CAD Developer Questions', url: '/interview-prep/cad', desc: 'Real-world scripting, Business Rules, Script Includes & Glide API questions.' };
-    }
-    if (s.includes('itsm') || s.includes('service-management') || s.includes('incident') || s.includes('change')) {
-      return { title: 'ITSM Implementation Interview Questions', url: '/interview-prep/itsm', desc: 'Incident, Change, Problem & Service Catalog workflow scenarios.' };
-    }
-    return { title: 'Technical Interview Preparation', url: '/interview-prep', desc: '250+ scenario-based ServiceNow interview questions and architecture explanations.' };
-  }, [roadmap]);
 
   return (
     <div className="bg-gray-50 dark:bg-[#090909] min-h-screen font-sans text-gray-600 dark:text-[#D4D4D4] pb-32 pt-20 transition-colors duration-200">
@@ -384,118 +344,6 @@ export default function RoadmapViewer() {
             </span>
           </div>
         </div>
-
-        {/* ── Related Learning Paths & Next Steps ── */}
-        <section className="mt-14" aria-labelledby="related-paths-heading">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h2 id="related-paths-heading" className="text-xl font-bold text-gray-900 dark:text-[#F5F5F5] tracking-tight">
-                Related Learning Paths
-              </h2>
-              <p className="text-xs text-gray-500 dark:text-[#A3A3A3] mt-1">
-                Continue your ServiceNow career journey with interconnected curriculum tracks.
-              </p>
-            </div>
-            <Link
-              to="/paths"
-              className="text-xs font-semibold text-gray-700 dark:text-gray-300 hover:text-black dark:hover:text-white inline-flex items-center gap-1 transition-colors"
-            >
-              <span>View all 44 paths</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {relatedRoadmaps.map((rel) => (
-              <Link
-                key={rel.id}
-                to={`/paths/${rel.slug}`}
-                className="bg-white dark:bg-[#121212] border border-gray-200 dark:border-[#303030] rounded-lg p-5 shadow-sm hover:border-gray-400 dark:hover:border-gray-600 transition-all group flex flex-col justify-between"
-              >
-                <div>
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded border border-amber-200 dark:border-amber-800/50 inline-block mb-3">
-                    {rel.categoryTag || 'SPECIALIZATION'}
-                  </span>
-                  <h3 className="text-base font-semibold text-gray-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors line-clamp-1">
-                    {rel.title}
-                  </h3>
-                  <p className="text-xs text-gray-500 dark:text-[#A3A3A3] mt-2 line-clamp-2 leading-relaxed">
-                    {rel.description}
-                  </p>
-                </div>
-                <div className="mt-5 pt-3 border-t border-gray-100 dark:border-[#262626] flex items-center justify-between text-xs text-gray-500 dark:text-[#888888]">
-                  <span>{rel.moduleCount} Courses</span>
-                  <span className="font-semibold text-gray-700 dark:text-gray-300 group-hover:translate-x-0.5 transition-transform inline-flex items-center gap-1">
-                    Explore Path <ArrowRight className="w-3.5 h-3.5" />
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-
-        {/* ── Cross-Platform Technical Resources ── */}
-        <section className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-6" aria-label="Complementary learning resources">
-          <Link
-            to="/learn"
-            className="p-5 rounded-lg border border-gray-200 dark:border-[#303030] bg-white dark:bg-[#121212] shadow-sm hover:border-sky-400 dark:hover:border-sky-600 transition-colors group flex flex-col justify-between"
-          >
-            <div>
-              <div className="w-9 h-9 rounded-lg bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 flex items-center justify-center mb-3">
-                <BookOpen className="w-4 h-4" />
-              </div>
-              <h3 className="text-sm font-semibold text-gray-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
-                Hands-on Documentation
-              </h3>
-              <p className="text-xs text-gray-500 dark:text-[#A3A3A3] mt-1.5 leading-relaxed">
-                Explore 1,300+ technical lessons, Glide APIs, Business Rules, and live platform labs.
-              </p>
-            </div>
-            <span className="mt-4 text-xs font-semibold text-sky-600 dark:text-sky-400 inline-flex items-center gap-1">
-              Browse Lessons <ArrowRight className="w-3 h-3" />
-            </span>
-          </Link>
-
-          <Link
-            to={relatedInterview.url}
-            className="p-5 rounded-lg border border-gray-200 dark:border-[#303030] bg-white dark:bg-[#121212] shadow-sm hover:border-amber-400 dark:hover:border-amber-600 transition-colors group flex flex-col justify-between"
-          >
-            <div>
-              <div className="w-9 h-9 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 flex items-center justify-center mb-3">
-                <HelpCircle className="w-4 h-4" />
-              </div>
-              <h3 className="text-sm font-semibold text-gray-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
-                {relatedInterview.title}
-              </h3>
-              <p className="text-xs text-gray-500 dark:text-[#A3A3A3] mt-1.5 leading-relaxed">
-                {relatedInterview.desc}
-              </p>
-            </div>
-            <span className="mt-4 text-xs font-semibold text-amber-600 dark:text-amber-400 inline-flex items-center gap-1">
-              Practice Questions <ArrowRight className="w-3 h-3" />
-            </span>
-          </Link>
-
-          <Link
-            to="/certifications"
-            className="p-5 rounded-lg border border-gray-200 dark:border-[#303030] bg-white dark:bg-[#121212] shadow-sm hover:border-emerald-400 dark:hover:border-emerald-600 transition-colors group flex flex-col justify-between"
-          >
-            <div>
-              <div className="w-9 h-9 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 flex items-center justify-center mb-3">
-                <GraduationCap className="w-4 h-4" />
-              </div>
-              <h3 className="text-sm font-semibold text-gray-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
-                Certification Center
-              </h3>
-              <p className="text-xs text-gray-500 dark:text-[#A3A3A3] mt-1.5 leading-relaxed">
-                Track your blueprint readiness for official CSA, CAD, and CIS mainline certifications.
-              </p>
-            </div>
-            <span className="mt-4 text-xs font-semibold text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-1">
-              Check Blueprint <ArrowRight className="w-3 h-3" />
-            </span>
-          </Link>
-        </section>
 
       </div>
     </div>
