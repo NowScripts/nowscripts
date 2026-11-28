@@ -82,6 +82,18 @@ export const serviceNowAdminFundamentalsLesson: LessonContent = {
         <p className="my-5">
           In this lesson, you will master the foundational pillars of ServiceNow administration. You will learn how the relational schema operates beneath the surface, how to enforce the universal <em>Users &rarr; Groups &rarr; Roles</em> security model, when to choose declarative UI Policies over procedural Client Scripts, how Business Rules execute on the server, how the Contextual Security Engine evaluates Access Control Lists (ACLs), and how to package customizations cleanly into Update Sets.
         </p>
+
+        <figure className="my-8 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#111111] shadow-sm">
+          <img 
+            src="/images/csa-certification-guide-2026.png" 
+            alt="ServiceNow Certified System Administrator (CSA) Guide & Blueprint" 
+            className="w-full h-auto object-cover max-h-[420px]"
+            loading="lazy"
+          />
+          <figcaption className="p-3 bg-gray-50 dark:bg-gray-900/60 text-xs text-gray-500 dark:text-gray-400 border-t border-gray-100 dark:border-gray-800 text-center font-medium">
+            Figure 2.1: Certified System Administrator (CSA) &mdash; Core platform administration, configuration management, and governance blueprint.
+          </figcaption>
+        </figure>
       </section>
 
       {/* Section 2: Lesson overview */}
@@ -175,6 +187,18 @@ export const serviceNowAdminFundamentalsLesson: LessonContent = {
         <p className="my-5">
           <strong>Why this matters:</strong> Any custom business rule, SLA definition, or approval workflow configured on the parent <code>task</code> table automatically functions across all child tables without rewriting a single line of code!
         </p>
+
+        <figure className="my-8 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#111111] shadow-sm">
+          <img 
+            src="/images/data-foundations-cmdb-csdm-guide-2026.png" 
+            alt="ServiceNow Data Foundations Schema & Table Relationships" 
+            className="w-full h-auto object-cover max-h-[420px]"
+            loading="lazy"
+          />
+          <figcaption className="p-3 bg-gray-50 dark:bg-gray-900/60 text-xs text-gray-500 dark:text-gray-400 border-t border-gray-100 dark:border-gray-800 text-center font-medium">
+            Figure 2.2: Data Schema Foundations &mdash; Base tables (task, cmdb_ci), extended child tables, and dictionary inheritance.
+          </figcaption>
+        </figure>
       </section>
 
       {/* Section 4: User, Group & Role Architecture */}
@@ -233,6 +257,18 @@ export const serviceNowAdminFundamentalsLesson: LessonContent = {
             </p>
           </div>
         </div>
+
+        <figure className="my-8 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#111111] shadow-sm">
+          <img 
+            src="/images/platform/users-groups-roles-model.svg" 
+            alt="ServiceNow Users, Groups, and Roles Architecture" 
+            className="w-full h-auto object-cover"
+            loading="lazy"
+          />
+          <figcaption className="p-3 bg-gray-50 dark:bg-gray-900/60 text-xs text-gray-500 dark:text-gray-400 border-t border-gray-100 dark:border-gray-800 text-center font-medium">
+            Figure 2.3: The Enterprise Security Model &mdash; Users belong to Groups, Groups hold Roles, and Users inherit Roles dynamically.
+          </figcaption>
+        </figure>
       </section>
 
       {/* Section 5: UI Policies vs. Client Scripts */}
@@ -279,7 +315,7 @@ export const serviceNowAdminFundamentalsLesson: LessonContent = {
               </tr>
               <tr>
                 <td className="p-3 font-semibold">Architectural Preference</td>
-                <td className="p-3 text-emerald-600 dark:text-emerald-400 font-bold">&starf; Always Prefer First (OOTB Best Practice)</td>
+                <td className="p-3 text-emerald-600 dark:text-emerald-400 font-bold">&#9733; Always Prefer First (OOTB Best Practice)</td>
                 <td className="p-3 text-gray-500">Use only when UI Policies cannot meet the requirement.</td>
               </tr>
             </tbody>
@@ -293,7 +329,7 @@ export const serviceNowAdminFundamentalsLesson: LessonContent = {
           Server-Side Logic: Business Rules &amp; Execution Pipeline
         </h3>
         <p className="my-5">
-          While UI Policies and Client Scripts run in the user's web browser, **Business Rules** run entirely on the server when database records are queried, inserted, updated, or deleted:
+          While UI Policies and Client Scripts run in the user's web browser, <strong>Business Rules</strong> run entirely on the server when database records are queried, inserted, updated, or deleted:
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 my-6">
@@ -337,6 +373,18 @@ export const serviceNowAdminFundamentalsLesson: LessonContent = {
             </p>
           </div>
         </div>
+
+        <figure className="my-8 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#111111] shadow-sm">
+          <img 
+            src="/images/platform/business-rules-lifecycle.svg" 
+            alt="ServiceNow Business Rules Server-Side Execution Pipeline" 
+            className="w-full h-auto object-cover"
+            loading="lazy"
+          />
+          <figcaption className="p-3 bg-gray-50 dark:bg-gray-900/60 text-xs text-gray-500 dark:text-gray-400 border-t border-gray-100 dark:border-gray-800 text-center font-medium">
+            Figure 2.4: Business Rules Lifecycle &mdash; Before rules, MariaDB commit point, After rules, and the sys_trigger Async scheduler queue.
+          </figcaption>
+        </figure>
       </section>
 
       {/* Section 7: Security Governance & ACLs */}
@@ -345,7 +393,7 @@ export const serviceNowAdminFundamentalsLesson: LessonContent = {
           Security Governance &amp; Access Control Lists (ACLs)
         </h3>
         <p className="my-5">
-          In ServiceNow, security is enforced at the database layer via **Access Control Lists (ACLs)** on the <code>sys_security_acl</code> table. Unlike client scripts (which can easily be bypassed by editing the browser DOM or using REST APIs), ACLs protect data universally across forms, lists, web services, and reports.
+          In ServiceNow, security is enforced at the database layer via <strong>Access Control Lists (ACLs)</strong> on the <code>sys_security_acl</code> table. Unlike client scripts (which can easily be bypassed by editing the browser DOM or using REST APIs), ACLs protect data universally across forms, lists, web services, and reports.
         </p>
 
         <h4 className="text-[17px] font-semibold text-gray-900 dark:text-white mt-6 mb-2">
@@ -376,6 +424,18 @@ export const serviceNowAdminFundamentalsLesson: LessonContent = {
           <strong> Condition</strong> (does record match filter query?) &rarr; 
           <strong> Script</strong> (does advanced JavaScript return <code>answer = true</code>?).
         </p>
+
+        <figure className="my-8 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#111111] shadow-sm">
+          <img 
+            src="/images/platform/acl-evaluation-flowchart.svg" 
+            alt="ServiceNow Contextual Security ACL Evaluation Flowchart" 
+            className="w-full h-auto object-cover"
+            loading="lazy"
+          />
+          <figcaption className="p-3 bg-gray-50 dark:bg-gray-900/60 text-xs text-gray-500 dark:text-gray-400 border-t border-gray-100 dark:border-gray-800 text-center font-medium">
+            Figure 2.5: Contextual Security ACL Evaluation Flow &mdash; Two-tier hierarchical resolution from table-level (incident.none &rarr; task.none &rarr; *.none) to field-level checks.
+          </figcaption>
+        </figure>
       </section>
 
       {/* Section 8: Update Sets & Release Management */}
@@ -384,7 +444,7 @@ export const serviceNowAdminFundamentalsLesson: LessonContent = {
           Update Sets &amp; Release Management
         </h3>
         <p className="my-5">
-          An **Update Set** (table <code>sys_update_set</code>) is a container that records configuration changes and customizations made in a development instance so they can be packaged, exported, and promoted to TEST and PROD:
+          An <strong>Update Set</strong> (table <code>sys_update_set</code>) is a container that records configuration changes and customizations made in a development instance so they can be packaged, exported, and promoted to TEST and PROD:
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 my-6">
@@ -420,6 +480,18 @@ export const serviceNowAdminFundamentalsLesson: LessonContent = {
           <li><strong>Preview Update Set:</strong> Click <strong>Preview Update Set</strong>. The platform scans for missing dependencies and collisions with existing customizations. If collisions appear, you must resolve them before committing.</li>
           <li><strong>Commit Update Set:</strong> Click <strong>Commit Update Set</strong>. The payload applies to the target instance database, permanently activating the changes.</li>
         </ol>
+
+        <figure className="my-8 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#111111] shadow-sm">
+          <img 
+            src="/images/platform/update-set-lifecycle.svg" 
+            alt="ServiceNow Update Set Promotion and Deployment Lifecycle" 
+            className="w-full h-auto object-cover"
+            loading="lazy"
+          />
+          <figcaption className="p-3 bg-gray-50 dark:bg-gray-900/60 text-xs text-gray-500 dark:text-gray-400 border-t border-gray-100 dark:border-gray-800 text-center font-medium">
+            Figure 2.6: Update Set Promotion Pipeline &mdash; Capturing configuration changes in DEV, previewing and resolving collisions in TEST, and committing safely to PROD.
+          </figcaption>
+        </figure>
       </section>
 
       {/* Section 9: Assignment */}

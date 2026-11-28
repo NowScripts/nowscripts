@@ -76,6 +76,18 @@ export const welcomeToServiceNowLesson: LessonContent = {
         <p className="my-5">
           In this lesson, you will build the foundational mental model required for any ServiceNow administrator or developer. You will understand how ServiceNow's unique multi-instance architecture guarantees data isolation, learn to navigate the Next Experience UI with developer-grade efficiency, master list filters and form anatomy, and understand how the platform governs user identity and security.
         </p>
+
+        <figure className="my-8 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#111111] shadow-sm">
+          <img 
+            src="/images/servicenow-fundamentals-hero.png" 
+            alt="ServiceNow Cloud Platform Overview & Interface" 
+            className="w-full h-auto object-cover max-h-[420px]"
+            loading="lazy"
+          />
+          <figcaption className="p-3 bg-gray-50 dark:bg-gray-900/60 text-xs text-gray-500 dark:text-gray-400 border-t border-gray-100 dark:border-gray-800 text-center font-medium">
+            Figure 1.1: The Now Platform &mdash; Connecting workflows across IT, HR, Customer Service, and Creator Studio on a single cloud data model.
+          </figcaption>
+        </figure>
       </section>
 
       {/* Section 2: Lesson overview */}
@@ -158,7 +170,7 @@ export const welcomeToServiceNowLesson: LessonContent = {
           Navigating Next Experience UI (Unified Navigation)
         </h3>
         <p className="my-5">
-          Modern ServiceNow releases (Washington DC and Xanadu) feature the **Next Experience UI**. The core command center is the **Unified Navigation Header** pinned across the top of your screen:
+          Modern ServiceNow releases (Washington DC and Xanadu) feature the <strong>Next Experience UI</strong>. The core command center is the <strong>Unified Navigation Header</strong> pinned across the top of your screen:
         </p>
 
         <div className="space-y-4 my-6">
@@ -197,6 +209,18 @@ export const welcomeToServiceNowLesson: LessonContent = {
             </p>
           </div>
         </div>
+
+        <figure className="my-8 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#111111] shadow-sm">
+          <img 
+            src="/images/platform/next-experience-unified-navigation.svg" 
+            alt="ServiceNow Next Experience Unified Navigation Banner & All Menu" 
+            className="w-full h-auto object-cover"
+            loading="lazy"
+          />
+          <figcaption className="p-3 bg-gray-50 dark:bg-gray-900/60 text-xs text-gray-500 dark:text-gray-400 border-t border-gray-100 dark:border-gray-800 text-center font-medium">
+            Figure 1.2: Next Experience Unified Navigation Header &mdash; All Menu, Filter Navigator shortcuts, Global AI Search, and User Impersonation.
+          </figcaption>
+        </figure>
       </section>
 
       {/* Section 5: Lists, Filters & Breadcrumbs */}
@@ -205,7 +229,7 @@ export const welcomeToServiceNowLesson: LessonContent = {
           Lists, Filters &amp; Breadcrumb Mastery
         </h3>
         <p className="my-5">
-          In ServiceNow, almost all structured enterprise data is presented in a **List view**. A list displays rows of records from a specific table, where columns represent fields:
+          In ServiceNow, almost all structured enterprise data is presented in a <strong>List view</strong>. A list displays rows of records from a specific table, where columns represent fields:
         </p>
 
         <div className="rounded-xl border border-gray-200 dark:border-gray-800 p-5 bg-gray-50 dark:bg-gray-900/50 my-6">
@@ -235,6 +259,18 @@ export const welcomeToServiceNowLesson: LessonContent = {
             </p>
           </div>
         </div>
+
+        <figure className="my-8 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#111111] shadow-sm">
+          <img 
+            src="/images/platform/servicenow-list-view-breadcrumbs.svg" 
+            alt="ServiceNow List View with Condition Funnel, Breadcrumbs, and Context Menu" 
+            className="w-full h-auto object-cover"
+            loading="lazy"
+          />
+          <figcaption className="p-3 bg-gray-50 dark:bg-gray-900/60 text-xs text-gray-500 dark:text-gray-400 border-t border-gray-100 dark:border-gray-800 text-center font-medium">
+            Figure 1.3: ServiceNow List View Anatomy &mdash; Dynamic breadcrumb queries, column sorting, and right-click "Show Matching" cell filtering.
+          </figcaption>
+        </figure>
       </section>
 
       {/* Section 6: Form Anatomy & Activity Streams */}
@@ -243,7 +279,7 @@ export const welcomeToServiceNowLesson: LessonContent = {
           Form Anatomy &amp; The Activity Stream
         </h3>
         <p className="my-5">
-          Clicking on any record from a list opens its **Form view**. Forms are the data-entry canvas where users and fulfillers view and modify individual records:
+          Clicking on any record from a list opens its <strong>Form view</strong>. Forms are the data-entry canvas where users and fulfillers view and modify individual records:
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 my-6">
@@ -268,6 +304,18 @@ export const welcomeToServiceNowLesson: LessonContent = {
             </ul>
           </div>
         </div>
+
+        <figure className="my-8 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#111111] shadow-sm">
+          <img 
+            src="/images/incident-form.png" 
+            alt="ServiceNow Incident Form Layout & Activity Stream" 
+            className="w-full h-auto object-cover max-h-[460px]"
+            loading="lazy"
+          />
+          <figcaption className="p-3 bg-gray-50 dark:bg-gray-900/60 text-xs text-gray-500 dark:text-gray-400 border-t border-gray-100 dark:border-gray-800 text-center font-medium">
+            Figure 1.4: Production Incident Form View &mdash; Form header actions, reference lookups, tabbed sections, and the chronological Activity Formatter stream.
+          </figcaption>
+        </figure>
       </section>
 
       {/* Section 7: Personas & Impersonation */}
@@ -322,7 +370,7 @@ export const welcomeToServiceNowLesson: LessonContent = {
           The Superpower: User Impersonation
         </h4>
         <p className="my-5">
-          As a System Administrator, you frequently need to verify whether a custom Business Rule, ACL, or UI Policy works as expected for a specific technician or department manager. Rather than asking that person for their password or logging into their physical laptop, ServiceNow provides **User Impersonation**:
+          As a System Administrator, you frequently need to verify whether a custom Business Rule, ACL, or UI Policy works as expected for a specific technician or department manager. Rather than asking that person for their password or logging into their physical laptop, ServiceNow provides <strong>User Impersonation</strong>:
         </p>
         <ol className="list-decimal pl-[26px] my-4 space-y-2 text-[15px]">
           <li>Click your User Profile avatar in the top-right corner of the Next Experience banner.</li>
