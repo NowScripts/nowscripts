@@ -1,264 +1,267 @@
-## Hands-On Lab: CAD Flow Designer & Knowledge Management
+## Hands-On Lab: Flow Designer & Knowledge Management
 
-Welcome to the **Flow Designer & Knowledge Management** hands-on lab. In this lab, you will build production-grade process automations using ServiceNow **Flow Designer**, write server-side script integrations with **`FlowAPI`**, implement robust **Error Handling** blocks, and configure enterprise **Knowledge Management** lifecycles with **User Criteria** and **Publishing Workflows**.
+**Module:** Flow Designer, Flow Interviews, Knowledge Management · **Time:** 120–150 minutes · **Level:** Beginner–Intermediate
+**What you need:** A ServiceNow PDI with admin access, Flow Designer enabled, and the completed Flow Designer, interview, and Knowledge Management lessons.
 
-Follow the 5 real-world scenarios below in your Personal Developer Instance (PDI) to prepare for the Certified Application Developer (CAD) exam.
+This lab builds two kinds of automation: record-driven flows that react to incidents, and a knowledge lifecycle that publishes an article to the right audience. You will finish with a reusable approval subflow and an error-handling path.
 
----
-
-### 🛠️ Scenario 1: Automated VIP Incident Escalation with Flow Designer
-
-**Real-World Context:**
-When a Critical (Priority 1) incident is created or escalated for a VIP caller, IT Leadership requires an automated flow to immediately reassign the incident to the Network operations queue, flag it in the work notes, and dispatch a high-priority email alert to the group manager with dynamic data pills.
-
-**Step-by-Step Instructions:**
-1. Navigate to **Process Automation > Flow Designer** (opens in a new browser tab).
-2. In Flow Designer, click **Create** > **Flow**.
-3. Configure Flow Properties:
-   - **Flow name:** `CAD Lab - VIP Incident Escalation`
-   - **Description:** `Escalates P1 VIP incidents to Network group and alerts manager.`
-   - **Run As:** `System User`
-   - Click **Submit**.
-4. Configure the **Trigger**:
-   - Click **Add a Trigger**.
-   - Select **Created or Updated**.
-   - **Table:** `Incident [incident]`
-   - **Condition:** `[Priority] [is] [1 - Critical]` AND `[Caller.VIP] [is] [true]`. *(Use dot-walking by selecting `Caller` > `VIP`)*.
-   - **Run Trigger:** `For every update`
-   - Click **Done**.
-5. Add Action 1 — Update Incident:
-   - Click **Add an Action, Flow Logic, or Subflow** > **Action**.
-   - Select **ServiceNow Core** > **Update Record**.
-   - In **Record**, drag the `Incident Record` pill from the Trigger section on the right Data panel.
-   - Click **Add field value**:
-     - Set `Assignment group` to `Network`.
-     - Set `Work notes` to: `[AUTOMATED ESCALATION] Priority 1 VIP Incident detected. Reassigned to Network queue for immediate triage.`.
-   - Click **Done**.
-6. Add Action 2 — Send Email Alert:
-   - Click **Add an Action, Flow Logic, or Subflow** > **Action**.
-   - Select **ServiceNow Core** > **Send Email**.
-   - In **Target Record**, drag the `Incident Record` pill.
-   - In **To**, drag the `Trigger -> Incident Record -> Assignment group -> Manager -> Email` pill.
-   - **Subject:** `URGENT ESCALATION: P1 Incident ` (drag `Trigger -> Incident Record -> Number` pill).
-   - **Body:** Enter the notification message and drag data pills:
-     ```text
-     Attention Manager,
-
-     A Critical incident has been logged for VIP Caller: [Trigger -> Incident Record -> Caller -> Name].
-     Short Description: [Trigger -> Incident Record -> Short description]
-     Incident Number: [Trigger -> Incident Record -> Number]
-
-     Please assign an engineer immediately.
-     ```
-
-   - Click **Done**.
-7. Click **Save** in the top-right header, then click **Activate**.
-8. **Verify:**
-   - In your PDI, navigate to **Incident > Create New**.
-   - Set **Caller** to `Abraham Lincoln` (or any VIP user with a red VIP star).
-   - Set **Impact** to `1 - High` and **Urgency** to `1 - High` (Priority calculates to `1 - Critical`).
-   - Enter Short description: `Executive Laptop VPN Connectivity Failure`.
-   - Click **Submit**.
-   - Re-open the incident: verify the **Assignment group** is now `Network` and the automated escalation Work Note is present.
-   - Return to Flow Designer and click **Execution Details** to review the completed steps and runtime data pills.
+> [!TIP]
+> Flow Designer labels vary slightly by release. If an action is not where you expect, use the **Actions** search or the filter navigator. Save and test each flow before adding the next branch; debugging a large flow is harder than debugging a small one.
 
 ---
 
-### 🛠️ Scenario 2: Developing a Reusable Subflow and Triggering via `FlowAPI`
+### How each scenario works
 
-**Real-World Context:**
-Enterprise applications require modular subflows that can be triggered programmatically from Script Includes, Business Rules, or Background Scripts. You will create a reusable subflow that accepts an Incident reference, an audit tag, and a message, updates the target record, and returns a execution status and timestamp to the caller.
+Every scenario has the same six parts:
 
-**Step-by-Step Instructions:**
-1. In Flow Designer, click **Create** > **Subflow**.
-2. Configure Subflow Properties:
-   - **Subflow name:** `CAD Lab - Audit Logger Subflow`
-   - **Description:** `Reusable utility subflow to write standardized audit entries.`
-   - Click **Submit**.
-3. Define **Subflow Inputs**:
-   - In the **Inputs** section, click **Add Input**:
-     - **Label:** `Target Incident`, **Name:** `target_incident`, **Type:** `Reference.Incident`, **Mandatory:** `True`.
-     - **Label:** `Audit Category`, **Name:** `audit_category`, **Type:** `String`, **Mandatory:** `True`.
-     - **Label:** `Log Message`, **Name:** `log_message`, **Type:** `String`, **Mandatory:** `True`.
-4. Define **Subflow Outputs**:
-   - In the **Outputs** section, click **Add Output**:
-     - **Label:** `Execution Status`, **Name:** `execution_status`, **Type:** `String`.
-     - **Label:** `Completed At`, **Name:** `completed_at`, **Type:** `Date/Time`.
-5. Add Action — Update Record:
-   - Click **Add an Action, Flow Logic, or Subflow** > **Action** > **ServiceNow Core** > **Update Record**.
-   - In **Record**, drag `Input -> Target Incident`.
-   - Under **Fields**, select `Work notes` and construct the note using inputs:
-     `[AUDIT - ` + drag `Input -> Audit Category` + `] ` + drag `Input -> Log Message`.
-   - Click **Done**.
-6. Assign Outputs:
-   - Click **Add an Action, Flow Logic, or Subflow** > **Flow Logic** > **Assign Subflow Outputs**.
-   - Set `Execution Status` to `SUCCESS`.
-   - Set `Completed At` to `Flow Runtime Info -> Current Date and Time`.
-   - Click **Done**.
-7. Click **Save**, then click **Publish** in the subflow header.
-8. Execute via Script:
-   - In your PDI main window, navigate to **System Definition > Scripts - Background**.
-   - Run the following `FlowAPI` script (replace the sys_id with any active incident sys_id in your instance):
+| Part | What it tells you |
+| --- | --- |
+| **Goal** | The skill you are practicing |
+| **Real-world context** | Why a developer would build this |
+| **Steps** | What to configure, in order |
+| **Expected result** | How you know it worked |
+| **If it doesn't work** | The most common fixes |
+| **Challenge** | A small extension to try on your own |
+
+---
+
+### Scenario map
+
+| # | Scenario | Tool | Time |
+| --- | --- | --- | --- |
+| 1 | Notify on a new P1 incident | Record-triggered flow | 20 min |
+| 2 | Create a task only when unassigned | Flow logic (If) | 15 min |
+| 3 | Daily P1/P2 backlog email | Scheduled flow | 25 min |
+| 4 | Reusable approval subflow | Subflow | 25 min |
+| 5 | Handle a failed integration step | Error handling | 20 min |
+| 6 | Publish a knowledge article with user criteria | Knowledge Management | 25 min |
+
+---
+
+### Scenario 1: Notify on a new P1 incident
+
+**Goal:** Build a record-triggered flow with a clear trigger condition and one action.
+
+**Real-world context:** The major incident manager should receive an email whenever a new P1 incident is created. The flow should not run for any other priority.
+
+**Steps**
+
+1. Navigate to **Process Automation > Flow Designer** and click **New > Flow**.
+2. Name the flow `CAD Lab - P1 New Incident Notification`.
+3. Add a trigger:
+   - **Trigger:** Record Created
+   - **Table:** Incident
+   - **Condition:** `Priority is 1 - Critical`
+4. Add the **Send Email** action.
+5. Configure:
+   - **To:** your test email address
+   - **Subject:** `New P1 incident: ` + the trigger record's **Number** data pill
+   - **Body:** include **Short description**, **Caller**, and **Assignment group** data pills.
+6. Save and click **Test** with a new P1 incident.
+
+**Expected result:** The test run shows the trigger and the email action completing. A new P1 incident produces an email; a P3 incident does not start the flow.
+
+**If it doesn't work:** If the flow does not trigger, confirm the condition and the table. If the email does not arrive, check the action's To address and the outbound email configuration; in a PDI, email may be limited, so use the execution details as proof.
+
+**Challenge:** Add the incident's `sys_id` to the email body and explain why a data pill is safer than retyping the field name.
+
+---
+
+### Scenario 2: Create a task only when unassigned
+
+**Goal:** Add branching logic based on record data.
+
+**Real-world context:** A new P1 needs a triage task only when it has no assignee. If an agent already assigned it, the task is noise.
+
+**Steps**
+
+1. Open the flow from Scenario 1.
+2. Add an **If** flow logic step after the trigger and before or alongside the email action.
+3. Condition: `Trigger – Record Created → Assigned to` **is empty**.
+4. Inside the If branch, add **Create Record**:
+   - **Table:** Incident Task
+   - **Parent:** the trigger record's `sys_id`
+   - **Short description:** `Triage unassigned P1 ` + the incident **Number**
+   - **Assignment group:** the incident's **Assignment group**
+5. Save and test with two incidents: one assigned, one unassigned.
+
+**Expected result:** The unassigned P1 creates an Incident Task; the assigned P1 does not. The email still sends for both if it is outside the If branch.
+
+**If it doesn't work:** If the task is created for both, the If condition is not applied or the assigned field is empty when you think it is not. Check the execution details for the condition result.
+
+**Challenge:** Add an **Else** branch that adds a work note to the assigned incident, and explain why a flow that updates its own trigger record can loop.
+
+---
+
+### Scenario 3: Daily P1/P2 backlog email
+
+**Goal:** Build a scheduled flow with a lookup and a summary.
+
+**Real-world context:** The service desk lead wants a daily email listing active P1/P2 incidents that are still unassigned. The flow runs before the morning shift.
+
+**Steps**
+
+1. Create a new flow named `CAD Lab - Daily Critical Backlog`.
+2. Add a **Scheduled** trigger:
+   - **Run:** Daily
+   - **Time:** 06:00
+   - **Time zone:** UTC
+3. Add **Look Up Records**:
+   - **Table:** Incident
+   - **Conditions:** `Active is true`, `Priority is 1 OR Priority is 2`, `Assigned to is empty`
+   - **Max rows:** 50
+4. Add a **Script** action or a **For Each** loop to build a summary string. A simple Script action can return a text summary:
 
 ```javascript
-(function testSubflowExecution() {
-    var incGr = new GlideRecord('incident');
-    incGr.addActiveQuery();
-    incGr.setLimit(1);
-    incGr.query();
+var lines = [];
+var gr = new GlideRecord('incident');
+gr.addActiveQuery();
+gr.addQuery('priority', '<=', 2);
+gr.addQuery('assigned_to', '');
+gr.setLimit(50);
+gr.query();
 
-    if (incGr.next()) {
-        var subflowInputs = {
-            'target_incident': incGr.getUniqueValue(),
-            'audit_category': 'COMPLIANCE_CHECK',
-            'log_message': 'System audited by automated CAD background routine.'
-        };
+while (gr.next()) {
+    lines.push(gr.getValue('number') + ' | P' + gr.getValue('priority') + ' | ' + gr.getValue('short_description'));
+}
 
-        // Execute subflow synchronously via FlowAPI Runner
-        var result = sn_fd.FlowAPI.getRunner()
-            .subflow('global.cad_lab___audit_logger_subflow')
-            .inForeground()
-            .withInputs(subflowInputs)
-            .run();
-
-        var outputs = result.getOutputs();
-        gs.info('[CAD Lab] Subflow execution status: ' + outputs['execution_status']);
-        gs.info('[CAD Lab] Updated Incident: ' + incGr.getValue('number'));
-    }
-})();
+return lines.length ? lines.join('\n') : 'No unassigned critical incidents.';
 ```
 
-9. **Verify:**
-   - Review the output log in Scripts - Background: verify `Subflow execution status: SUCCESS`.
-   - Navigate to **Incident > All**, open the evaluated incident, and confirm the formatted work note was committed by the subflow.
+5. Add **Send Email** and include the script output in the body.
+6. Save and **Test**.
+
+**Expected result:** The test run produces an email with the current backlog. The scheduled trigger shows the next run time. The lookup is bounded to 50 rows.
+
+**If it doesn't work:** If the email is empty, check whether the lookup or the script returns data. If the script uses `GlideRecord` while the flow already looked up records, you are querying twice; that is acceptable for a lab but worth simplifying later.
+
+**Challenge:** Replace the Script action with a **For Each** loop over the lookup results and build the summary with data pills.
 
 ---
 
-### 🛠️ Scenario 3: Flow Error Handling and Automated Remediation Task Generation
+### Scenario 4: Reusable approval subflow
 
-**Real-World Context:**
-Automations that interface with CI inventory or third-party spokes can fault if required entities are missing. You need to configure the Flow Designer **Error Handler** block so that if an action fails (e.g., trying to update an invalid configuration item on a Problem), the flow catches the exception and automatically generates an administrative remediation Incident rather than terminating abruptly.
+**Goal:** Build a subflow with defined inputs and outputs.
 
-**Step-by-Step Instructions:**
-1. In Flow Designer, click **Create** > **Flow**.
-2. Set **Flow name:** `CAD Lab - Problem CI Sync with Error Handler`.
-   - **Run As:** `System User`. Click **Submit**.
-3. Set **Trigger**:
-   - **Trigger:** `Created`.
-   - **Table:** `Problem [problem]`.
-   - Click **Done**.
-4. Enable the **Error Handler**:
-   - At the bottom of the canvas, switch the **Error Handler** toggle to **On**.
-5. Add Main Flow Actions:
-   - Under the main **Actions** section, click **Add an Action** > **ServiceNow Core** > **Update Record**.
-   - In **Record**, drag `Trigger -> Problem Record -> Configuration Item`. *(If a Problem is created without a CI, this step will fault)*.
-   - In **Fields**, set `Maintenance schedule` to `24-7 Support` (or any text/choice).
-   - Click **Done**.
-6. Configure the **Error Handler** Branch:
-   - Inside the **Error Handler** section at the bottom, click **Add an Action** > **ServiceNow Core** > **Create Record**.
-   - **Table:** `Incident [incident]`.
-   - Click **Add field value**:
-     - `Short description`: `Flow Error: Problem CI Sync Failure on ` + drag `Trigger -> Problem Record -> Number`.
-     - `Description`: `Error Step: ` + drag `Error -> Step Name` + `\nMessage: ` + drag `Error -> Message`.
-     - `Assignment group`: `Service Desk`.
-     - `Urgency`: `2 - Medium`.
-   - Click **Done**.
-   - Add another Action inside Error Handler: **Update Record** on `Trigger -> Problem Record`.
-     - `Work notes`: `[AUTOMATION FAULT] Flow encountered error updating CI. Remediation Incident created.`
-   - Click **Done**.
-7. Click **Save** and **Activate**.
-8. **Verify:**
-   - Navigate to **Problem > Create New**.
-   - Leave the **Configuration item** field completely empty.
-   - Enter Short description: `Test Error Handler Trigger Problem`.
-   - Click **Submit**.
-   - Open the created Problem: observe the work note `[AUTOMATION FAULT] Flow encountered error updating CI...`.
-   - Navigate to **Incident > All** and verify the new remediation Incident was generated with the error message and step details populated.
+**Real-world context:** Several flows need a duty-manager approval. Duplicating the approval logic creates inconsistent notifications and audit behavior. A subflow makes it reusable.
+
+**Steps**
+
+1. In Flow Designer, click **New > Subflow**.
+2. Name it `CAD Lab - Duty Manager Approval`.
+3. Add inputs:
+   - `record_sys_id` (string)
+   - `approval_message` (string)
+4. Add **Ask for Approval**:
+   - **Record:** the `record_sys_id` input
+   - **Approval field:** the appropriate approval field for your table
+   - **Message:** the `approval_message` input
+5. Add an output:
+   - `approval_state` (string), mapped from the approval result.
+6. Save and publish the subflow.
+7. Create a parent flow with a record trigger on Incident (for example, Priority changes to 1) and add **Call Subflow**. Pass the incident `sys_id` and a message.
+8. In the parent, add **If** logic on `approval_state`.
+
+**Expected result:** The parent flow calls the subflow, the approval is created, and the parent branches on the returned state. The same subflow can be called from another flow without duplicating actions.
+
+**If it doesn't work:** If the subflow is not available, confirm it is published and the inputs are defined. If the approval fails, check the record's approval table and the user's approval permissions.
+
+**Challenge:** Add a `rejection_reason` output and use it to update the parent record when the approval is rejected.
 
 ---
 
-### 🛠️ Scenario 4: Automated Known Error Knowledge Article Generation from Resolved Problem
+### Scenario 5: Handle a failed integration step
 
-**Real-World Context:**
-When a Problem team resolves an investigation with documented cause and workaround notes, an automated Flow should instantly publish a draft **Known Error** article in the IT Knowledge Base so Service Desk agents can immediately deflect recurring incidents.
+**Goal:** Design a failure path instead of assuming the happy path.
 
-**Step-by-Step Instructions:**
-1. In Flow Designer, click **Create** > **Flow**.
-2. Configure Flow:
-   - **Flow name:** `CAD Lab - Publish Problem Known Error Article`
-   - **Run As:** `System User`. Click **Submit**.
-3. Set **Trigger**:
-   - **Type:** `Updated`.
-   - **Table:** `Problem [problem]`.
-   - **Condition:** `[State] [changes to] [Resolved]` AND `[Workaround] [is not empty]`.
-   - Click **Done**.
-4. Add Action 1 — Look up IT Knowledge Base:
-   - Click **Add an Action** > **ServiceNow Core** > **Look Up Record**.
-   - **Table:** `Knowledge Base [kb_knowledge_base]`.
-   - **Conditions:** `[Title] [is] [IT]`.
-   - Click **Done**.
-5. Add Action 2 — Create Knowledge Article:
-   - Click **Add an Action** > **ServiceNow Core** > **Create Record**.
-   - **Table:** `Knowledge [kb_knowledge]`.
-   - Click **Add field value**:
-     - `Knowledge Base`: Drag `Action 1 -> Knowledge Base Record`.
-     - `Short description`: `Known Error: ` + drag `Trigger -> Problem Record -> Short description`.
-     - `Text`: In the HTML editor, compose:
-       `<p><strong>Root Cause:</strong></p><p>` + drag `Trigger -> Problem Record -> Cause notes` + `</p>` +
-       `<p><strong>Workaround:</strong></p><p>` + drag `Trigger -> Problem Record -> Workaround` + `</p>`.
-     - `Workflow state`: Select `Draft` (or `Review`).
-     - `Source`: Drag `Trigger -> Problem Record -> Sys ID`.
-     - `Author`: Drag `Trigger -> Problem Record -> Resolved by`.
-   - Click **Done**.
-6. Add Action 3 — Update Problem Record:
-   - Click **Add an Action** > **ServiceNow Core** > **Update Record**.
-   - **Record:** Drag `Trigger -> Problem Record`.
-   - **Work notes:** `Automated Knowledge Article created: ` + drag `Action 2 -> Knowledge Record -> Number`.
-   - Click **Done**.
-7. Click **Save** and **Activate**.
-8. **Verify:**
-   - Navigate to **Problem > Open**. Open any existing Problem.
-   - Enter **Cause notes**: `Memory leak in tomcat thread pool`.
-   - Enter **Workaround**: `Restart tomcat service via systemctl restart tomcat`.
-   - Change **State** to **Resolved**. Click **Save**.
-   - Confirm the Problem Work Notes display the generated article number (`KBxxxxxxx`).
-   - Navigate to **Knowledge > Articles > All**, locate the new KB article, and confirm the title, formatted HTML body, and author match the Problem.
+**Real-world context:** A flow calls an external ticketing API. If the API is down, the flow must not silently lose the request. It should record the failure and notify the integration owner.
+
+**Steps**
+
+1. Create a flow with a record trigger on a test table (or use an existing flow).
+2. Add a **REST** step:
+   - **Method:** POST
+   - **Endpoint:** `https://example.invalid/api/tickets` (intentionally unreachable for the lab)
+   - **Body:** a small JSON payload with the record number.
+3. Configure the step's **error handling**:
+   - On error, run a custom error path.
+4. In the error path:
+   - **Create Record:** a failure log record, or add a work note to the source record.
+   - **Send Email:** notify the integration owner.
+   - **End Flow:** mark the run as failed.
+5. Test the flow.
+
+**Expected result:** The REST step fails, the error path runs, the failure is recorded, and the owner is notified. The flow does not silently report success.
+
+**If it doesn't work:** If the error path does not run, confirm the step's error behavior is set to the custom path, not "continue." If the failure record is not created, check the table and required fields.
+
+**Challenge:** Add a retry with a maximum of two attempts and explain why unbounded retries are dangerous.
 
 ---
 
-### 🛠️ Scenario 5: Configuring a Knowledge Base with User Criteria and Approval Workflow
+### Scenario 6: Publish a knowledge article with user criteria
 
-**Real-World Context:**
-The Cloud Operations organization requires an internal Knowledge Base ("Cloud Architecture Runbooks"). Articles must only be readable by users with the `itil` role, editable exclusively by members of the "Network" group, and must strictly require manager sign-off via the "Knowledge - Approval Publish" workflow before appearing in search results.
+**Goal:** Create a knowledge base, an article, and an audience rule.
 
-**Step-by-Step Instructions:**
-1. Navigate to **Knowledge > Administration > Knowledge Bases**.
-2. Click **New**.
-3. Configure the Knowledge Base record:
-   - **Title:** `Cloud Architecture Runbooks`
-   - **Owner:** Select `System Administrator`
-   - **Publish workflow:** `Knowledge - Approval Publish`
-   - **Retire workflow:** `Knowledge - Instant Retire`
-   - Right-click form header and click **Save**.
-4. Configure Access Control with **User Criteria**:
-   - Scroll to the bottom related lists.
-   - Select the **Can Read** tab and click **Edit...**:
-     - Search for existing criteria `ITIL Users` (or create one specifying Role = `itil`). Move to the right slushbucket and click **Save**.
-   - Select the **Can Contribute** tab and click **New**:
-     - **Name:** `Network Team Contributors`
-     - In the **Groups** slushbucket, add `Network`.
-     - Click **Submit**.
-5. Submit a Knowledge Article for Approval:
-   - On the same Knowledge Base record, select the **Articles** related list and click **New**.
-   - Notice the Knowledge Base is pre-filled as `Cloud Architecture Runbooks`.
-   - **Short description:** `AWS Transit Gateway Failover Standard Operating Procedure`
-   - **Text:** `Detailed routing table modification steps in event of regional outage.`
-   - Click the form button **Publish** in the top right.
-6. Process the Workflow Approval:
-   - Observe the article state change to **Review** (it is not directly published).
-   - Scroll down to the **Approvers** related list on the article. Notice an approval request was automatically generated for the Knowledge Base Owner (`System Administrator`).
-   - Right-click the `Requested` state on the approver row and select **Approve** (or change state to `Approved` and save).
-7. **Verify:**
-   - Reload the Knowledge Article: verify the **Workflow state** is now **Published**.
-   - Impersonate `Beth Anglin` (a member of Network with ITIL): verify she can view and edit the article.
-   - Impersonate `Joe Employee` (an end user with no ITIL role): search Knowledge or navigate to Service Portal Knowledge page, and confirm `Cloud Architecture Runbooks` is completely hidden.
+**Real-world context:** The service desk wants a "VPN troubleshooting" article visible to internal employees but not to contractors. The article must go through review before publication.
+
+**Steps**
+
+1. Navigate to **Knowledge > Knowledge Bases** (or search the filter navigator for **Knowledge Bases**) and click **New**.
+2. Create a base:
+   - **Name:** `CAD Lab IT Knowledge`
+   - **Publishing workflow:** `Knowledge - Approval Publish` (or the approval workflow available in your instance)
+   - **Owner:** your test user
+3. Save.
+4. Create a category under the base:
+   - **Name:** `Network`
+5. Create an article:
+   - **Knowledge base:** `CAD Lab IT Knowledge`
+   - **Category:** `Network`
+   - **Short description:** `VPN troubleshooting`
+   - **Article type:** `text` (or the default)
+   - **Body:** steps to reconnect the VPN.
+6. Submit the article for review and approve it (as the owner/approver) until it is **Published**.
+7. Open **User Criteria** (search the filter navigator) and create:
+   - **Name:** `CAD Lab - Internal Employees Can Read`
+   - **Can Read:** a group containing internal employees (or your test user)
+   - **Cannot Read:** a contractor test user or group
+8. Attach the criteria to the knowledge base or category as appropriate.
+9. Open an incident and configure **Contextual Search** from the form context menu (right-click the header > **Configure > Contextual Search**). Attach `CAD Lab IT Knowledge`.
+10. Type a short description containing `VPN` and observe the suggestions.
+
+**Expected result:** The article is published after approval. An internal user can find it; the contractor cannot. The incident form shows the article as a contextual suggestion.
+
+**If it doesn't work:** If the article stays in Draft, check the base's publishing workflow and your approval. If the contractor can still read it, confirm the Cannot Read criterion is attached at the same or a higher level and that "Cannot" overrides "Can." If contextual search shows nothing, confirm the knowledge base is attached to Incident and the article is indexed.
+
+**Challenge:** Add a `valid_to` date 90 days from now and build a scheduled flow that flags expired articles for review.
+
+---
+
+### Final checklist
+
+- [ ] I built a record-triggered flow with a precise condition.
+- [ ] I added an If branch that creates a task only when needed.
+- [ ] I built a scheduled flow with a bounded lookup.
+- [ ] I created a subflow with inputs and outputs.
+- [ ] I added a custom error path to a failing step.
+- [ ] I created a knowledge base, category, and article.
+- [ ] I published through an approval workflow.
+- [ ] I tested Can Read and Cannot Read with two users.
+- [ ] I configured contextual search on Incident.
+
+---
+
+### Extra practice
+
+1. **Trigger guard.** Add a condition to Scenario 1 that prevents the flow from running when the incident was created by an integration user.
+2. **Wait step.** Add a Wait for the incident to be assigned, with a one-day timeout. Explain why Wait is not a scheduled job.
+3. **Subflow reuse.** Call the approval subflow from a Change flow and compare the inputs.
+4. **Feedback loop.** Create a flow that creates a review task when an article receives three negative feedback ratings.
+5. **Retirement.** Build a scheduled flow that sets articles with an expired `valid_to` to Pending Retirement.
+
+---
+
+### What to review next
+
+You have completed the CAD track. Review the exam essentials in each lesson, rebuild the labs without instructions, and practice explaining the trade-offs: Before vs. After, After vs. Async, Client Script vs. UI Policy, Business Rule vs. Flow, and `g_scratchpad` vs. `GlideAjax`.

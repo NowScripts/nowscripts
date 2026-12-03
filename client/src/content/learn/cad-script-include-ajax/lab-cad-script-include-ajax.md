@@ -1,378 +1,443 @@
 ## Hands-On Lab: Script Includes & GlideAjax
 
-Welcome to the **Script Includes & GlideAjax** lab! In this lab, you will build production-grade, object-oriented server scripts and asynchronous client-server integrations using a ServiceNow Personal Developer Instance (PDI).
+**Module:** Script Includes, GlideAjax, Business Rule Interviews · **Time:** 110–140 minutes · **Level:** Intermediate
+**What you need:** A ServiceNow PDI with admin access and the completed Script Include, GlideAjax, and Business Rule interview lessons.
+
+This lab turns repeated server logic into a reusable class, exposes a safe client-callable endpoint, and finishes with a code-review drill modeled on a technical interview. You will build one utility used by a Business Rule and one AJAX endpoint used by a form.
+
+> [!TIP]
+> Script Include names are case-sensitive in practice. If `new IncidentUtils()` fails, compare the name on the record, in the script, and in the calling code character by character. The same applies to `sysparm_name` and the server method.
 
 ---
 
-### 🛠️ Scenario 1: Asynchronous User Information Auto-Populator (GlideAjax)
+### How each scenario works
 
-**Real-World Context:** Service Desk agents need caller metadata (Department, Mobile Phone, and VIP status) loaded onto the Incident form instantly when a Caller is selected, without freezing the browser or incurring synchronous payload overhead.
+Every scenario has the same six parts:
 
-**Step-by-Step Instructions:**
+| Part | What it tells you |
+| --- | --- |
+| **Goal** | The skill you are practicing |
+| **Real-world context** | Why a developer would build this |
+| **Steps** | What to configure, in order |
+| **Expected result** | How you know it worked |
+| **If it doesn't work** | The most common fixes |
+| **Challenge** | A small extension to try on your own |
 
-1. Navigate to **System Definition > Script Includes** and click **New**.
-2. Configure the Script Include:
-   - **Name:** `CADUserLookupAjax`
-   - **Client callable:** Checked (`true`)
+---
+
+### Scenario map
+
+| # | Scenario | Skill | Time |
+| --- | --- | --- | --- |
+| 1 | Build an `IncidentUtils` class | Script Include class pattern | 20 min |
+| 2 | Use it from a Before Business Rule | Reuse and separation | 15 min |
+| 3 | Build a client-callable `CallerLookup` | `AbstractAjaxProcessor` | 20 min |
+| 4 | Call it from an `onChange` script | `GlideAjax` | 25 min |
+| 5 | Secure the endpoint and test an end user | Authorization | 20 min |
+| 6 | Interview code-review drill | Debugging judgment | 20 min |
+
+---
+
+### Scenario 1: Build an `IncidentUtils` class
+
+**Goal:** Create a reusable server-side class with focused methods.
+
+**Real-world context:** Assignment routing and open-incident counts are needed in several scripts. Copying the queries into each Business Rule guarantees they will drift. A Script Include gives one implementation.
+
+**Steps**
+
+1. Go to **System Definition > Script Includes** and click **New**.
+2. Configure:
+   - **Name:** `IncidentUtils`
+   - **Client callable:** unchecked
+   - **Accessible from:** `All application scopes` (for the lab)
+3. **Script:**
+
+```javascript
+var IncidentUtils = Class.create();
+
+IncidentUtils.prototype = {
+    initialize: function () {
+        // No state required; kept for the standard class pattern.
+    },
+
+    isCritical: function (incidentGr) {
+        return incidentGr.getValue('priority') === '1';
+    },
+
+    getDefaultGroup: function (category) {
+        var mapping = {
+            hardware: 'Network Support',
+            network: 'Network Support',
+            software: 'Service Desk'
+        };
+
+        var groupName = mapping[category];
+        if (!groupName) {
+            return '';
+        }
+
+        var group = new GlideRecord('sys_user_group');
+        if (group.get('name', groupName)) {
+            return group.getUniqueValue();
+        }
+        return '';
+    },
+
+    getOpenCount: function (callerId) {
+        if (!callerId) {
+            return 0;
+        }
+
+        var ga = new GlideAggregate('incident');
+        ga.addQuery('caller_id', callerId);
+        ga.addActiveQuery();
+        ga.addAggregate('COUNT');
+        ga.query();
+
+        return ga.next() ? parseInt(ga.getAggregate('COUNT'), 10) : 0;
+    },
+
+    type: 'IncidentUtils'
+};
+```
+
+4. Save.
+5. Open **System Definition > Scripts - Background** and test:
+
+```javascript
+var utils = new IncidentUtils();
+gs.info('Default group: ' + utils.getDefaultGroup('hardware'));
+gs.info('Open count: ' + utils.getOpenCount(gs.getUserID()));
+gs.info('Type: ' + utils.type);
+```
+
+**Expected result:** The script logs a group `sys_id` for hardware, a numeric open count, and `IncidentUtils`. No errors appear.
+
+**If it doesn't work:** If `IncidentUtils is not defined`, check the Script Include name and scope. If `getDefaultGroup` returns empty, confirm a group named `Network Support` exists.
+
+**Challenge:** Add a `getDefaultGroupName(category)` method that returns the display name, and explain why returning the `sys_id` is usually better for setting a reference field.
+
+---
+
+### Scenario 2: Use it from a Before Business Rule
+
+**Goal:** Keep the Business Rule thin and delegate the logic.
+
+**Real-world context:** New incidents should route automatically by category, but the routing rules must be reusable and testable outside the rule.
+
+**Steps**
+
+1. Create a **Before Insert** Business Rule:
+   - **Name:** `CAD Lab - Route Incident by Category`
+   - **Table:** `Incident [incident]`
+   - **Advanced:** checked
+   - **When:** `before`
+   - **Insert:** checked
+2. **Script:**
+
+```javascript
+(function executeRule(current, previous /* null when async */) {
+    if (current.getValue('assignment_group')) {
+        return;
+    }
+
+    var utils = new IncidentUtils();
+    var groupId = utils.getDefaultGroup(current.getValue('category'));
+
+    if (groupId) {
+        current.setValue('assignment_group', groupId);
+    }
+})(current, previous);
+```
+
+3. Save and activate.
+4. Create an incident with Category `Software` and no Assignment group.
+
+**Expected result:** The incident is saved with Assignment group set to Service Desk. The Business Rule contains no mapping table and no group query; that logic lives in `IncidentUtils`.
+
+**If it doesn't work:** If the group is empty, test `getDefaultGroup` in a Background Script with the same category value. If the rule does not run, confirm **Before** and **Insert**.
+
+**Challenge:** Add a unit-test-style Background Script that calls `getDefaultGroup` for every category and prints the results, without creating an incident.
+
+---
+
+### Scenario 3: Build a client-callable `CallerLookup`
+
+**Goal:** Expose a safe, focused server method to the browser.
+
+**Real-world context:** The incident form needs the caller's department, VIP status, and open-incident count. The browser cannot query `sys_user` directly, so a client-callable Script Include provides exactly those fields.
+
+**Steps**
+
+1. Create a Script Include:
+   - **Name:** `CallerLookup`
+   - **Client callable:** checked
    - **Accessible from:** `All application scopes`
-   - **Script:**
-     ```javascript
-     var CADUserLookupAjax = Class.create();
-     CADUserLookupAjax.prototype = Object.extendsObject(AbstractAjaxProcessor, {
+2. **Script:**
 
-         getUserDetails: function() {
-             var userId = this.getParameter('sysparm_user_id');
-             var result = {
-                 found: false,
-                 phone: '',
-                 department: '',
-                 isVIP: false
-             };
+```javascript
+var CallerLookup = Class.create();
+CallerLookup.prototype = Object.extendsObject(AbstractAjaxProcessor, {
 
-             if (!userId) {
-                 return JSON.stringify(result);
-             }
+    getCallerContext: function () {
+        var userId = this.getParameter('sysparm_user_id');
+        var result = {
+            ok: true,
+            found: false,
+            department: '',
+            vip: false,
+            openIncidents: 0
+        };
 
-             var grUser = new GlideRecord('sys_user');
-             if (grUser.get(userId)) {
-                 result.found = true;
-                 result.phone = grUser.getValue('phone') || grUser.getValue('mobile_phone') || 'N/A';
-                 result.department = grUser.department.getDisplayValue() || 'None';
-                 result.isVIP = grUser.getValue('vip') == '1' || grUser.vip == true;
-             }
+        if (!userId) {
+            result.ok = false;
+            result.error = 'Missing user id';
+            return JSON.stringify(result);
+        }
 
-             return JSON.stringify(result);
-         },
+        var user = new GlideRecord('sys_user');
+        if (!user.get(userId)) {
+            return JSON.stringify(result);
+        }
 
-         type: 'CADUserLookupAjax'
-     });
-     ```
+        // Respect record-level access.
+        if (!user.canRead()) {
+            result.ok = false;
+            result.error = 'Not authorized';
+            return JSON.stringify(result);
+        }
 
-3. Click **Submit**.
-4. Navigate to **System Definition > Client Scripts** and click **New**.
-5. Configure the Client Script:
-   - **Name:** `Populate Caller Details via Ajax`
+        result.found = true;
+        result.department = user.getDisplayValue('department');
+        result.vip = user.getValue('vip') === '1';
+
+        var utils = new IncidentUtils();
+        result.openIncidents = utils.getOpenCount(userId);
+
+        return JSON.stringify(result);
+    },
+
+    type: 'CallerLookup'
+});
+```
+
+3. Save.
+4. Test in **Scripts - Background**:
+
+```javascript
+var lookup = new CallerLookup();
+gs.info(typeof lookup.getCallerContext); // function
+```
+
+**Expected result:** The method exists and the Script Include is client-callable. A direct background call without request parameters returns the "Missing user id" envelope.
+
+**If it doesn't work:** If `getCallerContext` is undefined, the `Object.extendsObject` assignment is wrong or the Script Include failed to save. If the client call later fails, confirm **Client callable** is checked.
+
+**Challenge:** Add a `getCallerSummary` method that returns only the department and VIP flag, and explain when a smaller payload is preferable.
+
+---
+
+### Scenario 4: Call it from an `onChange` script
+
+**Goal:** Use `GlideAjax`, `getXMLAnswer()`, and defensive JSON parsing.
+
+**Real-world context:** When an agent selects a caller, the form should show the department and open-incident count immediately without a page reload.
+
+**Steps**
+
+1. Create an **onChange** Client Script:
+   - **Name:** `CAD Lab - Caller Context via GlideAjax`
    - **Table:** `Incident [incident]`
    - **UI Type:** `All`
    - **Type:** `onChange`
    - **Field name:** `Caller`
-   - **Script:**
-     ```javascript
-     function onChange(control, oldValue, newValue, isLoading, isTemplate) {
-         if (isLoading || !newValue) {
-             return;
-         }
+2. **Script:**
 
-         var ga = new GlideAjax('CADUserLookupAjax');
-         ga.addParam('sysparm_name', 'getUserDetails');
-         ga.addParam('sysparm_user_id', newValue);
-         ga.getXMLAnswer(function(response) {
-             if (!response) return;
+```javascript
+function onChange(control, oldValue, newValue, isLoading, isTemplate) {
+    if (isLoading || isTemplate || newValue === '') {
+        return;
+    }
 
-             var data = JSON.parse(response);
-             if (data.found) {
-                 var infoMsg = 'Caller Department: ' + data.department + ' | Phone: ' + data.phone;
-                 g_form.showFieldMsg('caller_id', infoMsg, 'info');
+    var ga = new GlideAjax('CallerLookup');
+    ga.addParam('sysparm_name', 'getCallerContext');
+    ga.addParam('sysparm_user_id', newValue);
 
-                 if (data.isVIP) {
-                     g_form.showFieldMsg('caller_id', 'ATTENTION: This user is a designated VIP!', 'error');
-                 }
-             }
-         });
-     }
-     ```
+    ga.getXMLAnswer(function (answer) {
+        if (!answer) {
+            g_form.showFieldMsg('caller_id', 'No caller details returned.', 'warning');
+            return;
+        }
 
-6. Click **Submit**.
-7. **Verify:** Open any existing Incident. Change the **Caller** to `Fred Luddy` or `Abraham Lincoln`. Notice that the department, phone number, and VIP alert appear asynchronously below the Caller field without any browser lag.
+        var data;
+        try {
+            data = JSON.parse(answer);
+        } catch (e) {
+            console.error('CallerLookup returned invalid JSON');
+            g_form.addErrorMessage('The caller lookup returned an invalid response.');
+            return;
+        }
 
----
+        if (!data.ok) {
+            g_form.showFieldMsg('caller_id', data.error || 'Lookup failed.', 'error');
+            return;
+        }
 
-### 🛠️ Scenario 2: Reusable Validation Utility for Business Rules
+        if (!data.found) {
+            g_form.showFieldMsg('caller_id', 'User record not found.', 'warning');
+            return;
+        }
 
-**Real-World Context:** Company governance requires that Critical (Priority 1) incidents can only be assigned to engineers who are active members of the selected Assignment Group. You will create a reusable class-based Script Include that can be leveraged across Incident, Problem, and Change Management.
+        g_form.showFieldMsg(
+            'caller_id',
+            data.department + ' · ' + data.openIncidents + ' open incident(s)',
+            'info'
+        );
 
-**Step-by-Step Instructions:**
+        if (data.vip) {
+            g_form.addInfoMessage('VIP caller selected.');
+        }
+    });
+}
+```
 
-1. Navigate to **System Definition > Script Includes** and click **New**.
-2. Configure the Script Include:
-   - **Name:** `AssignmentValidationUtils`
-   - **Client callable:** Unchecked (`false`)
-   - **Script:**
-     ```javascript
-     var AssignmentValidationUtils = Class.create();
-     AssignmentValidationUtils.prototype = {
-         initialize: function() {},
+3. Save.
+4. Open an incident and change Caller to a user with a department and at least one open incident.
 
-         /**
-          * Validates whether a user belongs to a specific group
-          * @param {string} userId - sys_id of sys_user
-          * @param {string} groupId - sys_id of sys_user_group
-          * @returns {boolean}
-          */
-         isMemberOfGroup: function(userId, groupId) {
-             if (!userId || !groupId) {
-                 return false;
-             }
+**Expected result:** The department and open count appear under the Caller field after a short delay. The browser remains responsive.
 
-             var grMember = new GlideRecord('sys_user_grmember');
-             grMember.addQuery('user', userId);
-             grMember.addQuery('group', groupId);
-             grMember.setLimit(1);
-             grMember.query();
+**If it doesn't work:** If the callback receives `null`, check **Client callable**, the Script Include name, and `sysparm_name`. If the count is zero unexpectedly, confirm the selected user has active incidents as the caller.
 
-             return grMember.hasNext();
-         },
-
-         type: 'AssignmentValidationUtils'
-     };
-     ```
-
-3. Click **Submit**.
-4. Navigate to **System Definition > Business Rules** and click **New**.
-5. Configure the Business Rule:
-   - **Name:** `Validate P1 Assignee Group Membership`
-   - **Table:** `Incident [incident]`
-   - **Advanced:** Checked
-   - **When to run:**
-     - **When:** `before`
-     - **Insert:** Checked
-     - **Update:** Checked
-     - **Filter Conditions:** `Priority [is] [1 - Critical]` AND `Assigned to [is not empty]` AND `Assignment group [is not empty]`
-   - **Advanced Script:**
-     ```javascript
-     (function executeRule(current, previous /*null when async*/) {
-         var assignUtil = new AssignmentValidationUtils();
-         var isMember = assignUtil.isMemberOfGroup(current.getValue('assigned_to'), current.getValue('assignment_group'));
-
-         if (!isMember) {
-             gs.addErrorMessage('Cannot save: The selected Assigned To user does not belong to the selected Assignment Group.');
-             current.setAbortAction(true);
-         }
-     })(current, previous);
-     ```
-
-6. Click **Submit**.
-7. **Verify:** Open an Incident. Set **Priority** to `1 - Critical`. Select `Software` as the Assignment Group and pick an Assigned To user who belongs to `Hardware` (e.g., `Beth Anglin`). Click **Save**. The submission is rejected with an error banner, protecting data integrity.
+**Challenge:** Add a correlation ID as the third `getXMLAnswer()` argument and log it on both the client and the server.
 
 ---
 
-### 🛠️ Scenario 3: Standalone On-Demand Script Include (Business Days Due Date Calculator)
+### Scenario 5: Secure the endpoint and test an end user
 
-**Real-World Context:** Business requirements dictate that default incident resolution due dates must be calculated by advancing exactly three standard business days from creation, excluding weekends. You will implement a standalone on-demand function Script Include.
+**Goal:** Prove that a client-callable Script Include is a public server endpoint and must authorize callers.
 
-**Step-by-Step Instructions:**
+**Real-world context:** A developer assumes the form's role check is enough. A user can call the Script Include directly from the browser console, bypassing the form. The server must check authorization itself.
 
-1. Navigate to **System Definition > Script Includes** and click **New**.
-2. Configure the Script Include:
-   - **Name:** `calculateBusinessDaysAhead` *(Must exactly match the function name)*
-   - **Client callable:** Unchecked (`false`)
-   - **Script:**
-     ```javascript
-     function calculateBusinessDaysAhead(startDateGdt, daysToAdd) {
-         var gdt = new GlideDateTime(startDateGdt);
-         var addedDays = 0;
+**Steps**
 
-         while (addedDays < daysToAdd) {
-             gdt.addDaysLocalTime(1);
-             var dayOfWeek = gdt.getDayOfWeekLocalTime();
-             // 1 = Monday, 5 = Friday, 6 = Saturday, 7 = Sunday
-             if (dayOfWeek >= 1 && dayOfWeek <= 5) {
-                 addedDays++;
-             }
-         }
+1. Add an explicit role gate at the top of `getCallerContext`:
 
-         return gdt.getValue();
-     }
-     ```
+```javascript
+getCallerContext: function () {
+    if (!gs.hasRole('itil')) {
+        return JSON.stringify({
+            ok: false,
+            error: 'Not authorized'
+        });
+    }
 
-3. Click **Submit**.
-4. Navigate to **System Definition > Business Rules** and click **New**.
-5. Configure the Business Rule:
-   - **Name:** `Set Default 3-Day Business Due Date`
-   - **Table:** `Incident [incident]`
-   - **Advanced:** Checked
-   - **When to run:**
-     - **When:** `before`
-     - **Insert:** Checked
-     - **Filter Conditions:** `Due date [is empty]`
-   - **Advanced Script:**
-     ```javascript
-     (function executeRule(current, previous /*null when async*/) {
-         var targetDate = calculateBusinessDaysAhead(new GlideDateTime(), 3);
-         current.setValue('due_date', targetDate);
-     })(current, previous);
-     ```
+    // ... existing logic ...
+}
+```
 
-6. Click **Submit**.
-7. **Verify:** Navigate to **Incident > Create New**. Fill out required fields leaving **Due date** blank, then click **Submit**. Re-open the created incident and verify that the **Due date** is populated exactly three business days ahead.
+2. Save.
+3. Impersonate a user without the `itil` role (for example, an end user with only `snc_external` or no roles).
+4. Open an incident and change Caller. Even if the field is editable, the lookup returns the "Not authorized" message.
+
+**Expected result:** An authorized ITIL user sees the department and count. An unauthorized user sees "Not authorized" and no user data.
+
+**If it doesn't work:** If the unauthorized user still sees data, the role check is missing or placed after the query. If the authorized user is blocked, confirm the role name and test as an ITIL user.
+
+> **Why this matters:** Admin often passes `gs.hasRole()` for every role. Test with a realistic non-admin account to see the actual gate.
+
+**Challenge:** Replace `GlideRecord` with `GlideRecordSecure` for the user lookup and explain the difference in ACL enforcement.
 
 ---
 
-### 🛠️ Scenario 4: Returning Multi-Record JSON Arrays via GlideAjax
+### Scenario 6: Interview code-review drill
 
-**Real-World Context:** When an agent selects a Configuration Item (CI) on an Incident, they need to be informed of all *other* active incidents currently impacting that same CI to eliminate duplicate triage effort.
+**Goal:** Identify production and interview-level mistakes in a short Business Rule.
 
-**Step-by-Step Instructions:**
+**Real-world context:** Technical interviews often show a snippet and ask, "What is wrong here?" The ability to spot recursion, client-side assumptions, and authorization gaps matters more than memorizing definitions.
 
-1. Navigate to **System Definition > Script Includes** and click **New**.
-2. Configure the Script Include:
-   - **Name:** `CIActiveIncidentsAjax`
-   - **Client callable:** Checked (`true`)
-   - **Script:**
-     ```javascript
-     var CIActiveIncidentsAjax = Class.create();
-     CIActiveIncidentsAjax.prototype = Object.extendsObject(AbstractAjaxProcessor, {
+**Snippet:**
 
-         getOpenIncidents: function() {
-             var ciId = this.getParameter('sysparm_ci_id');
-             var currentIncId = this.getParameter('sysparm_current_inc');
-             var results = [];
+```javascript
+(function executeRule(current, previous) {
+    current.setValue('state', '7');
+    current.update();
 
-             if (!ciId) {
-                 return JSON.stringify(results);
-             }
+    var caller = new GlideRecord('sys_user');
+    caller.get(current.getValue('caller_id'));
 
-             var grInc = new GlideRecord('incident');
-             grInc.addQuery('cmdb_ci', ciId);
-             grInc.addActiveQuery();
-             if (currentIncId) {
-                 grInc.addQuery('sys_id', '!=', currentIncId);
-             }
-             grInc.orderByDesc('priority');
-             grInc.setLimit(5);
-             grInc.query();
+    if (g_user.hasRole('itil')) {
+        current.setValue('u_closed_by_itil', 'true');
+    }
 
-             while (grInc.next()) {
-                 results.push({
-                     number: grInc.getValue('number'),
-                     priority: grInc.getDisplayValue('priority'),
-                     short_description: grInc.getValue('short_description')
-                 });
-             }
+    gs.addInfoMessage('Closed by ' + g_user.getFullName());
+})(current, previous);
+```
 
-             return JSON.stringify(results);
-         },
+**Steps**
 
-         type: 'CIActiveIncidentsAjax'
-     });
-     ```
+1. Write down every problem you can find before scrolling.
+2. Compare with the list below.
+3. Rewrite the rule correctly.
 
-3. Click **Submit**.
-4. Navigate to **System Definition > Client Scripts** and click **New**.
-5. Configure the Client Script:
-   - **Name:** `Check Concurrent Active CI Incidents`
-   - **Table:** `Incident [incident]`
-   - **UI Type:** `All`
-   - **Type:** `onChange`
-   - **Field name:** `Configuration item`
-   - **Script:**
-     ```javascript
-     function onChange(control, oldValue, newValue, isLoading, isTemplate) {
-         if (isLoading || !newValue) {
-             return;
-         }
+**Problems and fixes:**
 
-         var ga = new GlideAjax('CIActiveIncidentsAjax');
-         ga.addParam('sysparm_name', 'getOpenIncidents');
-         ga.addParam('sysparm_ci_id', newValue);
-         ga.addParam('sysparm_current_inc', g_form.getUniqueValue());
-         ga.getXMLAnswer(function(response) {
-             if (!response) return;
+| # | Problem | Why it is wrong | Fix |
+|---|---|---|---|
+| 1 | `current.update()` in a Business Rule | If the rule is Before, it recurses; if After, it starts a second write | Remove it; modify `current` and let the save complete |
+| 2 | `g_user` in a server-side rule | `g_user` is client-side and undefined on the server | Use `gs.getUser()` / `gs.hasRole()` / `gs.getUserDisplayName()` |
+| 3 | `gs.addInfoMessage()` in a background context | If the rule is Async, no user sees it | Use a log, notification, or record field |
+| 4 | `caller.get(...)` with a possibly empty value | A missing caller returns false and the code still proceeds | Guard with `if (callerId)` and `if (caller.get(callerId))` |
+| 5 | No authorization check for the close | Any caller who reaches the rule can close the record | Add a server-side role/ACL check in the Before rule |
+| 6 | `previous` is unused and unguarded | Not a bug here, but the signature suggests After logic | Choose Before or After deliberately and document why |
+| 7 | Custom field `u_closed_by_itil` may not exist | The write fails or is ignored | Verify the field or remove the example |
 
-             var incidents = JSON.parse(response);
-             if (incidents.length > 0) {
-                 var msg = 'Warning: ' + incidents.length + ' other active incident(s) exist for this CI: ';
-                 for (var i = 0; i < incidents.length; i++) {
-                     msg += '[' + incidents[i].number + ' (' + incidents[i].priority + ')] ';
-                 }
-                 g_form.showFieldMsg('cmdb_ci', msg, 'error');
-             }
-         });
-     }
-     ```
+**Corrected version (Before Update, with server checks):**
 
-6. Click **Submit**.
-7. **Verify:** Open an Incident, select a CI that has other open incidents (such as `SAP Enterprise Services` or `PS Network-NYC`). Observe an instant list of duplicate active tickets shown in a field message.
+```javascript
+(function executeRule(current, previous /* null when async */) {
+    if (!gs.hasRole('itil')) {
+        gs.addErrorMessage('Only ITIL users can close incidents.');
+        current.setAbortAction(true);
+        return;
+    }
+
+    current.setValue('state', '7');
+    // No update(): the save that triggered this rule persists the change.
+})(current, previous);
+```
+
+**Expected result:** You can explain each problem in one sentence and write a version that does not recurse, does not use client globals, and authorizes the action.
+
+**If it doesn't work:** If you missed items, review the Business Rules and GlideUser lessons. The goal is not a perfect first pass; it is a repeatable review checklist.
+
+**Challenge:** Add a check that requires close notes and a caller before closing, and explain which checks belong in the filter versus the script.
 
 ---
 
-### 🛠️ Scenario 5: Service Catalog GlideAjax Validation
+### Final checklist
 
-**Real-World Context:** In a Service Catalog item where users request hardware replacement, the user inputs an **Asset Tag**. You must asynchronously validate via GlideAjax that the Asset Tag exists in the Hardware Assets table (`alm_hardware`) and is currently in use. If invalid, the field must be cleared and an error displayed before submission.
+- [ ] I built a class Script Include with focused methods.
+- [ ] I called it from a Before Business Rule.
+- [ ] I built a client-callable `AbstractAjaxProcessor`.
+- [ ] I called it with `getXMLAnswer()` and parsed JSON.
+- [ ] I added server-side authorization and tested an end user.
+- [ ] I identified recursion, client-global, and authorization bugs in a snippet.
+- [ ] I can explain why client-side checks are not security.
+- [ ] I can explain the difference between an action and a Script Include.
 
-**Step-by-Step Instructions:**
+---
 
-1. Navigate to **System Definition > Script Includes** and click **New**.
-2. Configure the Script Include:
-   - **Name:** `CatalogAssetValidator`
-   - **Client callable:** Checked (`true`)
-   - **Script:**
-     ```javascript
-     var CatalogAssetValidator = Class.create();
-     CatalogAssetValidator.prototype = Object.extendsObject(AbstractAjaxProcessor, {
+### Extra practice
 
-         validateAsset: function() {
-             var tag = this.getParameter('sysparm_asset_tag');
-             var response = {
-                 valid: false,
-                 model: '',
-                 status: ''
-             };
+1. **Inheritance.** Create a `BaseIntegration` Script Include and a `VendorIntegration` that extends it with `Object.extendsObject()`.
+2. **Payload size.** Compare the `CallerLookup` response with a `g_form.getReference()` lookup and measure the difference in fields returned.
+3. **No `getXMLWait()`.** Rewrite any synchronous AJAX example you find in old code to use `getXMLAnswer()`.
+4. **Scope test.** Set `CallerLookup` to "This application scope only" and explain what breaks.
+5. **Mock interview.** Answer the 20 Business Rule questions aloud, then review the ones you stumbled on.
 
-             if (!tag) {
-                 return JSON.stringify(response);
-             }
+---
 
-             var grAsset = new GlideRecord('alm_hardware');
-             grAsset.addQuery('asset_tag', tag.trim());
-             grAsset.setLimit(1);
-             grAsset.query();
+### What to review next
 
-             if (grAsset.next()) {
-                 response.valid = true;
-                 response.model = grAsset.model.getDisplayValue() || 'Hardware Device';
-                 response.status = grAsset.install_status.getDisplayValue() || 'Unknown';
-             }
-
-             return JSON.stringify(response);
-         },
-
-         type: 'CatalogAssetValidator'
-     });
-     ```
-
-3. Click **Submit**.
-4. Navigate to **Service Catalog > Catalog Definitions > Maintain Items**.
-5. Select an existing Catalog Item (e.g., `Sample Item` or `Standard Laptop`) or create a test item with a Single Line Text variable named `asset_tag`.
-6. Scroll down to the **Catalog Client Scripts** related list and click **New**.
-7. Configure the Catalog Client Script:
-   - **Name:** `Validate Asset Tag onChange`
-   - **UI Type:** `All`
-   - **Type:** `onChange`
-   - **Variable name:** `asset_tag`
-   - **Script:**
-     ```javascript
-     function onChange(control, oldValue, newValue, isLoading, isTemplate) {
-         if (isLoading || !newValue) {
-             return;
-         }
-
-         var ga = new GlideAjax('CatalogAssetValidator');
-         ga.addParam('sysparm_name', 'validateAsset');
-         ga.addParam('sysparm_asset_tag', newValue);
-         ga.getXMLAnswer(function(answer) {
-             if (!answer) return;
-
-             var res = JSON.parse(answer);
-             if (res.valid) {
-                 g_form.showFieldMsg('asset_tag', 'Validated: ' + res.model + ' (Status: ' + res.status + ')', 'info');
-             } else {
-                 g_form.showFieldMsg('asset_tag', 'Invalid Asset Tag. Please check the serial sticker and re-enter.', 'error');
-                 g_form.setValue('asset_tag', '');
-             }
-         });
-     }
-     ```
-
-8. Click **Submit**.
-9. **Verify:** Open the Catalog Item in Service Portal or via the **Try It** button. Type an invalid tag like `INVALID-999`. The field message immediately appears and the field is reset. Type a valid tag (e.g., `P1000479` or any tag from `alm_hardware`), and observe the green/blue confirmation message showing the asset model and install status.
+The final module covers **Flow Designer and Knowledge Management**. You will build record-triggered and scheduled flows, a reusable approval subflow, and a knowledge article lifecycle with user criteria.

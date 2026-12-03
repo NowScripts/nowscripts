@@ -30,26 +30,97 @@ const REDIRECT_MAP: Record<string, { categorySlug: string, lessonSlug: string }>
   'itsm-fundamentals/what-is-itsm': { categorySlug: 'itsm-introduction', lessonSlug: 'what-is-itsm' },
   'itsm/intro-to-itsm': { categorySlug: 'itsm-introduction', lessonSlug: 'what-is-itsm' },
   'itsm/what-is-itsm': { categorySlug: 'itsm-introduction', lessonSlug: 'what-is-itsm' },
-  'itsm/incident-management': { categorySlug: 'itsm-incident-management', lessonSlug: 'incident-management-overview' },
-  'itsm/problem-management': { categorySlug: 'itsm-problem-management', lessonSlug: 'problem-management-overview' },
-  'itsm/change-management': { categorySlug: 'itsm-change-management', lessonSlug: 'change-management-overview' },
-  'itsm/request-management': { categorySlug: 'itsm-request-management', lessonSlug: 'request-management-overview' },
-  'itsm/cmdb-basics': { categorySlug: 'itsm-cmdb', lessonSlug: 'cmdb-architecture-and-ci-classes' },
-  'itsm/asset-management': { categorySlug: 'itsm-sla-management', lessonSlug: 'sla-management-overview' },
-  'it-basics/incident': { categorySlug: 'itsm-incident-management', lessonSlug: 'incident-management-overview' },
-  'it-basics/problem': { categorySlug: 'itsm-problem-management', lessonSlug: 'problem-management-overview' },
-  'it-basics/change': { categorySlug: 'itsm-change-management', lessonSlug: 'change-management-overview' },
-  'it-basics/service-request': { categorySlug: 'itsm-request-management', lessonSlug: 'request-management-overview' },
-  'it-basics/knowledge-base': { categorySlug: 'itsm-knowledge-management', lessonSlug: 'knowledge-management-overview' },
-  'it-basics/sla': { categorySlug: 'itsm-sla-management', lessonSlug: 'sla-management-overview' },
+  'itsm/incident-management': { categorySlug: 'itsm-introduction', lessonSlug: 'incident-and-problem-management' },
+  'itsm/problem-management': { categorySlug: 'itsm-introduction', lessonSlug: 'incident-and-problem-management' },
+  'itsm/change-management': { categorySlug: 'itsm-introduction', lessonSlug: 'change-and-release-management' },
+  'itsm/request-management': { categorySlug: 'itsm-introduction', lessonSlug: 'service-request-management' },
+  'itsm/cmdb-basics': { categorySlug: 'itsm-introduction', lessonSlug: 'cmdb-concepts' },
+  'itsm/asset-management': { categorySlug: 'itsm-introduction', lessonSlug: 'cmdb-concepts' },
+  'it-basics/incident': { categorySlug: 'itsm-introduction', lessonSlug: 'incident-and-problem-management' },
+  'it-basics/problem': { categorySlug: 'itsm-introduction', lessonSlug: 'incident-and-problem-management' },
+  'it-basics/change': { categorySlug: 'itsm-introduction', lessonSlug: 'change-and-release-management' },
+  'it-basics/service-request': { categorySlug: 'itsm-introduction', lessonSlug: 'service-request-management' },
+  'it-basics/knowledge-base': { categorySlug: 'itsm-introduction', lessonSlug: 'knowledge-management' },
+  'it-basics/sla': { categorySlug: 'itsm-introduction', lessonSlug: 'sla-reporting-and-analytics' },
   'administration/access-control-list': { categorySlug: 'administration', lessonSlug: 'access-control-rules' },
   'administration/email-notifications': { categorySlug: 'administration', lessonSlug: 'notifications' },
   'administration/ui-policy': { categorySlug: 'development', lessonSlug: 'ui-policies' },
   'development/script-include': { categorySlug: 'development', lessonSlug: 'script-includes' },
   'development/glide-api-s': { categorySlug: 'development', lessonSlug: 'gliderecord' },
   'administration/workflow': { categorySlug: 'workflow-automation', lessonSlug: 'workflow-editor' },
-  'administration/configure-mid-server': { categorySlug: 'cmdb-discovery', lessonSlug: 'mid-server-configuration' }
+  'administration/configure-mid-server': { categorySlug: 'itom-introduction', lessonSlug: 'mid-servers-and-credentials' }
 };
+
+// Old ITSM module URLs now point to the most relevant lesson in the 10-lesson syllabus.
+const RETIRED_ITSM_CATEGORY_REDIRECTS: Record<string, string> = {
+  'servicenow-overview': 'servicenow-platform-fundamentals',
+  'servicenow-itsm-modules': 'what-is-itsm',
+  'itsm-incident-management': 'incident-and-problem-management',
+  'itsm-major-incident-management': 'incident-and-problem-management',
+  'itsm-problem-management': 'incident-and-problem-management',
+  'itsm-change-management': 'change-and-release-management',
+  'itsm-request-management': 'service-request-management',
+  'itsm-service-catalog': 'service-request-management',
+  'itsm-sla-management': 'sla-reporting-and-analytics',
+  'itsm-knowledge-management': 'knowledge-management',
+  'itsm-cmdb': 'cmdb-concepts',
+  'itsm-csdm': 'cmdb-concepts',
+  'itsm-flow-designer-automation': 'automation-and-notifications',
+  'itsm-business-rules-scripting': 'automation-and-notifications',
+  'itsm-notifications': 'automation-and-notifications',
+  'itsm-security-acls': 'itsm-governance-and-improvement',
+  'itsm-reporting-dashboards': 'sla-reporting-and-analytics',
+  'itsm-integrations': 'automation-and-notifications',
+  'itsm-testing': 'change-and-release-management',
+  'itsm-deployment-release-management': 'change-and-release-management',
+  'itsm-implementation-project': 'itsm-governance-and-improvement',
+  'itsm-maturity-model': 'itsm-governance-and-improvement',
+  'itsm-ai-powered': 'automation-and-notifications',
+  'itsm-real-world-scenarios': 'incident-and-problem-management',
+  'itsm-career-roadmap': 'what-is-itsm',
+  'itsm-interview-preparation': 'what-is-itsm',
+  'itsm-hands-on-project-checklist': 'itsm-governance-and-improvement',
+  'itsm-final-summary-quick-reference': 'what-is-itsm'
+};
+
+// Old ITOM module URLs now point to the most relevant lesson in the 10-lesson syllabus.
+const RETIRED_ITOM_CATEGORY_REDIRECTS: Record<string, string> = {
+  'itom-fundamentals': 'what-is-itom',
+  'cmdb-and-csdm': 'cmdb-and-csdm-foundations',
+  'cmdb-fundamentals': 'cmdb-and-csdm-foundations',
+  'cmdb-discovery': 'cmdb-and-csdm-foundations',
+  'itom-discovery': 'discovery-fundamentals',
+  'service-mapping': 'service-mapping',
+  'event-management-and-aiops': 'event-management-and-aiops',
+  'cloud-discovery-and-operations': 'cloud-discovery-and-operations',
+  'health-and-performance-monitoring': 'health-and-performance-monitoring',
+  'servicenow-automation-and-orchestration': 'automation-and-orchestration',
+  'service-health-and-impact-analysis': 'service-health-and-troubleshooting',
+  'itom-troubleshooting': 'service-health-and-troubleshooting',
+  'real-world-itom-projects': 'service-health-and-troubleshooting'
+};
+
+function findItsmSyllabusLesson(lessonSlug: string) {
+  const target = lessonSlug.toLowerCase();
+  for (const track of allTrackData) {
+    const found = track.sections
+      .flatMap(section => section.lessons)
+      .find(lesson => lesson.categorySlug.toLowerCase() === 'itsm-introduction' && lesson.slug.toLowerCase() === target);
+    if (found) return { lesson: found, track };
+  }
+  return null;
+}
+
+function findItomSyllabusLesson(lessonSlug: string) {
+  const target = lessonSlug.toLowerCase();
+  for (const track of allTrackData) {
+    const found = track.sections
+      .flatMap(section => section.lessons)
+      .find(lesson => lesson.categorySlug.toLowerCase() === 'itom-introduction' && lesson.slug.toLowerCase() === target);
+    if (found) return { lesson: found, track };
+  }
+  return null;
+}
 
 const COMING_SOON_SLUG_NAMES: Record<string, string> = {
   'it-asset-management-itam': 'IT Asset Management (ITAM)',
@@ -83,6 +154,20 @@ export default function LearnDashboard() {
           l.categorySlug.toLowerCase() === catLower && l.slug.toLowerCase() === lesLower
         );
         if (found) return { lesson: found, track };
+      }
+
+      // 1b. Retired ITSM module lesson URLs go to the matching lesson in the syllabus
+      const retiredLessonSlug = RETIRED_ITSM_CATEGORY_REDIRECTS[catLower];
+      if (retiredLessonSlug) {
+        const redirected = findItsmSyllabusLesson(retiredLessonSlug);
+        if (redirected) return redirected;
+      }
+
+      // 1c. Retired ITOM module lesson URLs go to the matching lesson in the syllabus
+      const retiredItomLessonSlug = RETIRED_ITOM_CATEGORY_REDIRECTS[catLower];
+      if (retiredItomLessonSlug) {
+        const redirected = findItomSyllabusLesson(retiredItomLessonSlug);
+        if (redirected) return redirected;
       }
 
       // 2. Track slug / trackId match + lessonSlug (e.g. /learn/csa-certification/ch1-servicenow-intro)
@@ -127,6 +212,20 @@ export default function LearnDashboard() {
 
     if (categorySlug) {
       const catLower = categorySlug.toLowerCase();
+
+      // Retired ITSM module URLs go to the matching lesson in the syllabus
+      const retiredLessonSlug = RETIRED_ITSM_CATEGORY_REDIRECTS[catLower];
+      if (retiredLessonSlug) {
+        const redirected = findItsmSyllabusLesson(retiredLessonSlug);
+        if (redirected) return redirected;
+      }
+
+      // Retired ITOM module URLs go to the matching lesson in the syllabus
+      const retiredItomLessonSlug = RETIRED_ITOM_CATEGORY_REDIRECTS[catLower];
+      if (retiredItomLessonSlug) {
+        const redirected = findItomSyllabusLesson(retiredItomLessonSlug);
+        if (redirected) return redirected;
+      }
 
       // Check if categorySlug matches a lessonSlug directly! (e.g. /learn/ch1-servicenow-intro)
       for (const track of allTrackData) {
@@ -206,6 +305,7 @@ export default function LearnDashboard() {
 
   useEffect(() => {
     if (!categorySlug || !lessonSlug) return;
+    if (RETIRED_ITSM_CATEGORY_REDIRECTS[categorySlug.toLowerCase()] || RETIRED_ITOM_CATEGORY_REDIRECTS[categorySlug.toLowerCase()]) return;
     let active = true;
     const loadPublishedLesson = async () => {
       try {
@@ -265,6 +365,7 @@ export default function LearnDashboard() {
  const [readingProgress, setReadingProgress] = useState(0);
 
  useEffect(() => {
+   if (categorySlug && (RETIRED_ITSM_CATEGORY_REDIRECTS[categorySlug.toLowerCase()] || RETIRED_ITOM_CATEGORY_REDIRECTS[categorySlug.toLowerCase()])) return;
    let active = true;
    const loadPublishedTracks = async () => {
      try {

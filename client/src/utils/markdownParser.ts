@@ -1,5 +1,7 @@
 import { tracks, TrackItemType } from "../data/sharedModules";
 import { generateSlug } from './slugify';
+import { itsmSyllabusMetadata } from '../data/itsmSyllabusMetadata';
+import { itomSyllabusMetadata } from '../data/itomSyllabusMetadata';
 import lessonMetadataIndex from '../data/lessonMetadataIndex.json';
 
 export { generateSlug };
@@ -111,7 +113,7 @@ export function getCourseData(type: 'learn' | 'interview' = 'learn'): TrackData[
 
           if (item.type === 'topic' || item.type === 'project') {
             const key = `${mod.id}/${item.id}`.toLowerCase();
-            const meta = metaMap[key];
+            const meta = itsmSyllabusMetadata[key] || itomSyllabusMetadata[key] || metaMap[key];
             if (meta) {
               readingTime = meta.readingTime || "5 min read";
               subtopics = meta.subtopics || [];

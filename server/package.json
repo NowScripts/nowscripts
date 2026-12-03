@@ -10,7 +10,7 @@
     "build": "npx tsc",
     "typecheck": "npx tsc --noEmit",
     "start": "node dist/server.js",
-    "dev": "nodemon src/server.ts",
+    "dev": "nodemon --watch src --ext ts,json --exec \"ts-node --transpile-only\" src/server.ts",
     "migrate:learn-content": "ts-node scripts/migrate-static-learn-content.ts",
     "test:auth": "node --test test/auth-signup.cjs",
     "nowdev-card:install-browser": "node node_modules/playwright/cli.js install chromium",

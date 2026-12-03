@@ -1,4 +1,5 @@
 import { itsmModules } from "./itsmModules";
+import { itomModules } from "./itomModules";
 
 export type TrackItemType = 'topic' | 'project' | 'mock-interview' | 'milestone' | 'pdf';
 
@@ -185,216 +186,6 @@ const csaModules: Module[] = [
     ]
   }
 ];
-
-const itomModules: Module[] = [
-  {
-    id: "itom-fundamentals",
-    title: "Module 1: ITOM Fundamentals",
-    level: "Beginner",
-    description: "Introduction and architecture of ServiceNow IT Operations Management.",
-    keyTakeaway: "Understand ITOM architecture, capabilities, and distinction from ITSM.",
-    color: "from-cyan-600 to-cyan-900",
-    icon: "Layers",
-    items: [
-      { type: "topic", id: "what-is-itom", title: "What is ITOM?" },
-      { type: "topic", id: "itsm-vs-itom", title: "ITSM vs ITOM" },
-      { type: "topic", id: "itom-applications-and-capabilities", title: "ITOM Applications and Capabilities" },
-      { type: "topic", id: "it-infrastructure-fundamentals", title: "IT Infrastructure Fundamentals" },
-      { type: "topic", id: "itom-architecture-in-servicenow", title: "ITOM Architecture in ServiceNow" },
-      { type: "topic", id: "itom-licensing-and-product-overview", title: "ITOM Licensing and Product Overview" }
-    ]
-  },
-  {
-    id: "cmdb-and-csdm",
-    title: "Module 2: CMDB and CSDM",
-    level: "Beginner",
-    description: "Configuration data foundation, IRE, CI classes, and Common Service Data Model.",
-    keyTakeaway: "Master CI classes, relationships, IRE rules, and CSDM service frameworks.",
-    color: "from-blue-600 to-blue-900",
-    icon: "Database",
-    items: [
-      { type: "topic", id: "cmdb-fundamentals", title: "CMDB Fundamentals" },
-      { type: "topic", id: "cis-and-ci-classes", title: "Configuration Items (CIs) and CI Classes" },
-      { type: "topic", id: "ci-relationships-and-dependency-maps", title: "CI Relationships and Dependency Maps" },
-      { type: "topic", id: "cmdb-identification-and-reconciliation", title: "CMDB Identification and Reconciliation" },
-      { type: "topic", id: "cmdb-health-and-data-quality", title: "CMDB Health and Data Quality" },
-      { type: "topic", id: "csdm-fundamentals", title: "Common Service Data Model (CSDM)" },
-      { type: "topic", id: "business-applications-and-technical-services", title: "Business Applications and Technical Services" }
-    ]
-  },
-  {
-    id: "itom-discovery",
-    title: "Module 3: Discovery",
-    level: "Intermediate",
-    description: "Automated infrastructure discovery, MID Server, credentials, and schedules.",
-    keyTakeaway: "Install and configure MID Servers, schedules, probes, sensors, and discovery patterns.",
-    color: "from-indigo-600 to-indigo-900",
-    icon: "Server",
-    items: [
-      { type: "topic", id: "intro-to-discovery", title: "Introduction to Discovery" },
-      { type: "topic", id: "discovery-architecture-and-workflow", title: "Discovery Architecture and Workflow" },
-      { type: "topic", id: "mid-server-fundamentals", title: "MID Server Fundamentals" },
-      { type: "topic", id: "installing-and-configuring-a-mid-server", title: "Installing and Configuring a MID Server" },
-      { type: "topic", id: "credentials-and-credential-management", title: "Credentials and Credential Management" },
-      { type: "topic", id: "discovery-schedules-and-ranges", title: "Discovery Schedules and Ranges" },
-      { type: "topic", id: "probes-sensors-and-patterns", title: "Probes, Sensors and Patterns" },
-      { type: "topic", id: "horizontal-discovery", title: "Horizontal Discovery" },
-      { type: "topic", id: "discovery-troubleshooting", title: "Discovery Troubleshooting" }
-    ]
-  },
-  {
-    id: "service-mapping",
-    title: "Module 4: Service Mapping",
-    level: "Intermediate",
-    description: "Application dependencies, entry points, and top-down service maps.",
-    keyTakeaway: "Map business applications to underpinning infrastructure using traffic-based and pattern mapping.",
-    color: "from-teal-600 to-teal-900",
-    icon: "Workflow",
-    items: [
-      { type: "topic", id: "intro-to-service-mapping", title: "Introduction to Service Mapping" },
-      { type: "topic", id: "business-services-and-application-services", title: "Business Services and Application Services" },
-      { type: "topic", id: "service-mapping-architecture", title: "Service Mapping Architecture" },
-      { type: "topic", id: "entry-points-and-traffic-based-discovery", title: "Entry Points and Traffic-Based Discovery" },
-      { type: "topic", id: "mapping-application-dependencies", title: "Mapping Application Dependencies" },
-      { type: "topic", id: "service-mapping-patterns", title: "Service Mapping Patterns" },
-      { type: "topic", id: "service-maps-and-dependency-visualization", title: "Service Maps and Dependency Visualization" },
-      { type: "topic", id: "troubleshooting-incomplete-service-maps", title: "Troubleshooting Incomplete Service Maps" }
-    ]
-  },
-  {
-    id: "event-management-and-aiops",
-    title: "Module 5: Event Management and AIOps",
-    level: "Advanced",
-    description: "Events, alerts, noise reduction, alert correlation, and AIOps operational intelligence.",
-    keyTakeaway: "Consolidate monitoring tools, deduplicate alert noise, and automate incident generation.",
-    color: "from-purple-600 to-purple-900",
-    icon: "Activity",
-    items: [
-      { type: "topic", id: "event-management-fundamentals", title: "Event Management Fundamentals" },
-      { type: "topic", id: "events-vs-alerts-vs-incidents", title: "Events vs Alerts vs Incidents" },
-      { type: "topic", id: "event-collection-and-integrations", title: "Event Collection and Integrations" },
-      { type: "topic", id: "event-rules-and-alert-generation", title: "Event Rules and Alert Generation" },
-      { type: "topic", id: "alert-grouping-and-correlation", title: "Alert Grouping and Correlation" },
-      { type: "topic", id: "noise-reduction-and-deduplication", title: "Noise Reduction and Deduplication" },
-      { type: "topic", id: "alert-to-incident-automation", title: "Alert-to-Incident Automation" },
-      { type: "topic", id: "aiops-and-operational-intelligence", title: "AIOps and Operational Intelligence" },
-      { type: "topic", id: "root-cause-analysis-concepts", title: "Root Cause Analysis Concepts" }
-    ]
-  },
-  {
-    id: "cloud-discovery-and-operations",
-    title: "Module 6: Cloud Discovery and Operations",
-    level: "Advanced",
-    description: "Multi-cloud discovery, AWS, Azure, cloud resources, and monitoring integrations.",
-    keyTakeaway: "Discover public cloud services, manage cloud resources, and map hybrid dependencies.",
-    color: "from-sky-600 to-sky-900",
-    icon: "Cloud",
-    items: [
-      { type: "topic", id: "cloud-operations-fundamentals", title: "Cloud Operations Fundamentals" },
-      { type: "topic", id: "public-private-and-hybrid-cloud", title: "Public, Private and Hybrid Cloud" },
-      { type: "topic", id: "aws-discovery-concepts", title: "AWS Discovery Concepts" },
-      { type: "topic", id: "microsoft-azure-discovery-concepts", title: "Microsoft Azure Discovery Concepts" },
-      { type: "topic", id: "cloud-resource-identification", title: "Cloud Resource Identification" },
-      { type: "topic", id: "cloud-service-relationships-in-cmdb", title: "Cloud Service Relationships in CMDB" },
-      { type: "topic", id: "cloud-monitoring-integrations", title: "Cloud Monitoring Integrations" },
-      { type: "topic", id: "cloud-discovery-troubleshooting", title: "Cloud Discovery Troubleshooting" }
-    ]
-  },
-  {
-    id: "health-and-performance-monitoring",
-    title: "Module 7: Health and Performance Monitoring",
-    level: "Intermediate",
-    description: "Metrics, events, logs, performance thresholds, and operational dashboards.",
-    keyTakeaway: "Monitor infrastructure health metrics, define alert thresholds, and visualize service availability.",
-    color: "from-amber-600 to-amber-900",
-    icon: "BarChart2",
-    items: [
-      { type: "topic", id: "infrastructure-monitoring-concepts", title: "Infrastructure Monitoring Concepts" },
-      { type: "topic", id: "metrics-events-and-logs", title: "Metrics, Events and Logs" },
-      { type: "topic", id: "service-health-indicators", title: "Service Health Indicators" },
-      { type: "topic", id: "performance-thresholds-and-alerts", title: "Performance Thresholds and Alerts" },
-      { type: "topic", id: "infrastructure-health-dashboards", title: "Infrastructure Health Dashboards" },
-      { type: "topic", id: "monitoring-integrations", title: "Monitoring Integrations" },
-      { type: "topic", id: "availability-and-service-impact", title: "Availability and Service Impact" }
-    ]
-  },
-  {
-    id: "servicenow-automation-and-orchestration",
-    title: "Module 8: ServiceNow Automation and Orchestration",
-    level: "Advanced",
-    description: "Flow Designer, IntegrationHub, MID Server scripts, and automated remediation.",
-    keyTakeaway: "Automate remediation using Flow Designer, SSH/PowerShell actions, and approval gates.",
-    color: "from-violet-600 to-violet-900",
-    icon: "Zap",
-    items: [
-      { type: "topic", id: "automation-and-orchestration-fundamentals", title: "Automation and Orchestration Fundamentals" },
-      { type: "topic", id: "flow-designer-for-it-operations", title: "Flow Designer for IT Operations" },
-      { type: "topic", id: "integrationhub-fundamentals", title: "IntegrationHub Fundamentals" },
-      { type: "topic", id: "mid-server-based-execution", title: "MID Server-Based Execution" },
-      { type: "topic", id: "powershell-and-ssh-automation-concepts", title: "PowerShell and SSH Automation Concepts" },
-      { type: "topic", id: "infrastructure-remediation-workflows", title: "Infrastructure Remediation Workflows" },
-      { type: "topic", id: "approval-controlled-automation", title: "Approval-Controlled Automation" },
-      { type: "topic", id: "error-handling-and-execution-troubleshooting", title: "Error Handling and Execution Troubleshooting" }
-    ]
-  },
-  {
-    id: "service-health-and-impact-analysis",
-    title: "Module 9: Service Health and Impact Analysis",
-    level: "Intermediate",
-    description: "Business impact, dependencies, service health calculation, and outage investigation.",
-    keyTakeaway: "Evaluate real-time infrastructure blast radius and business outage impact.",
-    color: "from-rose-600 to-rose-900",
-    icon: "AlertTriangle",
-    items: [
-      { type: "topic", id: "service-health-fundamentals", title: "Service Health Fundamentals" },
-      { type: "topic", id: "infrastructure-to-service-relationships", title: "Infrastructure-to-Service Relationships" },
-      { type: "topic", id: "business-service-impact-analysis", title: "Business Service Impact Analysis" },
-      { type: "topic", id: "dependency-based-impact-assessment", title: "Dependency-Based Impact Assessment" },
-      { type: "topic", id: "service-outage-investigation", title: "Service Outage Investigation" },
-      { type: "topic", id: "operational-dashboards-and-reporting", title: "Operational Dashboards and Reporting" }
-    ]
-  },
-  {
-    id: "itom-troubleshooting",
-    title: "Module 10: ITOM Troubleshooting",
-    level: "Advanced",
-    description: "Diagnosing MID Servers, discovery schedules, credentials, IRE, and service maps.",
-    keyTakeaway: "Resolve real-world errors in credentials, ECC queues, IRE duplicate rules, and event rules.",
-    color: "from-red-600 to-red-900",
-    icon: "Wrench",
-    items: [
-      { type: "topic", id: "mid-server-offline-and-connection-failures", title: "MID Server Offline and Connection Failures" },
-      { type: "topic", id: "discovery-schedules-failing", title: "Discovery Schedules Failing" },
-      { type: "topic", id: "invalid-credentials-and-authentication-errors", title: "Invalid Credentials and Authentication Errors" },
-      { type: "topic", id: "duplicate-or-unidentified-cis", title: "Duplicate or Unidentified CIs" },
-      { type: "topic", id: "missing-ci-relationships", title: "Missing CI Relationships" },
-      { type: "topic", id: "service-mapping-failures", title: "Service Mapping Failures" },
-      { type: "topic", id: "events-not-generating-alerts", title: "Events Not Generating Alerts" },
-      { type: "topic", id: "alert-correlation-and-noise-issues", title: "Alert Correlation and Noise Issues" },
-      { type: "topic", id: "logs-diagnostics-and-troubleshooting-methodology", title: "Logs, Diagnostics and Troubleshooting Methodology" }
-    ]
-  },
-  {
-    id: "real-world-itom-projects",
-    title: "Module 11: Real-World ITOM Projects",
-    level: "Advanced",
-    description: "Hands-on implementation projects across discovery, CMDB, service maps, and alert remediation.",
-    keyTakeaway: "Build portfolio-ready ITOM lab configurations, service maps, and automated alert remediation.",
-    color: "from-emerald-600 to-emerald-900",
-    icon: "CheckCircle",
-    items: [
-      { type: "project", id: "configure-a-mid-server-in-a-lab-environment", title: "Project 1: Configure a MID Server in a Lab Environment" },
-      { type: "project", id: "discover-infrastructure-devices", title: "Project 2: Discover Infrastructure Devices" },
-      { type: "project", id: "populate-and-validate-cmdb-records", title: "Project 3: Populate and Validate CMDB Records" },
-      { type: "project", id: "map-an-application-and-its-dependencies", title: "Project 4: Map an Application and Its Dependencies" },
-      { type: "project", id: "configure-event-to-alert-processing", title: "Project 5: Configure Event-to-Alert Processing" },
-      { type: "project", id: "automate-incident-creation-from-alerts", title: "Project 6: Automate Incident Creation from Alerts" },
-      { type: "project", id: "build-an-operational-health-dashboard", title: "Project 7: Build an Operational Health Dashboard" },
-      { type: "project", id: "troubleshoot-a-simulated-infrastructure-outage", title: "Project 8: Troubleshoot a Simulated Infrastructure Outage" }
-    ]
-  }
-];
-
 
 const hrsdModules: Module[] = [
   {
@@ -1179,7 +970,7 @@ const csaCertificationModules: Module[] = [
       { type: "topic", id: "ch1-servicenow-intro", title: "Chapter 1: ServiceNow Introduction" },
       { type: "topic", id: "ch2-creating-pdi", title: "Chapter 2: Creating PDI (Personal Developer Instance)" },
       { type: "topic", id: "ch3-user-interface", title: "Chapter 3: User Interface" },
-      { type: "project", id: "lab-intro-setup", title: "Lab: Real-World Scenarios", description: "Practice setting up your workspace, impersonating users, and managing list limits." }
+      { type: "project", id: "lab-intro-setup", title: "Lab: Real-World Scenarios", description: "Practice navigation, impersonation, global search, saved filters, and list settings." }
     ]
   },
   {
@@ -1194,7 +985,7 @@ const csaCertificationModules: Module[] = [
       { type: "topic", id: "ch4-form-design", title: "Chapter 4: Form Design, Form Layout, Form Builder" },
       { type: "topic", id: "ch5-formatters", title: "Chapter 5: Formatters" },
       { type: "topic", id: "ch6-list-view", title: "Chapter 6: List View" },
-      { type: "project", id: "lab-forms-lists", title: "Lab: Real-World Scenarios", description: "Practice customizing list views, adding form sections, and configuring formatters." }
+      { type: "project", id: "lab-forms-lists", title: "Lab: Real-World Scenarios", description: "Practice list personalization, form layouts, sections, formatters, grouping, and advanced filters." }
     ]
   },
   {
@@ -1208,7 +999,7 @@ const csaCertificationModules: Module[] = [
     items: [
       { type: "topic", id: "ch7-plugins", title: "Chapter 7: Plugins" },
       { type: "topic", id: "ch8-tables", title: "Chapter 8: Tables" },
-      { type: "project", id: "lab-database-architecture", title: "Lab: Real-World Scenarios", description: "Practice creating custom tables, adding fields, and extending the Task table." }
+      { type: "project", id: "lab-database-architecture", title: "Lab: Real-World Scenarios", description: "Practice custom tables, fields, references, choices, schema maps, and dictionary rules." }
     ]
   },
   {
@@ -1223,7 +1014,7 @@ const csaCertificationModules: Module[] = [
       { type: "topic", id: "ch9-user-admin", title: "Chapter 9: User Administration" },
       { type: "topic", id: "ch10-ui-policies", title: "Chapter 10: UI Policies" },
       { type: "topic", id: "ch11-data-policies", title: "Chapter 11: Data Policies" },
-      { type: "project", id: "lab-admin-policies", title: "Lab: Real-World Scenarios", description: "Practice managing groups and roles, and configuring UI and Data policies." }
+      { type: "project", id: "lab-admin-policies", title: "Lab: Real-World Scenarios", description: "Practice groups, roles, users, UI Policies, and Data Policies." }
     ]
   },
   {
@@ -1239,7 +1030,7 @@ const csaCertificationModules: Module[] = [
       { type: "topic", id: "ch13-metrics", title: "Chapter 13: Metrics" },
       { type: "topic", id: "ch14-related-lists", title: "Chapter 14: Related Lists" },
       { type: "topic", id: "ch15-slm-sla", title: "Chapter 15: SLM and SLA" },
-      { type: "project", id: "lab-task-mgmt", title: "Lab: Real-World Scenarios", description: "Practice configuring assignment rules, related lists, and SLAs." }
+      { type: "project", id: "lab-task-mgmt", title: "Lab: Real-World Scenarios", description: "Practice assignment rules, related lists, metrics, schedules, and SLAs." }
     ]
   },
   {
@@ -1254,7 +1045,7 @@ const csaCertificationModules: Module[] = [
       { type: "topic", id: "ch16-service-catalog", title: "Chapter 16: Service Catalog" },
       { type: "topic", id: "ch17-workflow", title: "Chapter 17: Workflow and Workflow Editor" },
       { type: "topic", id: "ch18-flow-designer", title: "Chapter 18: Flow Designer and Flows" },
-      { type: "project", id: "lab-service-catalog-automation", title: "Lab: Real-World Scenarios", description: "Practice building catalog items, variables, and automated flows." }
+      { type: "project", id: "lab-service-catalog-automation", title: "Lab: Real-World Scenarios", description: "Practice catalog items, variables, variable sets, flows, approvals, and end-to-end testing." }
     ]
   },
   {
@@ -1269,7 +1060,7 @@ const csaCertificationModules: Module[] = [
       { type: "topic", id: "ch19-email-notifications", title: "Chapter 19: Email Notifications" },
       { type: "topic", id: "ch20-inbound-email", title: "Chapter 20: Inbound Email Actions" },
       { type: "topic", id: "ch21-access-control-list", title: "Chapter 21: Access Control List" },
-      { type: "project", id: "lab-communications-security", title: "Lab: Real-World Scenarios", description: "Practice configuring email notifications and ACL security rules." }
+      { type: "project", id: "lab-communications-security", title: "Lab: Real-World Scenarios", description: "Practice notifications, inbound email, role elevation, ACLs, and security debugging." }
     ]
   },
   {
@@ -1284,7 +1075,7 @@ const csaCertificationModules: Module[] = [
       { type: "topic", id: "ch22-import-sets", title: "Chapter 22: Import Sets" },
       { type: "topic", id: "ch23-update-sets", title: "Chapter 23: Update Sets" },
       { type: "topic", id: "ch24-reports-dash-boards", title: "Chapter 24: Reports & Dash Boards" },
-      { type: "project", id: "lab-data-analytics", title: "Lab: Real-World Scenarios", description: "Practice creating update sets, importing data, and building dashboards." }
+      { type: "project", id: "lab-data-analytics", title: "Lab: Real-World Scenarios", description: "Practice update sets, reports, dashboards, and scheduled delivery." }
     ]
   }
 ];
@@ -1535,7 +1326,8 @@ const csFundamentalsModules: Module[] = [
   }
 ];
 
-// itsmModules imported at top
+
+// itsmModules imported at top
 
 
 

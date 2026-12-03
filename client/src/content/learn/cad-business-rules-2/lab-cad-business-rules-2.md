@@ -1,285 +1,457 @@
-## Hands-On Lab: Advanced Business Rules & Server-Client Data Transfer
+## Hands-On Lab: Business Rules (Part 2)
 
-Welcome to the Advanced Business Rules lab! In this lab, you will build production-grade asynchronous business rules, implement display business rules using `g_scratchpad`, configure client-callable Script Includes with `GlideAjax`, and safeguard parent-child rollups against infinite recursion loops.
+**Module:** Async Rules, Display Rules, Data Transferring · **Time:** 110–140 minutes · **Level:** Intermediate
+**What you need:** A ServiceNow PDI with admin access and the completed Async, Display, and Data Transferring lessons.
+
+This lab moves work off the user's transaction, prepares server data for form load, and connects the browser to the server. You will build an async audit, prove that background failures do not block a save, pass VIP data through `g_scratchpad`, and replace a heavy reference lookup with `GlideAjax`.
+
+> [!TIP]
+> Async rules do not run instantly. After triggering one, wait a few seconds and refresh the log or `sys_trigger` list. If nothing appears, check that the rule is **Active**, set to **Async**, and matches the record's operation.
 
 ---
 
-### 🛠️ Scenario 1: Asynchronous Cascade Resolution of Child Incidents
-**Real-World Context:** When a major incident is resolved, service desk leads manually resolve the parent incident. To prevent browser timeouts and UI freezing caused by resolving dozens of child incidents synchronously, an Async Business Rule processes all linked child tickets in the background.
+### How each scenario works
 
-**Step-by-Step Instructions:**
-1. Navigate to **System Definition > Business Rules** and click **New**.
-2. Configure the Business Rule header:
-   - **Name:** `Async Cascade Resolve Child Incidents`
+Every scenario has the same six parts:
+
+| Part | What it tells you |
+| --- | --- |
+| **Goal** | The skill you are practicing |
+| **Real-world context** | Why a developer would build this |
+| **Steps** | What to configure, in order |
+| **Expected result** | How you know it worked |
+| **If it doesn't work** | The most common fixes |
+| **Challenge** | A small extension to try on your own |
+
+---
+
+### Scenario map
+
+| # | Scenario | Mechanism | Time |
+| --- | --- | --- | --- |
+| 1 | Async audit on P1 insert | Async Business Rule | 15 min |
+| 2 | Prove an async failure does not block the save | Async + try/catch | 20 min |
+| 3 | VIP banner from server data | Display Rule + `g_scratchpad` | 20 min |
+| 4 | Open problem count on the form | Display Rule + `GlideAggregate` | 20 min |
+| 5 | Department lookup after Caller changes | `GlideAjax` | 25 min |
+| 6 | Session flag that survives navigation | `putClientData()` | 20 min |
+
+---
+
+### Scenario 1: Async audit on P1 insert
+
+**Goal:** Queue server work that runs after the user's transaction.
+
+**Real-world context:** Every new P1 incident must be recorded in an external audit system. The external system is slow and occasionally unavailable, so the agent's save must not wait for it.
+
+**Steps**
+
+1. Create a Business Rule:
+   - **Name:** `CAD Lab - Async P1 Audit`
    - **Table:** `Incident [incident]`
-   - **Advanced:** Check the box
-3. Under the **When to run** tab:
+   - **Advanced:** checked
    - **When:** `async`
-   - **Update:** Check the box
-   - **Filter Conditions:** `[State] [changes to] [Resolved] AND [Active] [is] [true]`
-4. Click the **Advanced** tab and enter the following script:
+   - **Insert:** checked
+   - **Filter Conditions:** `[Priority] [is] [1 - Critical]`
+2. **Script:**
 
 ```javascript
-(function executeRule(current, previous /*null when async*/) {
+(function executeRule(current, previous /* null when async */) {
+    var LOG = '[CAD][asyncP1Audit]';
+    gs.info('{0} Start for {1}', LOG, current.getValue('number'));
 
-    var childIncGr = new GlideRecord('incident');
-    childIncGr.addQuery('parent_incident', current.getUniqueValue());
-    childIncGr.addQuery('active', true);
-    childIncGr.query();
+    // Simulate an external audit call.
+    var payload = {
+        number: current.getValue('number'),
+        priority: current.getValue('priority'),
+        caller: current.getDisplayValue('caller_id'),
+        createdAt: current.getValue('sys_created_on')
+    };
 
-    while (childIncGr.next()) {
-        childIncGr.setValue('state', 6); // Resolved
-        childIncGr.setValue('close_code', current.getValue('close_code'));
-        childIncGr.setValue('close_notes', 'Automatically resolved via Parent Incident: ' + current.getValue('number'));
-        childIncGr.update();
-    }
-
+    gs.info('{0} Payload: {1}', LOG, JSON.stringify(payload));
+    gs.info('{0} Complete for {1}', LOG, current.getValue('number'));
 })(current, previous);
 ```
 
-5. Click **Submit**.
-6. **Verify in PDI:**
-   - Create two test incidents (e.g., INC001 and INC002).
-   - In INC002, set the **Parent Incident** field to INC001 and save.
-   - Open INC001, change **State** to `Resolved`, select a **Resolution Code** (e.g., `Solved (Permanently)`), type a **Resolution Note**, and click **Save**.
-   - Notice the form saves immediately without delay. Refresh INC002 to confirm it has automatically moved to `Resolved` with resolution notes populated.
+3. Save and activate.
+4. Create a P1 incident.
+5. Immediately check **Application Logs** for `[CAD][asyncP1Audit]`, then check `sys_trigger` for a queued job.
+
+**Expected result:** The incident saves immediately. The audit log appears shortly afterward, and `sys_trigger` shows the queued async job. The user did not wait for the payload work.
+
+**If it doesn't work:** If the log appears before the form finishes saving, that is expected for a fast async job; the important point is that it runs outside the user's transaction. If no log appears, confirm the rule is `async` and the priority filter matches.
+
+**Challenge:** Add a timestamp to the payload and compare it with the incident's `sys_created_on` to show the delay.
 
 ---
 
-### 🛠️ Scenario 2: Display Business Rule with `g_scratchpad` for High-Priority Alerts
-**Real-World Context:** Service Desk agents need immediate visibility if a caller currently has multiple open high-priority tickets. Running client-side queries on form load degrades performance. You will use a Display Business Rule to ferry aggregate counts to the client via `g_scratchpad`.
+### Scenario 2: Prove an async failure does not block the save
 
-**Step-by-Step Instructions:**
-1. Navigate to **System Definition > Business Rules** and click **New**.
-2. Configure the Display Business Rule:
-   - **Name:** `Pass Caller Priority Count to Scratchpad`
+**Goal:** Observe failure isolation between the user's transaction and background work.
+
+**Real-world context:** A developer worries that a broken integration will stop agents from saving incidents. Async is designed so that the save is already committed before the background work runs.
+
+**Steps**
+
+1. Create an Async Business Rule:
+   - **Name:** `CAD Lab - Async Failure Isolation`
    - **Table:** `Incident [incident]`
-   - **Advanced:** Check the box
-   - **When to run:** Set **When** to `display`
-3. In the **Advanced** tab, paste the following script:
+   - **Advanced:** checked
+   - **When:** `async`
+   - **Insert:** checked
+   - **Filter Conditions:** `[Short description] [contains] [ASYNC_FAIL_TEST]`
+2. **Script (intentionally fails):**
 
 ```javascript
-(function executeRule(current, previous /*null when display*/) {
-
-    g_scratchpad.activeCriticalCount = 0;
-    g_scratchpad.callerName = '';
-
-    if (!current.caller_id.nil()) {
-        g_scratchpad.callerName = current.getDisplayValue('caller_id');
-
-        var agg = new GlideAggregate('incident');
-        agg.addQuery('caller_id', current.getValue('caller_id'));
-        agg.addQuery('priority', 'IN', '1,2');
-        agg.addQuery('active', true);
-        agg.addAggregate('COUNT');
-        agg.query();
-
-        if (agg.next()) {
-            g_scratchpad.activeCriticalCount = parseInt(agg.getAggregate('COUNT'), 10);
-        }
-    }
-
+(function executeRule(current, previous /* null when async */) {
+    gs.info('[CAD][asyncFail] About to fail for {0}', current.getValue('number'));
+    throw new Error('Simulated downstream failure');
 })(current, previous);
 ```
 
-4. Click **Submit**.
-5. Navigate to **System Definition > Client Scripts** and click **New**.
-6. Configure the Client Script:
-   - **Name:** `Display Priority Alert from Scratchpad`
+3. Save and activate.
+4. Create an incident with Short description containing `ASYNC_FAIL_TEST`.
+5. Check that the incident exists and inspect **Application Logs** for the error.
+
+**Expected result:** The incident is saved successfully. The async job fails in the background and logs an error; the agent is not blocked and the record is not rolled back.
+
+**If it doesn't work:** If the save is blocked, the rule may accidentally be **After** rather than **Async**. If no error appears, wait a few seconds and refresh the log.
+
+6. Now fix the rule with a try/catch:
+
+```javascript
+(function executeRule(current, previous /* null when async */) {
+    try {
+        throw new Error('Simulated downstream failure');
+    } catch (ex) {
+        gs.error('[CAD][asyncFail] Handled for {0}: {1}',
+            current.getValue('number'), ex.getMessage());
+    }
+})(current, previous);
+```
+
+**Expected result after the fix:** The job completes, logs a handled error, and no unhandled exception appears.
+
+**Challenge:** Add a bounded retry counter using a custom field or an external log record, and explain why an unbounded retry is dangerous.
+
+---
+
+### Scenario 3: VIP banner from server data
+
+**Goal:** Preload a server-calculated flag without a client round trip.
+
+**Real-world context:** When a VIP caller's incident opens, the form should show an executive-support banner immediately. A `GlideAjax` call on every load would add latency for a value the server already knows.
+
+**Steps**
+
+1. Create a **Display** Business Rule:
+   - **Name:** `CAD Lab - VIP Scratchpad`
+   - **Table:** `Incident [incident]`
+   - **Advanced:** checked
+   - **When:** `display`
+2. **Script:**
+
+```javascript
+(function executeRule(current, previous /* null when async */) {
+    var session = gs.getSession();
+
+    g_scratchpad.caller_is_vip = current.caller_id.vip.toString();
+    g_scratchpad.caller_name = current.caller_id.getDisplayValue();
+    g_scratchpad.caller_tier = current.caller_id.u_support_tier.toString();
+})(current, previous);
+```
+
+3. Save.
+4. Create an **onLoad** Client Script:
+   - **Name:** `CAD Lab - VIP Banner`
    - **Table:** `Incident [incident]`
    - **UI Type:** `All`
    - **Type:** `onLoad`
-   - **Script:**
+5. **Script:**
 
 ```javascript
 function onLoad() {
-    if (g_scratchpad.activeCriticalCount && g_scratchpad.activeCriticalCount > 0) {
-        g_form.addErrorMessage('Attention: Caller ' + g_scratchpad.callerName + 
-            ' currently has ' + g_scratchpad.activeCriticalCount + 
-            ' active Critical/High incidents in progress.');
+    if (g_scratchpad.caller_is_vip === 'true') {
+        g_form.addInfoMessage(
+            'VIP caller: ' + g_scratchpad.caller_name +
+            '. Follow the executive support procedure.'
+        );
+    }
+
+    if (g_scratchpad.caller_tier === 'platinum') {
+        g_form.setLabelOf('short_description', 'Executive summary');
     }
 }
 ```
 
-7. Click **Submit**.
-8. **Verify in PDI:** Open an existing incident whose caller already has other open tickets. The warning banner appears instantly on form load without any client-side network latency or screen flicker.
+6. Save both records and open an incident whose caller has **VIP** checked.
+
+**Expected result:** The banner appears immediately on form load, with the caller's name. Platinum callers see the label change. There is no visible delay from a server call.
+
+**If it doesn't work:** If `g_scratchpad` is undefined, the Display rule is inactive or did not run. If the flag is always false, confirm the caller's VIP field is actually checked. Remember that `g_scratchpad` is rebuilt on each form load.
+
+**Challenge:** Add a JSON payload with department and open-problem count, parse it in `onLoad`, and display a single combined message.
 
 ---
 
-### 🛠️ Scenario 3: Asynchronous Event Dispatch for Critical P1 Incidents
-**Real-World Context:** When a Priority 1 incident is logged, an external paging webhook must be notified. To prevent external API latency from blocking incident creation, an Async Business Rule pushes an event to the platform event queue.
+### Scenario 4: Open problem count on the form
 
-**Step-by-Step Instructions:**
-1. Navigate to **System Policy > Events > Registry** and click **New**.
-2. Register the event:
-   - **Event name:** `incident.critical.paging`
+**Goal:** Use an aggregate query in a Display rule and pass a compact result to the client.
+
+**Real-world context:** Agents should see whether the caller has open problems before they resolve an incident. Counting with a `GlideRecord` loop in a Client Script is impossible; counting in a Display rule is a single server-side query.
+
+**Steps**
+
+1. Create a **Display** Business Rule:
+   - **Name:** `CAD Lab - Caller Context Scratchpad`
    - **Table:** `Incident [incident]`
-   - **Fired by:** `Async BR`
-   - **Description:** `Triggered asynchronously when P1 incident is raised`
-   - Click **Submit**.
-3. Navigate to **System Definition > Business Rules** and click **New**.
-4. Configure the rule:
-   - **Name:** `Async Trigger P1 Paging Event`
-   - **Table:** `Incident [incident]`
-   - **Advanced:** Check the box
-5. Under **When to run**:
-   - **When:** `async`
-   - **Insert:** Check the box
-   - **Update:** Check the box
-   - **Filter Conditions:** `[Priority] [is] [1 - Critical]`
-6. In the **Advanced** tab script:
+   - **Advanced:** checked
+   - **When:** `display`
+2. **Script:**
 
 ```javascript
-(function executeRule(current, previous /*null when async*/) {
+(function executeRule(current, previous /* null when async */) {
+    var callerId = current.getValue('caller_id');
+    var openProblems = 0;
 
-    var assignmentGroup = current.getDisplayValue('assignment_group') || 'Unassigned';
-    var shortDesc = current.getValue('short_description');
+    if (callerId) {
+        var ga = new GlideAggregate('problem');
+        ga.addQuery('caller_id', callerId);
+        ga.addActiveQuery();
+        ga.addAggregate('COUNT');
+        ga.query();
+        openProblems = ga.next()
+            ? parseInt(ga.getAggregate('COUNT'), 10)
+            : 0;
+    }
 
-    // Queue event without holding the user transaction
-    gs.eventQueue(
-        'incident.critical.paging', 
-        current, 
-        assignmentGroup, 
-        shortDesc
-    );
-
-    gs.info('[CAD Lab] Queued incident.critical.paging for ' + current.getValue('number'));
-
+    g_scratchpad.caller_context = JSON.stringify({
+        vip: current.caller_id.vip.toString(),
+        department: current.caller_id.department.getDisplayValue(),
+        openProblems: openProblems
+    });
 })(current, previous);
 ```
 
-7. Click **Submit**.
-8. **Verify in PDI:**
-   - Create or update an incident with **Impact** = `1 - High` and **Urgency** = `1 - High` (Priority calculates to `1 - Critical`).
-   - Click **Save**. The incident saves instantly.
-   - Navigate to **System Logs > Events** and filter by `Name = incident.critical.paging`. Confirm the event record was created with the assignment group in Parm 1 and short description in Parm 2.
-
----
-
-### 🛠️ Scenario 4: Dynamic Server Data Retrieval via `GlideAjax` and Script Include
-**Real-World Context:** When an agent selects a Configuration Item (CI) on an incident, the CI's Support Group and Environment tier must automatically populate without reloading the page or using deprecated client-side GlideRecord queries.
-
-**Step-by-Step Instructions:**
-1. Navigate to **System Definition > Script Includes** and click **New**.
-2. Configure the Script Include:
-   - **Name:** `CIInfoAjaxUtils`
-   - **Client callable:** Check the box
-   - **Script:**
+3. Save.
+4. Update the `onLoad` Client Script from Scenario 3 to parse the JSON:
 
 ```javascript
-var CIInfoAjaxUtils = Class.create();
-CIInfoAjaxUtils.prototype = Object.extendsObject(AbstractAjaxProcessor, {
-
-    getCIAttributes: function() {
-        var ciId = this.getParameter('sysparm_ci_id');
-        var response = {
-            supportGroup: '',
-            environment: ''
-        };
-
-        if (ciId) {
-            var ciGr = new GlideRecord('cmdb_ci');
-            if (ciGr.get(ciId)) {
-                response.supportGroup = ciGr.getValue('support_group') || '';
-                response.environment = ciGr.getDisplayValue('environment') || 'Production';
-            }
-        }
-
-        return JSON.stringify(response);
-    },
-
-    type: 'CIInfoAjaxUtils'
-});
-```
-
-3. Click **Submit**.
-4. Navigate to **System Definition > Client Scripts** and click **New**.
-5. Configure the Client Script:
-   - **Name:** `Fetch CI Attributes via GlideAjax`
-   - **Table:** `Incident [incident]`
-   - **Type:** `onChange`
-   - **Field name:** `Configuration item`
-   - **UI Type:** `All`
-   - **Script:**
-
-```javascript
-function onChange(control, oldValue, newValue, isLoading, isTemplate) {
-    if (isLoading || newValue === '') {
+function onLoad() {
+    var ctx = {};
+    try {
+        ctx = JSON.parse(g_scratchpad.caller_context || '{}');
+    } catch (e) {
+        console.error('Invalid caller context');
         return;
     }
 
-    var ga = new GlideAjax('CIInfoAjaxUtils');
-    ga.addParam('sysparm_name', 'getCIAttributes');
-    ga.addParam('sysparm_ci_id', newValue);
-    ga.getXMLAnswer(function(answer) {
-        if (!answer) return;
+    if (ctx.vip === 'true') {
+        g_form.addInfoMessage('VIP caller from ' + ctx.department + '.');
+    }
 
-        var data = JSON.parse(answer);
-        if (data.supportGroup) {
-            g_form.setValue('assignment_group', data.supportGroup);
+    if (ctx.openProblems > 0) {
+        g_form.showFieldMsg(
+            'caller_id',
+            ctx.openProblems + ' open problem(s) for this caller.',
+            'warning'
+        );
+    }
+}
+```
+
+5. Open an incident for a caller with at least one active problem.
+
+**Expected result:** The form shows the VIP banner (if applicable) and the open-problem count. Only one aggregate query runs for the form load.
+
+**If it doesn't work:** If the count is zero but you expect problems, confirm the problem records use the same caller and are active. If `JSON.parse` fails, log the raw `g_scratchpad.caller_context` value in the browser console.
+
+**Challenge:** Add a second aggregate for open incidents and compare the form-load time with and without it.
+
+---
+
+### Scenario 5: Department lookup after Caller changes
+
+**Goal:** Build a client-callable Script Include and call it asynchronously from `onChange`.
+
+**Real-world context:** The form should show the selected caller's department and VIP status as soon as the caller changes. The data must be fresh and must not freeze the browser.
+
+**Steps**
+
+1. Go to **System Definition > Script Includes** and click **New**.
+2. Configure:
+   - **Name:** `CADCallerAjax`
+   - **Client callable:** checked
+3. **Script:**
+
+```javascript
+var CADCallerAjax = Class.create();
+CADCallerAjax.prototype = Object.extendsObject(AbstractAjaxProcessor, {
+
+    getCallerContext: function () {
+        var userId = this.getParameter('sysparm_user_id');
+        var result = { ok: true, found: false, department: '', vip: false };
+
+        if (!userId) {
+            result.ok = false;
+            result.error = 'Missing user id';
+            return JSON.stringify(result);
         }
-        g_form.showFieldMsg('cmdb_ci', 'Operational Tier: ' + data.environment, 'info');
+
+        var user = new GlideRecord('sys_user');
+        if (user.get(userId)) {
+            result.found = true;
+            result.department = user.getDisplayValue('department');
+            result.vip = user.getValue('vip') === '1';
+        }
+
+        return JSON.stringify(result);
+    },
+
+    type: 'CADCallerAjax'
+});
+```
+
+4. Save.
+5. Create an **onChange** Client Script:
+   - **Name:** `CAD Lab - Caller Department Lookup`
+   - **Table:** `Incident [incident]`
+   - **UI Type:** `All`
+   - **Type:** `onChange`
+   - **Field name:** `Caller`
+6. **Script:**
+
+```javascript
+function onChange(control, oldValue, newValue, isLoading, isTemplate) {
+    if (isLoading || isTemplate || newValue === '') {
+        return;
+    }
+
+    var ga = new GlideAjax('CADCallerAjax');
+    ga.addParam('sysparm_name', 'getCallerContext');
+    ga.addParam('sysparm_user_id', newValue);
+
+    ga.getXMLAnswer(function (answer) {
+        if (!answer) {
+            return;
+        }
+
+        var data;
+        try {
+            data = JSON.parse(answer);
+        } catch (e) {
+            console.error('Invalid caller response');
+            return;
+        }
+
+        if (!data.ok || !data.found) {
+            g_form.showFieldMsg('caller_id', 'Caller details not found.', 'warning');
+            return;
+        }
+
+        g_form.showFieldMsg(
+            'caller_id',
+            data.department + (data.vip ? ' · VIP' : ''),
+            'info'
+        );
+
+        if (data.vip) {
+            g_form.addInfoMessage('VIP caller selected.');
+        }
     });
 }
 ```
 
-6. Click **Submit**.
-7. **Verify in PDI:** Open an existing incident. Change the **Configuration item** field to any CI that has a support group assigned (e.g., `SAP Enterprise Services`). Verify the Assignment Group field updates automatically and the informational field message appears.
+7. Save and open an incident. Change Caller to a user with a department.
+
+**Expected result:** The department message appears after a short asynchronous delay. The browser remains responsive. No page reload occurs.
+
+**If it doesn't work:** If the callback gets `null`, confirm **Client callable** is checked and `sysparm_name` matches `getCallerContext`. If nothing happens, check the browser console and **Application Logs** for a server error.
+
+**Challenge:** Add a role check inside `getCallerContext` that returns an error for users without `itil`, then test with an impersonated end user.
 
 ---
 
-### 🛠️ Scenario 5: Safe Recursive Rollup in Async Business Rule using `setWorkflow(false)`
-**Real-World Context:** When a Problem Task is marked Closed, the parent Problem record must aggregate total completion metrics and record an activity log entry. Because updating a parent record could re-trigger problem business rules and create infinite loop storms, the update must be performed safely with `setWorkflow(false)`.
+### Scenario 6: Session flag that survives navigation
 
-**Step-by-Step Instructions:**
-1. Navigate to **System Definition > Business Rules** and click **New**.
-2. Configure the Business Rule header:
-   - **Name:** `Async Rollup Problem Task Metrics`
-   - **Table:** `Problem Task [problem_task]`
-   - **Advanced:** Check the box
-3. In the **When to run** tab:
-   - **When:** `async`
-   - **Update:** Check the box
-   - **Filter Conditions:** `[State] [changes to] [Closed Completed]`
-4. In the **Advanced** tab, paste the following script:
+**Goal:** Compare session-scoped client data with form-scoped `g_scratchpad`.
+
+**Real-world context:** A support program flag should follow the user across incident forms during the session, not just one form load. Session client data is the right transport for a small flag.
+
+**Steps**
+
+1. Create a **Display** Business Rule:
+   - **Name:** `CAD Lab - Session Support Flag`
+   - **Table:** `Incident [incident]`
+   - **Advanced:** checked
+   - **When:** `display`
+2. **Script:**
 
 ```javascript
-(function executeRule(current, previous /*null when async*/) {
+(function executeRule(current, previous /* null when async */) {
+    var session = gs.getSession();
 
-    var parentProblemId = current.getValue('problem');
-    if (!parentProblemId) {
-        return;
-    }
-
-    // Count open tasks remaining on parent problem
-    var remainingTaskAgg = new GlideAggregate('problem_task');
-    remainingTaskAgg.addQuery('problem', parentProblemId);
-    remainingTaskAgg.addQuery('state', '!=', 3); // Not Closed Completed
-    remainingTaskAgg.addAggregate('COUNT');
-    remainingTaskAgg.query();
-
-    var openCount = 0;
-    if (remainingTaskAgg.next()) {
-        openCount = parseInt(remainingTaskAgg.getAggregate('COUNT'), 10);
-    }
-
-    var prbGr = new GlideRecord('problem');
-    if (prbGr.get(parentProblemId)) {
-        var statusNote = 'Problem Task ' + current.getValue('number') + 
-            ' completed. Remaining open tasks: ' + openCount;
-        
-        prbGr.setValue('work_notes', statusNote);
-
-        // Crucial CAD Best Practice: Suppress recursive business rules on parent
-        prbGr.setWorkflow(false);
-        prbGr.update();
-    }
-
+    // Overwrite each time so the value is not stale.
+    session.putClientData(
+        'cad_support_program',
+        current.caller_id.u_support_program.toString()
+    );
 })(current, previous);
 ```
 
-5. Click **Submit**.
-6. **Verify in PDI:**
-   - Navigate to **Problem > Open** and open any Problem record that contains at least one Problem Task in the related list (or click **New** under the Problem Tasks related list to add one).
-   - Open a child Problem Task and change its **State** to `Closed Completed`, then click **Save**.
-   - Navigate back to the parent **Problem** record. Inspect the **Activities (Work Notes)** journal stream. You will see the rollup message logged cleanly without triggering unintended state changes or recursive rule triggers.
+3. Save.
+4. Create an **onLoad** Client Script:
+   - **Name:** `CAD Lab - Read Session Flag`
+   - **Table:** `Incident [incident]`
+   - **UI Type:** `All`
+   - **Type:** `onLoad`
+5. **Script:**
+
+```javascript
+function onLoad() {
+    var program = g_user.getClientData('cad_support_program');
+
+    if (program === 'platinum') {
+        g_form.addInfoMessage('Platinum support program: use the premium queue.');
+    }
+
+    console.log('Session support program: ' + program);
+}
+```
+
+6. Save and open an incident for a caller with a support program value. Then navigate to a different incident without reloading the session and check the console.
+
+**Expected result:** The banner appears on the first form. The value is available in the session for subsequent forms until it is overwritten or the session ends. `g_scratchpad` values, by contrast, would be rebuilt per form.
+
+**If it doesn't work:** If the value is `null`, the Display rule may not have run or the key is misspelled. If the value is stale, the rule needs to overwrite it on each form load. Remember that client data is visible in the browser and is not secure storage.
+
+**Challenge:** Clear the key with `gs.getSession().clearClientData('cad_support_program')` when the caller changes, and verify the banner disappears.
+
+---
+
+### Final checklist
+
+- [ ] I built an Async rule and found its queued job.
+- [ ] I proved an async failure does not block the save.
+- [ ] I passed a VIP flag through `g_scratchpad`.
+- [ ] I passed a JSON payload with an aggregate count.
+- [ ] I built a client-callable Script Include.
+- [ ] I called it with `getXMLAnswer()` and parsed JSON.
+- [ ] I used `putClientData()` and `getClientData()`.
+- [ ] I can explain `g_scratchpad` vs. session client data.
+
+---
+
+### Extra practice
+
+1. **`getReference()` comparison.** Implement the caller lookup with `g_form.getReference()` and compare the payload size and code.
+2. **Authorization test.** Add a role check to `CADCallerAjax` and call it as a user without the role.
+3. **Payload envelope.** Standardize the AJAX response as `{ok, data, error}` and update the client parser.
+4. **Async retry.** Add a retry count to an async integration and cap it at three attempts.
+5. **Display rule performance.** Time a form load with and without the aggregate query in Scenario 4.
+
+---
+
+### What to review next
+
+The next module covers **Script Includes and GlideAjax** in more depth, including inheritance, client-callable security, and interview-style Business Rule questions. The patterns from this lab are the foundation.
