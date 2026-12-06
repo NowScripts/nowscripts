@@ -14,6 +14,7 @@ const rootSitemapPath = path.join(publicDir, 'sitemap.xml');
 const pageSitemapPath = path.join(publicDir, 'page-sitemap.xml');
 const courseSitemapPath = path.join(publicDir, 'course-sitemap.xml');
 const blogSitemapPath = path.join(publicDir, 'blog-sitemap.xml');
+const compareSitemapPath = path.join(publicDir, 'compare-sitemap.xml');
 const communitySitemapPath = path.join(publicDir, 'community-sitemap.xml');
 
 // Helper to get last mod date fast using fs.statSync
@@ -186,7 +187,38 @@ function generateBlogSitemap() {
   console.log(`✅ Generated blog-sitemap.xml (${urls.length} URLs)`);
 }
 
-// 4. Community & Interview Experiences Sitemap
+// 4. ServiceNow Comparisons Sitemap
+function getComparisonSlugs() {
+  const comparisonsDir = path.join(clientRoot, 'src', 'data', 'comparisons');
+  if (!fs.existsSync(comparisonsDir)) return [];
+
+  const contents = fs
+    .readdirSync(comparisonsDir)
+    .filter((file) => file.endsWith('.ts'))
+    .map((file) => fs.readFileSync(path.join(comparisonsDir, file), 'utf-8'))
+    .join('\n');
+
+  const matches = contents.matchAll(/slug:\s*['"]([a-z0-9-]+)['"]/g);
+  return [...new Set(Array.from(matches, (match) => match[1]))];
+}
+
+function generateCompareSitemap() {
+  const comparisonsIndexPath = path.join(clientRoot, 'src', 'data', 'comparisons', 'index.ts');
+  const lastmod = getGitLastMod(comparisonsIndexPath);
+  const slugs = getComparisonSlugs();
+
+  const urls = [
+    createUrlXml(`${BASE_URL}/compare`, lastmod, 'weekly', '0.9'),
+    ...slugs.map((slug) =>
+      createUrlXml(`${BASE_URL}/compare/${slug}`, lastmod, 'monthly', '0.8')
+    )
+  ];
+
+  fs.writeFileSync(compareSitemapPath, wrapUrlSet(urls));
+  console.log(`Generated compare-sitemap.xml (${urls.length} URLs)`);
+}
+
+// 5. Community & Interview Experiences Sitemap
 function generateCommunitySitemap() {
   const routes = [
     { path: '/community', file: 'src/pages/Community.tsx', priority: '0.8', freq: 'daily' },
@@ -222,6 +254,10 @@ function generateSitemapIndex() {
     <lastmod>${today}</lastmod>
   </sitemap>
   <sitemap>
+    <loc>${BASE_URL}/compare-sitemap.xml</loc>
+    <lastmod>${today}</lastmod>
+  </sitemap>
+  <sitemap>
     <loc>${BASE_URL}/community-sitemap.xml</loc>
     <lastmod>${today}</lastmod>
   </sitemap>
@@ -237,6 +273,7 @@ function run() {
   generatePageSitemap();
   generateCourseSitemap();
   generateBlogSitemap();
+  generateCompareSitemap();
   generateCommunitySitemap();
   generateSitemapIndex();
   console.log('🎉 All sitemaps successfully generated and synchronized!');

@@ -22,6 +22,17 @@ const COMING_SOON_MODULE_TITLES = new Set([
   "ServiceNow AI"
 ]);
 
+const VIDEO_COURSE_LINKS: Record<string, { href: string; count: number }> = {
+  "ServiceNow Fundamentals": {
+    href: "/learn/csa-intro-setup/ch1-servicenow-intro?tab=video",
+    count: 45
+  },
+  "ServiceNow Development": {
+    href: "/learn/cad-glide-apis-1/topic-1-glide-api-gliderecord?tab=video",
+    count: 50
+  }
+};
+
 const courses = [
   { badge: "SKILL", badgeColor: "bg-green-100 text-green-700", icon: Layers, iconColor: "text-red-500", title: "ServiceNow Fundamentals", desc: "Learn the core concepts, platform navigation and basic configuration.", href: "/learn/csa-intro-setup/ch1-servicenow-intro" },
   { badge: "SKILL", badgeColor: "bg-green-100 text-green-700", icon: Code, iconColor: "text-red-500", title: "ServiceNow Development", desc: "Learn to build applications using App Engine Studio and scripting.", href: "/learn/cad-glide-apis-1/topic-1-glide-api-gliderecord" },
@@ -185,6 +196,16 @@ export function PopularTrainingCards({ searchQuery = "" }: { searchQuery?: strin
                           </div>
                         ) : (
                           <p className="text-[14px] text-gray-500 dark:text-[#A3A3A3] leading-relaxed mb-6">{course.desc}</p>
+                        )}
+
+                        {!isComingSoon && VIDEO_COURSE_LINKS[course.title] && (
+                          <Link
+                            to={VIDEO_COURSE_LINKS[course.title].href}
+                            className="-mt-3 mb-6 inline-flex w-fit items-center gap-1.5 rounded-full bg-[#E8F0FB] px-3 py-1 text-[11px] font-bold text-[#0D3880] transition-colors hover:bg-[#D7E6FA] dark:bg-[#10243F] dark:text-[#9BD7FF] dark:hover:bg-[#16304F]"
+                          >
+                            <Play className="h-3 w-3 fill-current" />
+                            {VIDEO_COURSE_LINKS[course.title].count}-video course
+                          </Link>
                         )}
                         
                         <div className="mt-auto pt-4 flex justify-between items-center border-t border-gray-50 dark:border-[#262626]">

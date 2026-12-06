@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, ChevronDown, ArrowRight, RotateCcw } from 'lucide-react';
+import { Search, ChevronDown, ArrowRight, RotateCcw, Scale } from 'lucide-react';
 import { SEO } from '../components/SEO';
 import { DarkFooterSimple } from '../components/landing/dark/DarkFooterSimple';
 import { createBreadcrumbSchema } from '../utils/schemaHelper';
@@ -207,6 +207,34 @@ export default function Blogs() {
 
           </div>
         </div>
+      </section>
+
+      {/* =========================================================================
+          COMPARISON HUB CALLOUT
+          ========================================================================= */}
+      <section className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 mb-12 sm:mb-16">
+        <Link
+          to="/compare"
+          className="group flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-[#CDE1F8] bg-[#EDF4FF] px-5 py-4 sm:px-6 transition-colors hover:bg-[#E3EEFF]"
+        >
+          <div className="flex items-start sm:items-center gap-3.5">
+            <span className="mt-0.5 sm:mt-0 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#0D3880] text-white">
+              <Scale className="h-4 w-4" />
+            </span>
+            <div>
+              <p className="text-sm font-semibold text-[#0D3880]">
+                Comparing ServiceNow with another platform?
+              </p>
+              <p className="mt-0.5 text-xs sm:text-sm text-[#33557F] leading-relaxed">
+                Independent, source-linked guides to Jira Service Management, BMC Helix, Freshservice, Salesforce, and more.
+              </p>
+            </div>
+          </div>
+          <span className="inline-flex shrink-0 items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#0D3880]">
+            View comparisons
+            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+          </span>
+        </Link>
       </section>
 
       {/* =========================================================================

@@ -1,8 +1,8 @@
 # NowScripts Search Console & Organic Measurement Framework
 
-**Document Version:** 1.0  
+**Document Version:** 1.1  
 **Domain:** `https://www.nowscripts.in`  
-**Date:** November 2026
+**Date:** December 2026
 
 ---
 
@@ -14,7 +14,7 @@ NowScripts has established the following measurement baseline across the applica
 | :--- | :--- | :--- |
 | **Google Analytics 4 (GA4)** | **ACTIVE & CONFIGURED** | Measurement ID `G-865L2NE5D5` installed in `client/index.html` with SPA route transition tracking in `client/src/App.tsx`. |
 | **Robots Directives** | **CONFIGURED** | `public/robots.txt` permits all standard search engines, blocks private/authenticated paths, points to `sitemap_index.xml`. |
-| **XML Sitemaps** | **READY FOR SUBMISSION** | Automated build generation of 1,382 clean URLs across `sitemap_index.xml`, `page-sitemap.xml`, `course-sitemap.xml`, `blog-sitemap.xml`, and `community-sitemap.xml`. |
+| **XML Sitemaps** | **READY FOR SUBMISSION** | Automated build generation of 946 clean URLs across `sitemap_index.xml`, `page-sitemap.xml`, `course-sitemap.xml`, `blog-sitemap.xml`, `compare-sitemap.xml`, and `community-sitemap.xml` at the December 2026 audit. The course count excludes `_orphaned` lesson files by design. |
 | **Canonical URL Enforcement** | **ACTIVE** | Every route dynamically emits an absolute self-referencing canonical tag (`https://www.nowscripts.in/...`). |
 | **Structured Data (Schema.org)** | **VALIDATED** | Clean `@graph` schemas for `Organization`, `WebSite`, `BreadcrumbList`, `Course`, `LearningResource`, and `BlogPosting`. |
 | **Google Search Console (GSC)** | **ACTION REQUIRED (MANUAL)** | Domain property needs to be claimed in Google Search Console using DNS or HTML tag verification. |
@@ -48,7 +48,7 @@ Once verified in GSC:
 2. In the "Add a new sitemap" input, enter:
    `sitemap_index.xml`
 3. Click **Submit**.
-4. Googlebot will automatically discover all sub-sitemaps (`page-sitemap.xml`, `course-sitemap.xml`, `blog-sitemap.xml`, `community-sitemap.xml`).
+4. Googlebot will automatically discover all sub-sitemaps (`page-sitemap.xml`, `course-sitemap.xml`, `blog-sitemap.xml`, `compare-sitemap.xml`, `community-sitemap.xml`).
 
 ---
 
@@ -79,12 +79,25 @@ To evaluate SEO improvements objectively over time without fabricating metrics, 
 - **Interview & Career Prep:**
   - `/interview-prep` and `/interviews`
   - `/certifications`
+- **Comparison & Buyer Intent:**
+  - `/compare`
+  - `/compare/servicenow-vs-jira-service-management`
+  - `/compare/servicenow-vs-bmc-helix`
+  - `/compare/servicenow-vs-freshservice`
+  - `/compare/servicenow-alternatives`
+  - `/compare/servicenow-vs-salesforce`
+  - `/compare/csa-vs-cad`
+  - `/compare/servicenow-training-options`
 
 ### 3.3 Target Performance Milestones
 
 | Milestone | Timeframe | Target Indexation | Target Monthly Impressions | Primary Focus |
 | :--- | :--- | :--- | :--- | :--- |
-| **Baseline** | Launch | Initial GSC crawl | Baseline discovery | Clean crawl of 1,382 sitemap URLs |
-| **Month 1** | Post-Indexing | 500+ indexed URLs | 5,000+ impressions | Branded discovery, Core Role Roadmaps indexed |
-| **Month 3** | Discovery Growth | 1,000+ indexed URLs | 25,000+ impressions | Top-50 rankings on CAD/CSA scripting queries |
-| **Month 6** | Authority Hub | 1,300+ indexed URLs | 75,000+ impressions | Top-10 rankings on core ServiceNow tutorials |
+| **Baseline** | Launch | Initial GSC crawl | Baseline discovery | All generated sitemap URLs return 200 and are indexable |
+| **Month 1** | Post-Indexing | 50%+ of submitted URLs | Baseline impressions recorded | Branded discovery, core role roadmaps indexed |
+| **Month 3** | Discovery Growth | 80%+ of submitted URLs | Growth vs baseline | Top-50 rankings on CAD/CSA scripting queries |
+| **Month 6** | Authority Hub | 95%+ of submitted URLs | Growth vs baseline | Top-10 rankings on core ServiceNow tutorials and comparison queries |
+
+> **Note on URL counts:** Earlier versions of this document quoted 1,382 sitemap URLs. That count included 461 orphaned lesson files that are no longer part of the active curriculum and are excluded from the sitemap generator. Always use the URL count printed by `npm run sitemap` rather than a hard-coded figure.
+
+For the comparison content workflow, query filters, page mapping, and cluster-level KPIs, see [Comparison & Buyer-Intent Content Cluster](./comparison-content-cluster.md).

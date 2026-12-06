@@ -390,6 +390,9 @@ export default function LandingNavbar({ notificationsCount = 0, forceBanner = fa
                           <Link to="/blogs" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-black dark:hover:text-white transition-colors">
                             Resource Center & Blogs
                           </Link>
+                          <Link to="/compare" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-black dark:hover:text-white transition-colors">
+                            Comparisons & Alternatives
+                          </Link>
                           <Link to="/blogs/fortified-quarterly-issue-7" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-black dark:hover:text-white transition-colors">
                             Fortified Quarterly Issue #7
                           </Link>

@@ -112,6 +112,175 @@ export function createBlogPostingSchema({
   };
 }
 
+export interface ArticleSchemaOptions {
+  headline: string;
+  description: string;
+  url: string;
+  imageUrl?: string;
+  datePublished: string;
+  dateModified?: string;
+  authorName?: string;
+  about?: string[];
+}
+
+/**
+ * Generates Article schema for editorial comparison and research pages.
+ * Does not fabricate reviews, ratings, or endorsements.
+ */
+export function createArticleSchema({
+  headline,
+  description,
+  url,
+  imageUrl,
+  datePublished,
+  dateModified,
+  authorName = "NowScripts Editorial Team",
+  about
+}: ArticleSchemaOptions) {
+  const fullUrl = url.startsWith('http') ? url : `https://www.nowscripts.in${url.startsWith('/') ? '' : '/'}${url}`;
+  const fullImageUrl = imageUrl
+    ? (imageUrl.startsWith('http') ? imageUrl : `https://www.nowscripts.in${imageUrl.startsWith('/') ? '' : '/'}${imageUrl}`)
+    : undefined;
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "@id": `${fullUrl}#article`,
+    "headline": headline,
+    "description": description,
+    "url": fullUrl,
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": fullUrl
+    },
+    ...(fullImageUrl ? { "image": fullImageUrl } : {}),
+    "datePublished": datePublished,
+    "dateModified": dateModified || datePublished,
+    "author": {
+      "@type": "Organization",
+      "name": authorName,
+      "url": "https://www.nowscripts.in/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "@id": ORGANIZATION_ID,
+      "name": "NowScripts",
+      "url": "https://www.nowscripts.in/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://www.nowscripts.in/nowscripts-logo-dark.png"
+      }
+    },
+    ...(about && about.length > 0
+      ? { "about": about.map((name) => ({ "@type": "Thing", "name": name })) }
+      : {})
+  };
+}
+
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+/**
+ * Generates FAQPage schema from visible on-page questions and answers.
+ */
+export function createFaqSchema(faqs: FaqItem[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": faqs.map((faq) => ({
+      "@type": "Question",
+      "name": faq.question,
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": faq.answer
+      }
+    }))
+  };
+}
+
+export interface ItemListEntry {
+  name: string;
+  url: string;
+  description?: string;
+}
+
+export interface ItemListSchemaOptions {
+  name: string;
+  description?: string;
+  url: string;
+  items: ItemListEntry[];
+}
+
+/**
+ * Generates ItemList schema for hubs and comparison indexes.
+ */
+export function createItemListSchema({
+  name,
+  description,
+  url,
+  items
+}: ItemListSchemaOptions) {
+  const fullUrl = url.startsWith('http') ? url : `https://www.nowscripts.in${url.startsWith('/') ? '' : '/'}${url}`;
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "@id": `${fullUrl}#itemlist`,
+    "name": name,
+    ...(description ? { "description": description } : {}),
+    "url": fullUrl,
+    "numberOfItems": items.length,
+    "itemListElement": items.map((item, index) => {
+      const itemUrl = item.url.startsWith('http')
+        ? item.url
+        : `https://www.nowscripts.in${item.url.startsWith('/') ? '' : '/'}${item.url}`;
+      return {
+        "@type": "ListItem",
+        "position": index + 1,
+        "name": item.name,
+        "url": itemUrl,
+        ...(item.description ? { "description": item.description } : {})
+      };
+    })
+  };
+}
+
+export interface CollectionPageSchemaOptions {
+  name: string;
+  description: string;
+  url: string;
+  items: ItemListEntry[];
+}
+
+/**
+ * Generates CollectionPage schema with an embedded ItemList for content hubs.
+ */
+export function createCollectionPageSchema({
+  name,
+  description,
+  url,
+  items
+}: CollectionPageSchemaOptions) {
+  const fullUrl = url.startsWith('http') ? url : `https://www.nowscripts.in${url.startsWith('/') ? '' : '/'}${url}`;
+  const itemList = createItemListSchema({ name, description, url, items });
+  const { "@context": _context, ...itemListWithoutContext } = itemList;
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": `${fullUrl}#collection`,
+    "name": name,
+    "description": description,
+    "url": fullUrl,
+    "isPartOf": {
+      "@id": WEBSITE_ID
+    },
+    "mainEntity": itemListWithoutContext
+  };
+}
+
 export interface CourseSchemaOptions {
   name: string;
   description: string;

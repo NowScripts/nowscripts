@@ -28,6 +28,13 @@ export function ResourcesContent({ onClose }: ResourcesContentProps) {
         >
           Customer Success Stories
         </Link>
+        <Link
+          to="/compare"
+          onClick={onClose}
+          className="hover:text-black dark:hover:text-white transition-colors py-0.5 text-gray-800 dark:text-[#D4D4D4]"
+        >
+          Comparisons &amp; Alternatives
+        </Link>
         <Link 
           to="/blogs/fortified-quarterly-issue-7" 
           onClick={onClose}
@@ -144,6 +151,29 @@ export function ResourcesContent({ onClose }: ResourcesContentProps) {
                 className="inline-flex items-center gap-2 bg-[#18181B] hover:bg-black dark:bg-[#F5F5F5] dark:hover:bg-white text-white dark:text-black text-[13px] font-semibold px-4 py-2 rounded-md transition-colors shadow-sm"
               >
                 <span>Explore Path</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          </div>
+
+          {/* Card 3: Comparison Hub */}
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 group">
+            <div className="w-[140px] h-[80px] rounded-md overflow-hidden shrink-0 border border-gray-200 dark:border-[#303030] bg-[#0D3880] flex flex-col items-center justify-center shadow-sm text-white">
+              <span className="font-serif text-2xl leading-none">vs</span>
+              <span className="mt-1 text-[9px] font-semibold uppercase tracking-[0.18em] text-blue-200">
+                Compare
+              </span>
+            </div>
+            <div className="flex-1 flex flex-col items-start">
+              <h4 className="text-[15px] font-semibold text-gray-900 dark:text-[#F5F5F5] mb-2.5 leading-snug">
+                ServiceNow Comparisons &amp; Alternatives
+              </h4>
+              <Link
+                to="/compare"
+                onClick={onClose}
+                className="inline-flex items-center gap-2 bg-[#18181B] hover:bg-black dark:bg-[#F5F5F5] dark:hover:bg-white text-white dark:text-black text-[13px] font-semibold px-4 py-2 rounded-md transition-colors shadow-sm"
+              >
+                <span>Compare Platforms</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>

@@ -4,6 +4,7 @@ import { BrandLogo } from "../../BrandLogo";
 const FOOTER_LINKS = [
   { label: 'About', to: '/about' },
   { label: 'Blog', to: '/blogs' },
+  { label: 'Compare', to: '/compare' },
   { label: 'Careers', to: '/careers' },
   { label: 'Contact', to: '/contact' },
   { label: 'Terms', to: '/terms' },
@@ -82,8 +83,8 @@ export function DarkFooterSimple() {
 
         {/* Bottom Bar */}
         <div className="flex flex-col md:flex-row justify-between items-center pt-8 border-t border-gray-200 dark:border-[#303030] gap-4 sm:pr-20">
-          <p className="text-gray-500 dark:text-[#737373] text-[13px] font-medium">Learn Today. Build Tomorrow.</p>
-          <p className="text-gray-500 dark:text-[#737373] text-[13px] font-medium">© 2026 NowScripts. All rights reserved.</p>
+          <p className="text-gray-500 dark:text-[#9CA3AF] text-[13px] font-medium">Learn Today. Build Tomorrow.</p>
+          <p className="text-gray-500 dark:text-[#9CA3AF] text-[13px] font-medium">© 2026 NowScripts. All rights reserved.</p>
         </div>
       </div>
     </footer>

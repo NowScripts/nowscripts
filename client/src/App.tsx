@@ -153,6 +153,8 @@ function AppLayout({ notificationsCount }: { notificationsCount: number }) {
 
 import Blogs from './pages/Blogs';
 import BlogView from './pages/BlogView';
+import Comparisons from './pages/Comparisons';
+import ComparisonView from './pages/ComparisonView';
 
 export default function App() {
   const { user, isLoading, isAuthenticated, authError, retryAuth } = useAuth();
@@ -270,6 +272,8 @@ export default function App() {
               <Route path="/news" element={<Navigate to="/blogs" replace />} />
               <Route path="/ebooks" element={<Navigate to="/blogs" replace />} />
               <Route path="/blogs/:slug" element={<BlogView />} />
+              <Route path="/compare" element={<Comparisons />} />
+              <Route path="/compare/:slug" element={<ComparisonView />} />
               <Route path="verify-certificate/:certificateId" element={<VerifyCertificate />} />
               
               {/* AI Module Routes moved to standalone */}

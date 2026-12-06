@@ -14,6 +14,9 @@ import { useAuthModal } from "../contexts/AuthModalContext";
 import { getModuleTheme } from "../utils/themeUtils";
 import { CertificationPath } from "../components/learn/CertificationPath";
 import { PracticeViewer } from "../components/learn/PracticeViewer";
+import { VideoCourseSidebar } from "../components/learn/VideoCourseSidebar";
+import { VideoCoursePlayer } from "../components/learn/VideoCoursePlayer";
+import { getVideoCourseForTrack } from "../data/videoCourses";
 import FloatingAIBotButton from "../components/FloatingAIBotButton";
 import { BrandLogo } from "../components/BrandLogo";
 import { SEO } from "../components/SEO";
@@ -340,8 +343,55 @@ export default function LearnDashboard() {
  
  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [tocMenuOpen, setTocMenuOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState("tutorial");
+  const [activeTab, setActiveTab] = useState(() => {
+    if (typeof window === "undefined") return "tutorial";
+    return new URLSearchParams(window.location.search).get("tab") === "video"
+      ? "video"
+      : "tutorial";
+  });
   const [showTopBar, setShowTopBar] = useState(true);
+
+  const videoCourse = getVideoCourseForTrack(activeTrack.slug);
+  const [activeVideoId, setActiveVideoId] = useState<string>(() => {
+    const course = getVideoCourseForTrack(initial.track.slug);
+    return course?.chapters[0]?.videos[0]?.id ?? "";
+  });
+  const [completedVideos, setCompletedVideos] = useState<Record<string, boolean>>(() => {
+    try {
+      const stored = localStorage.getItem('nowscripts_completed_videos');
+      return stored ? JSON.parse(stored) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  useEffect(() => {
+    localStorage.setItem('nowscripts_completed_videos', JSON.stringify(completedVideos));
+  }, [completedVideos]);
+
+  useEffect(() => {
+    if (!videoCourse) return;
+    setActiveVideoId((current) => {
+      const exists = videoCourse.chapters.some((chapter) =>
+        chapter.videos.some((video) => video.id === current)
+      );
+      return exists ? current : videoCourse.chapters[0]?.videos[0]?.id ?? "";
+    });
+  }, [videoCourse?.id]);
+
+  useEffect(() => {
+    if (activeTab === 'video' && !videoCourse) {
+      setActiveTab('tutorial');
+    }
+  }, [activeTab, videoCourse?.id]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    if (activeTab === "video") url.searchParams.set("tab", "video");
+    else url.searchParams.delete("tab");
+    window.history.replaceState(window.history.state, "", url);
+  }, [activeTab]);
 
   const [expandedLessons, setExpandedLessons] = useState<Record<string, boolean>>({
  [activeLesson?.id]: true
@@ -478,6 +528,35 @@ export default function LearnDashboard() {
   const nextLesson = navigationIndex >= 0 && navigationIndex < allLessons.length - 1
     ? allLessons[navigationIndex + 1]
     : undefined;
+
+  // Video course navigation
+  const allVideos = videoCourse ? videoCourse.chapters.flatMap((chapter) => chapter.videos) : [];
+  const activeVideoIndex = allVideos.findIndex((video) => video.id === activeVideoId);
+  const resolvedVideoIndex = activeVideoIndex >= 0 ? activeVideoIndex : 0;
+  const activeVideo = allVideos[resolvedVideoIndex];
+  const activeVideoChapter = videoCourse?.chapters.find((chapter) =>
+    chapter.videos.some((video) => video.id === activeVideo?.id)
+  );
+
+  const selectVideo = (videoId: string) => {
+    setActiveVideoId(videoId);
+    setActiveTab('video');
+    if (window.innerWidth < 1024) setMobileMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const goToAdjacentVideo = (offset: number) => {
+    const targetIndex = resolvedVideoIndex + offset;
+    if (targetIndex < 0 || targetIndex >= allVideos.length) return;
+    selectVideo(allVideos[targetIndex].id);
+  };
+
+  const toggleVideoCompleted = (videoId: string) => {
+    if (!videoCourse) return;
+    const key = `${videoCourse.id}:${videoId}`;
+    setCompletedVideos((previous) => ({ ...previous, [key]: !previous[key] }));
+  };
 
   // Sync URL when activeLesson changes
   useEffect(() => {
@@ -936,6 +1015,7 @@ export default function LearnDashboard() {
         <div className="flex gap-2 lg:gap-8 flex-1 overflow-x-auto hide-scrollbar justify-center h-full items-end px-4">
           {[
             { id: "tutorial", label: "Tutorial" },
+            ...(videoCourse ? [{ id: "video", label: "Video Course" }] : []),
             { id: "exercise", label: "Exercise" },
             { id: "practice", label: "Practice" }
           ].map(tab => (
@@ -981,6 +1061,16 @@ export default function LearnDashboard() {
   sidebarHidden ? "w-0 lg:w-0 overflow-hidden border-r-0" : "w-72"
   } ${mobileMenuOpen ? "translate-x-0 w-72" : sidebarHidden ? "-translate-x-full lg:translate-x-0" : "-translate-x-full lg:translate-x-0"}`}>
   
+  {activeTab === "video" && videoCourse ? (
+    <VideoCourseSidebar
+      course={videoCourse}
+      activeVideoId={activeVideo?.id ?? ""}
+      completedVideos={completedVideos}
+      onSelect={selectVideo}
+      onHide={() => { setSidebarHidden(true); setMobileMenuOpen(false); }}
+    />
+  ) : (
+    <>
   {/* Sidebar Search & Hide Header */}
   <div className="flex items-center justify-between bg-[#001E2B] text-white h-[44px] shrink-0" style={{ fontFamily: 'Sohne, "Euclid Circular A", "Helvetica Neue", Helvetica, Arial, sans-serif' }}>
     <div className="flex items-center px-4 gap-2 flex-1 border-r border-white/20 h-full">
@@ -1070,6 +1160,8 @@ export default function LearnDashboard() {
  );
  })}
  </div>
+    </>
+  )}
  </div>
 
   {/* Reveal Sidebar Button */}
@@ -1104,7 +1196,20 @@ export default function LearnDashboard() {
  >
 
   <div id={activeLesson.id} className="mb-8">
-  {activeTab === 'exercise' ? (
+  {activeTab === 'video' && videoCourse && activeVideo && activeVideoChapter ? (
+    <VideoCoursePlayer
+      course={videoCourse}
+      video={activeVideo}
+      chapter={activeVideoChapter}
+      isCompleted={Boolean(completedVideos[`${videoCourse.id}:${activeVideo.id}`])}
+      onToggleCompleted={() => toggleVideoCompleted(activeVideo.id)}
+      onPrev={() => goToAdjacentVideo(-1)}
+      onNext={() => goToAdjacentVideo(1)}
+      hasPrev={resolvedVideoIndex > 0}
+      hasNext={resolvedVideoIndex < allVideos.length - 1}
+      nextVideoTitle={allVideos[resolvedVideoIndex + 1]?.title}
+    />
+  ) : activeTab === 'exercise' ? (
     labLessonForCurrentModule ? (
       <MarkdownRenderer 
         content={exerciseContent} 
