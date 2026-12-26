@@ -489,112 +489,99 @@ const sdkModules: Module[] = [
 
 const javascriptModules: Module[] = [
   {
-    id: "js-getting-started",
-    title: "Getting Started & Syntax",
+    id: "js-platform-foundations",
+    title: "JavaScript on the Now Platform",
     level: "Beginner",
-    description: "Learn the basics of JavaScript syntax, variables, operators, and debugging.",
-    keyTakeaway: "Write and debug basic scripts in the Now Platform.",
+    description: "Learn how JavaScript runs in ServiceNow, which language features are supported, how data and JSON are handled, and how to debug scripts.",
+    keyTakeaway: "Write correct scripts for the right side of the platform and debug them with the platform's own tools.",
     color: "from-yellow-500 to-yellow-700",
     icon: "Rocket",
     items: [
-      { type: "topic", id: "lesson-1-getting-started", title: "Getting Started" },
-      { type: "topic", id: "lesson-2-statements-and-syntax", title: "Statements and Syntax" },
-      { type: "topic", id: "lesson-3-variables", title: "Variables" },
-      { type: "topic", id: "lesson-4-arithmetic", title: "Simple Arithmetic Operators" },
-      { type: "topic", id: "lesson-5-error-messages", title: "Common Error Messages" },
-      { type: "project", id: "lab-2", title: "Arithmetic" },
-      { type: "topic", id: "lesson-9-commenting", title: "Commenting" }
+      { type: "topic", id: "js-runtime-architecture", title: "Client vs. Server JavaScript" },
+      { type: "topic", id: "js-language-foundations", title: "Language Foundations & JavaScript Modes" },
+      { type: "topic", id: "js-data-structures-json", title: "Objects, Arrays, and JSON" },
+      { type: "topic", id: "js-debugging-tools", title: "Testing and Debugging Scripts" },
+      { type: "project", id: "lab-js-platform-foundations", title: "Lab: Platform Scripting Diagnostic" }
     ]
   },
   {
-    id: "js-data-types",
-    title: "Data Types & Strings",
-    level: "Beginner",
-    description: "Understand strings, special characters, data type conversions, and string methods.",
-    keyTakeaway: "Manipulate strings and handle data type conversions.",
-    color: "from-yellow-600 to-yellow-800",
-    icon: "FileText",
-    items: [
-      { type: "topic", id: "lesson-6-strings", title: "Strings" },
-      { type: "topic", id: "lesson-7-special-characters", title: "Special Characters" },
-      { type: "topic", id: "lesson-8-data-type-conversions", title: "Data Type Conversions" },
-      { type: "project", id: "lab-3", title: "Strings" },
-      { type: "topic", id: "lesson-31-more-string-methods", title: "More String Methods" }
-    ]
-  },
-  {
-    id: "js-logic",
-    title: "Logic & Flow Control",
+    id: "js-client-scripting",
+    title: "Client-Side Scripting",
     level: "Intermediate",
-    description: "Control script flow using conditions and loops.",
-    keyTakeaway: "Use if/else, switch, and loops to build logic.",
-    color: "from-yellow-500 to-yellow-700",
-    icon: "Workflow",
+    description: "Build form behavior with client scripts, the GlideForm API, and GlideAjax, and learn where client-side logic stops being safe.",
+    keyTakeaway: "Create responsive forms with g_form and GlideAjax while keeping validation and security on the server.",
+    color: "from-amber-500 to-orange-700",
+    icon: "MousePointerClick",
     items: [
-      { type: "topic", id: "lesson-10-comparisons", title: "Comparisons" },
-      { type: "topic", id: "lesson-11-if-statements", title: "The If Statement and Boolean Logic" },
-      { type: "topic", id: "lesson-12-ternary", title: "The Ternary Operator" },
-      { type: "topic", id: "lesson-13-switch", title: "The Switch Statement" },
-      { type: "topic", id: "lesson-14-truthy-falsy", title: "Truthy/Falsy" },
-      { type: "project", id: "lab-4", title: "Translation" },
-      { type: "topic", id: "lesson-15-while-loop", title: "The While Loop" },
-      { type: "topic", id: "lesson-16-for-loop", title: "The For Loop" },
-      { type: "topic", id: "lesson-17-do-while", title: "The Do-While Loop" },
-      { type: "topic", id: "lesson-18-nested-loops", title: "Nested Loops" },
-      { type: "project", id: "lab-5", title: "Nested Loops" }
+      { type: "topic", id: "js-client-script-types", title: "Client Script Types and Lifecycle" },
+      { type: "topic", id: "js-glideform-api", title: "The GlideForm (g_form) API" },
+      { type: "topic", id: "js-glideajax", title: "GlideAjax and Client-Callable Script Includes" },
+      { type: "topic", id: "js-client-performance-security", title: "Client-Side Performance and Security" },
+      { type: "project", id: "lab-js-client-scripting", title: "Lab: Incident Form Assistant" }
     ]
   },
   {
-    id: "js-functions",
-    title: "Functions & Scope",
+    id: "js-server-data",
+    title: "Server-Side Data Access",
     level: "Intermediate",
-    description: "Write reusable functions, understand scope, and handle errors.",
-    keyTakeaway: "Build modular code and catch runtime errors.",
-    color: "from-yellow-600 to-yellow-800",
-    icon: "Code",
+    description: "Query and change records with GlideRecord, aggregate data with GlideAggregate and GlideQuery, and keep database work efficient.",
+    keyTakeaway: "Read and write platform data with the right API, bounded queries, and predictable performance.",
+    color: "from-orange-500 to-red-700",
+    icon: "Database",
     items: [
-      { type: "topic", id: "lesson-19-functions", title: "Functions" },
-      { type: "topic", id: "lesson-20-try-catch", title: "Try/Catch/Finally Statements" },
-      { type: "topic", id: "lesson-32-recursion", title: "Recursion" }
+      { type: "topic", id: "js-gliderecord-queries", title: "Querying Tables with GlideRecord" },
+      { type: "topic", id: "js-gliderecord-crud", title: "Creating, Updating, and Deleting Records" },
+      { type: "topic", id: "js-aggregate-glidequery", title: "Aggregates with GlideAggregate and GlideQuery" },
+      { type: "topic", id: "js-query-performance", title: "Query Performance and Safe Data Access" },
+      { type: "project", id: "lab-js-server-data", title: "Lab: Incident Reporting Service" }
     ]
   },
   {
-    id: "js-arrays-objects",
-    title: "Arrays & Objects",
+    id: "js-server-scripting",
+    title: "Server-Side Scripting",
+    level: "Intermediate",
+    description: "Use Business Rules, Script Includes, GlideSystem, GlideDateTime, Scheduled Jobs, and events to build server-side automation.",
+    keyTakeaway: "Place server logic in the right artifact and reuse it through well-designed Script Includes.",
+    color: "from-rose-500 to-pink-700",
+    icon: "Server",
+    items: [
+      { type: "topic", id: "js-business-rules", title: "Business Rules: Before, After, Async, and Display" },
+      { type: "topic", id: "js-script-includes", title: "Script Includes and Reusable Server Logic" },
+      { type: "topic", id: "js-glidesystem-glidedatetime", title: "GlideSystem and GlideDateTime" },
+      { type: "topic", id: "js-scheduled-jobs-events", title: "Scheduled Jobs, Events, and Script Actions" },
+      { type: "project", id: "lab-js-server-scripting", title: "Lab: Incident Escalation Automation" }
+    ]
+  },
+  {
+    id: "js-integration",
+    title: "Integrations and REST APIs",
     level: "Advanced",
-    description: "Manage collections of data using arrays and objects.",
-    keyTakeaway: "Utilize arrays, objects, and JSON in ServiceNow.",
-    color: "from-yellow-500 to-yellow-700",
-    icon: "Box",
-    items: [
-      { type: "topic", id: "lesson-21-simple-db-query", title: "Simple Database Query" },
-      { type: "topic", id: "lesson-22-intro-arrays", title: "Introduction to Arrays" },
-      { type: "topic", id: "lesson-23-array-foreach", title: "Array forEach" },
-      { type: "topic", id: "lesson-24-common-array-methods", title: "Common Array Methods" },
-      { type: "topic", id: "lesson-25-servicenow-arrayutil", title: "ServiceNow ArrayUtil" },
-      { type: "project", id: "lab-6", title: "Arrays" },
-      { type: "topic", id: "lesson-26-intro-objects", title: "Introduction to Objects" },
-      { type: "topic", id: "lesson-27-checking-properties", title: "Checking if an Object has a Property" },
-      { type: "topic", id: "lesson-28-finding-properties", title: "Finding All Properties in an Object" },
-      { type: "topic", id: "lesson-29-arrays-of-objects", title: "Arrays of Objects" },
-      { type: "topic", id: "lesson-30-json-stringify-parse", title: "JSON Stringify and Parse" },
-      { type: "project", id: "lab-7", title: "JSON" }
-    ]
-  },
-  {
-    id: "js-advanced",
-    title: "Advanced Concepts",
-    level: "Expert",
-    description: "Build custom classes and scripted REST APIs.",
-    keyTakeaway: "Architect scalable code using OOP and APIs.",
-    color: "from-yellow-600 to-yellow-800",
+    description: "Expose scripted REST APIs, design predictable contracts, call external services with RESTMessageV2, and secure both directions.",
+    keyTakeaway: "Build integrations that validate input, handle failure, protect credentials, and respect scope.",
+    color: "from-sky-500 to-blue-700",
     icon: "Cloud",
     items: [
-      { type: "topic", id: "lesson-33-classes", title: "Classes" },
-      { type: "topic", id: "lesson-34-passing-objects", title: "Passing objects to functions" },
-      { type: "topic", id: "lesson-35-class-inheritance", title: "Class Inheritance" },
-      { type: "topic", id: "lesson-36-scripted-rest-apis", title: "Scripted REST APIs" },
-      { type: "project", id: "lab-8", title: "REST APIs" }
+      { type: "topic", id: "js-scripted-rest-services", title: "Building Scripted REST APIs" },
+      { type: "topic", id: "js-rest-design", title: "Designing REST APIs That Clients Can Use" },
+      { type: "topic", id: "js-outbound-restmessagev2", title: "Calling External APIs with RESTMessageV2" },
+      { type: "topic", id: "js-integration-security", title: "Integration Security and Scope" },
+      { type: "project", id: "lab-js-integration", title: "Lab: Incident Integration API" }
+    ]
+  },
+  {
+    id: "js-security-performance",
+    title: "Security and Performance",
+    level: "Advanced",
+    description: "Understand ACL evaluation, application scope, secure coding, and the performance patterns that keep scripts inside the transaction budget.",
+    keyTakeaway: "Enforce access on the server, validate untrusted input, and measure performance with realistic data.",
+    color: "from-emerald-500 to-teal-700",
+    icon: "ShieldCheck",
+    items: [
+      { type: "topic", id: "js-acl-evaluation", title: "How ACLs Are Evaluated" },
+      { type: "topic", id: "js-application-scope", title: "Application Scope and Cross-Scope Access" },
+      { type: "topic", id: "js-performance-patterns", title: "Performance Patterns for Server and Client Scripts" },
+      { type: "topic", id: "js-secure-scripting", title: "Secure Scripting Practices" },
+      { type: "project", id: "lab-js-security-performance", title: "Lab: Security and Performance Review" }
     ]
   }
 ];

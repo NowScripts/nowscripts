@@ -91,10 +91,20 @@ export async function loadLessonMarkdown(categorySlug: string, itemSlug: string)
 /**
  * Builds the course tree from tracks metadata and precomputed index
  */
+type LessonMetadataEntry = {
+  readingTime?: string;
+  difficulty?: "Beginner" | "Intermediate" | "Advanced" | "Expert";
+  description?: string;
+  author?: string;
+  lastUpdated?: string;
+  videoUrl?: string;
+  subtopicTitles?: string[];
+};
+
 export function getCourseData(type: 'learn' | 'interview' = 'learn'): TrackData[] | CourseSection[] {
   if (type === 'learn') {
     const allTracksData: TrackData[] = [];
-    const metaMap = lessonMetadataIndex as Record<string, any>;
+    const metaMap = lessonMetadataIndex as Record<string, LessonMetadataEntry>;
 
     tracks.forEach(track => {
       const courseSections: CourseSection[] = [];
@@ -115,8 +125,15 @@ export function getCourseData(type: 'learn' | 'interview' = 'learn'): TrackData[
             const key = `${mod.id}/${item.id}`.toLowerCase();
             const meta = itsmSyllabusMetadata[key] || itomSyllabusMetadata[key] || metaMap[key];
             if (meta) {
+              const metaRecord = meta as LessonMetadataEntry & { subtopics?: Subtopic[] };
               readingTime = meta.readingTime || "5 min read";
-              subtopics = meta.subtopics || [];
+              subtopics = metaRecord.subtopicTitles
+                ? metaRecord.subtopicTitles.map(title => ({
+                    id: generateSlug(title),
+                    title,
+                    content: "",
+                  }))
+                : (metaRecord.subtopics || []);
               parsedVideoUrl = meta.videoUrl;
               parsedLastUpdated = meta.lastUpdated;
               parsedAuthor = meta.author;

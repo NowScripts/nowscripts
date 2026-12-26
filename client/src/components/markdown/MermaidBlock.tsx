@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import mermaid from 'mermaid';
 import { Check, Copy, Code, Eye, RefreshCw, AlertCircle } from 'lucide-react';
 
 interface MermaidBlockProps {
@@ -17,9 +16,19 @@ let idCounter = 0;
 let renderQueue: Promise<void> = Promise.resolve();
 
 let mermaidInitialized = false;
+let mermaidLoader: Promise<typeof import('mermaid').default> | null = null;
 
-function initMermaid() {
-  if (mermaidInitialized) return;
+function loadMermaid() {
+  if (!mermaidLoader) {
+    mermaidLoader = import('mermaid').then((module) => module.default);
+  }
+  return mermaidLoader;
+}
+
+async function initMermaid() {
+  const mermaid = await loadMermaid();
+  if (mermaidInitialized) return mermaid;
+
   mermaid.initialize({
     startOnLoad: false,
     securityLevel: 'loose',
@@ -44,6 +53,7 @@ function initMermaid() {
     },
   });
   mermaidInitialized = true;
+  return mermaid;
 }
 
 /**
@@ -59,8 +69,6 @@ function queueRender(id: string, code: string): Promise<string> {
           return;
         }
 
-        initMermaid();
-
         // Enforce a 5-second timeout so a syntax issue never hangs the UI
         const timeoutPromise = new Promise<never>((_, rej) =>
           setTimeout(() => rej(new Error('Diagram rendering timed out')), 5000)
@@ -71,6 +79,7 @@ function queueRender(id: string, code: string): Promise<string> {
           const prev = document.getElementById(`d${id}`);
           if (prev) prev.remove();
 
+          const mermaid = await initMermaid();
           const result = await mermaid.render(id, code);
           return result.svg;
         })();

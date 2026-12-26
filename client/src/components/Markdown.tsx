@@ -1,7 +1,10 @@
+import { lazy, Suspense } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import Syntax from './Syntax';
-import { MermaidBlock } from './markdown/MermaidBlock';
+
+// Mermaid is large; only download it when a diagram actually needs rendering.
+const MermaidBlock = lazy(() => import('./markdown/MermaidBlock').then(m => ({ default: m.MermaidBlock })));
 
 type MarkdownProps = { children: string };
 
@@ -32,7 +35,17 @@ export default function Markdown({ children }: MarkdownProps) {
               /^flowchart\s+(TD|TB|BT|RL|LR)/m.test(rawCode);
 
             if (isMermaid) {
-              return <MermaidBlock chart={rawCode} />;
+              return (
+                <Suspense
+                  fallback={
+                    <pre style={{ padding: '1rem', background: '#0d1117', color: '#c9d1d9', borderRadius: '8px', overflowX: 'auto' }}>
+                      <code>{rawCode}</code>
+                    </pre>
+                  }
+                >
+                  <MermaidBlock chart={rawCode} />
+                </Suspense>
+              );
             }
 
             return (

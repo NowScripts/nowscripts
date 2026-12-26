@@ -1,6 +1,3 @@
-import Navbar from "./components/Navbar";
-import LandingNavbar from "./components/LandingNavbar";
-import CareerProfileWizard from "./components/CareerProfileWizard";
 import {
   useState,
   createContext,
@@ -18,11 +15,21 @@ const GlobalSearch = lazy(() => import("./pages/admin/system/GlobalSearch"));
 const ActivityLogs = lazy(() => import("./pages/admin/system/ActivityLogs"));
 
 import { Toaster, toast, Toast } from "react-hot-toast";
-import CloseIcon from "@mui/icons-material/Close";
 import { io } from "socket.io-client";
 import { url } from "./baseUrl";
 import { BrandIconOnly } from "./components/BrandLogo";
 import { GoogleAnalyticsTracker } from "./components/GoogleAnalyticsTracker";
+
+const Navbar = lazy(() => import("./components/Navbar"));
+const LandingNavbar = lazy(() => import("./components/LandingNavbar"));
+const CareerProfileWizard = lazy(() => import("./components/CareerProfileWizard"));
+const AuthModal = lazy(() => import("./components/AuthModal").then(m => ({ default: m.AuthModal })));
+const AdminLayout = lazy(() => import("./components/admin/AdminLayout"));
+const AdminPlaceholder = lazy(() => import("./pages/admin/AdminPlaceholder"));
+const Blogs = lazy(() => import('./pages/Blogs'));
+const BlogView = lazy(() => import('./pages/BlogView'));
+const Comparisons = lazy(() => import('./pages/Comparisons'));
+const ComparisonView = lazy(() => import('./pages/ComparisonView'));
 
 const UnAuthHome = lazy(() => import("./pages/UnAuthHome"));
 const AboutUs = lazy(() => import("./pages/AboutUs"));
@@ -60,8 +67,6 @@ const AdminInterviewModules = lazy(() => import("./pages/admin/AdminInterviewMod
 const AdminInterviewUploads = lazy(() => import("./pages/admin/AdminInterviewUploads"));
 const AdminInterviewVouchers = lazy(() => import("./pages/admin/AdminInterviewVouchers"));
 const AdminInterviewsData = lazy(() => import("./pages/admin/AdminInterviewsData"));
-import AdminLayout from "./components/admin/AdminLayout";
-import AdminPlaceholder from "./pages/admin/AdminPlaceholder";
 const InterviewExperiences = lazy(() => import("./pages/InterviewExperiences"));
 const InterviewExperienceDetail = lazy(() => import("./pages/InterviewExperienceDetail"));
 const SubmitInterviewExperience = lazy(() => import("./pages/SubmitInterviewExperience"));
@@ -69,7 +74,6 @@ const Projects = lazy(() => import("./pages/Projects").then(m => ({ default: m.P
 const ProjectDetail = lazy(() => import("./pages/ProjectDetail").then(m => ({ default: m.ProjectDetail })));
 const AIInterviewWizard = lazy(() => import("./pages/ai-interview/AIInterviewWizard").then(m => ({ default: m.AIInterviewWizard })));
 const NotFound = lazy(() => import("./pages/NotFound"));
-import { CopilotWidget } from "./components/copilot/CopilotWidget";
 const CopilotAdmin = lazy(() => import("./pages/admin/CopilotAdmin"));
 
 // AI Module Pages
@@ -95,7 +99,6 @@ function RoadmapRedirect() {
 import { useAuth } from "./contexts/Auth";
 import ProtectedRoute from "./router/Authentication";
 import { AuthModalProvider } from "./contexts/AuthModalContext";
-import { AuthModal } from "./components/AuthModal";
 import AdminGuard from "./router/AdminGuard";
 export const DEFAULT_IMG =
   "https://api.dicebear.com/7.x/adventurer/svg?seed=NowScripts";
@@ -127,11 +130,13 @@ function PublicLayout({ notificationsCount }: { notificationsCount: number }) {
   return (
     <div className="flex flex-col min-h-screen bg-white dark:bg-[#090909] text-gray-900 dark:text-[#F5F5F5] font-sans selection:bg-sky-200 selection:text-slate-900 dark:selection:bg-sky-400 dark:selection:text-slate-950 relative transition-colors duration-200">
       {!isCourseContent && (
-        isAuthenticated ? (
-          <Navbar notificationsCount={notificationsCount} />
-        ) : (
-          <LandingNavbar notificationsCount={notificationsCount} />
-        )
+        <Suspense fallback={<div className="h-16" />}>
+          {isAuthenticated ? (
+            <Navbar notificationsCount={notificationsCount} />
+          ) : (
+            <LandingNavbar notificationsCount={notificationsCount} />
+          )}
+        </Suspense>
       )}
       <div className="flex-1 flex flex-col">
         <Outlet />
@@ -143,18 +148,15 @@ function PublicLayout({ notificationsCount }: { notificationsCount: number }) {
 function AppLayout({ notificationsCount }: { notificationsCount: number }) {
   return (
     <div className="flex flex-col h-screen bg-white dark:bg-[#090909] text-gray-900 dark:text-[#F5F5F5] font-sans selection:bg-sky-200 selection:text-slate-900 dark:selection:bg-sky-400 dark:selection:text-slate-950 transition-colors duration-200">
-      <Navbar notificationsCount={notificationsCount} />
+      <Suspense fallback={<div className="h-16" />}>
+        <Navbar notificationsCount={notificationsCount} />
+      </Suspense>
       <div className="flex-1 overflow-auto">
         <Outlet />
       </div>
     </div>
   );
 }
-
-import Blogs from './pages/Blogs';
-import BlogView from './pages/BlogView';
-import Comparisons from './pages/Comparisons';
-import ComparisonView from './pages/ComparisonView';
 
 export default function App() {
   const { user, isLoading, isAuthenticated, authError, retryAuth } = useAuth();
@@ -361,8 +363,9 @@ export default function App() {
             <Route path="/404" element={<NotFound />} />
           </Routes>
         </Suspense>
-        <AuthModal />
-        {!isAuthenticated && <CopilotWidget />}
+        <Suspense fallback={null}>
+          <AuthModal />
+        </Suspense>
         </AuthModalProvider>
       </div>
     </Context.Provider>
@@ -379,7 +382,10 @@ function ToastComponent({ message, t }: { message: string; t: Toast }) {
         style={{ color: "white", backgroundColor: "transparent", border: "none", outline: "none", marginLeft: "18px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}
         onClick={() => toast.dismiss(t.id)}
       >
-        <CloseIcon sx={{ fontSize: "17px" }} />
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
       </button>
     </div>
   );

@@ -1,4 +1,4 @@
-import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
+import { PrismLight as SyntaxHighlighter, resolvePrismLanguage } from "./markdown/prismSetup";
 import { oneLight } from "react-syntax-highlighter/dist/esm/styles/prism";
 
 type SyntaxProps = {
@@ -16,7 +16,7 @@ export default function Syntax({ children, language = "javascript" }: SyntaxProp
       }}
     >
       <SyntaxHighlighter 
-        language={language === "text" ? "text" : language} 
+        language={resolvePrismLanguage(language)} 
         style={oneLight}
         customStyle={{
           fontFamily: "'Fira Code', 'Consolas', 'Monaco', 'Courier New', monospace",

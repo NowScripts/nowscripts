@@ -129,8 +129,6 @@ const COMING_SOON_SLUG_NAMES: Record<string, string> = {
   'it-asset-management-itam': 'IT Asset Management (ITAM)',
   'wsd-fundamentals': 'Workplace Service Delivery',
   'workplace-service-delivery': 'Workplace Service Delivery',
-  'js-getting-started': 'Javascript for ServiceNow',
-  'javascript': 'Javascript for ServiceNow',
   'web-api-fundamentals': 'Integration',
   'employee-center-and-self-service': 'Service Portal',
   'aes-intro': 'App Engine Studio',

@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
-import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
+import React, { lazy, Suspense, useState } from 'react';
+import { PrismLight as SyntaxHighlighter, resolvePrismLanguage } from './prismSetup';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import { Check, Copy } from 'lucide-react';
-import { MermaidBlock } from './MermaidBlock';
+
+// Mermaid is large; only download it when a diagram actually needs rendering.
+const MermaidBlock = lazy(() => import('./MermaidBlock').then(m => ({ default: m.MermaidBlock })));
 
 const extractCodeString = (content: any): string => {
   if (typeof content === 'string') return content;
@@ -35,7 +37,19 @@ export const CodeBlock = ({ children, className, ...props }: any) => {
     /^flowchart\s+(TD|TB|BT|RL|LR)/m.test(rawContent);
 
   if (isMermaid) {
-    return <MermaidBlock chart={rawContent} />;
+    return (
+      <Suspense
+        fallback={
+          <div className="my-8 rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden">
+            <div className="p-4 bg-[#0d1117] text-slate-300 font-mono text-xs overflow-x-auto leading-relaxed">
+              <pre>{rawContent}</pre>
+            </div>
+          </div>
+        }
+      >
+        <MermaidBlock chart={rawContent} />
+      </Suspense>
+    );
   }
 
   const copyToClipboard = () => {
@@ -76,7 +90,7 @@ export const CodeBlock = ({ children, className, ...props }: any) => {
         <SyntaxHighlighter
           children={String(children).replace(/\n$/, '')}
           style={vscDarkPlus}
-          language={language}
+          language={resolvePrismLanguage(language)}
           PreTag="div"
           showLineNumbers={true}
           wrapLines={true}
