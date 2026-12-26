@@ -1,188 +1,168 @@
 <p align="center">
-  <a href="https://nowscripts.in" target="_blank" rel="noopener noreferrer">
-    <img src="client/public/logo.png" alt="NowScripts Logo" width="220" />
-  </a>
-</p>
-
-<h1 align="center">NowScripts — Open-Source ServiceNow Learning &amp; Developer Ecosystem</h1>
-
-<p align="center">
-  <strong>Master the Now Platform through interactive paths, real-world sprint projects, Now Assist AI, and industry-grade curriculum.</strong>
-</p>
-
-<p align="center">
-  <a href="https://github.com/kRamu81/nowscripts/blob/main/LICENSE">
-    <img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="License: Apache 2.0" />
-  </a>
-  <a href="https://github.com/kRamu81/nowscripts/releases">
-    <img src="https://img.shields.io/badge/Release-v1.0.0-emerald.svg" alt="Latest Release" />
-  </a>
-  <a href="https://nodejs.org">
-    <img src="https://img.shields.io/badge/Node.js-%3E%3D20.x-green.svg" alt="Node Version" />
-  </a>
-  <a href="https://www.typescriptlang.org">
-    <img src="https://img.shields.io/badge/TypeScript-5.x-blue.svg" alt="TypeScript" />
-  </a>
-  <a href="https://docker.com">
-    <img src="https://img.shields.io/badge/Docker-Ready-2496ED.svg?logo=docker&logoColor=white" alt="Docker Ready" />
-  </a>
-  <a href="https://discord.gg/nowscripts">
-    <img src="https://img.shields.io/badge/Community-Discord-5865F2.svg?logo=discord&logoColor=white" alt="Discord Community" />
+  <a href="https://www.nowscripts.in" target="_blank" rel="noopener noreferrer">
+    <img src="./client/public/logo.png" alt="NowScripts Logo" width="180" />
   </a>
 </p>
 
 <p align="center">
-  <a href="https://nowscripts.in"><strong>Live Platform</strong></a> &nbsp;&bull;&nbsp;
-  <a href="#-quick-start"><strong>Quick Start</strong></a> &nbsp;&bull;&nbsp;
-  <a href="#-core-capabilities"><strong>Core Capabilities</strong></a> &nbsp;&bull;&nbsp;
-  <a href="#-learning-paths"><strong>Learning Paths</strong></a> &nbsp;&bull;&nbsp;
-  <a href="CONTRIBUTING.md"><strong>Contributing</strong></a> &nbsp;&bull;&nbsp;
-  <a href="SECURITY.md"><strong>Security Policy</strong></a>
+  <a href="https://github.com/NowScripts/nowscripts/stargazers">
+    <img src="https://img.shields.io/github/stars/NowScripts/nowscripts" alt="GitHub Stars" />
+  </a>
+  <a href="http://makeapullrequest.com">
+    <img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat" alt="PRs Welcome" />
+  </a>
+  <img src="https://img.shields.io/github/commit-activity/m/NowScripts/nowscripts" alt="GitHub Commit Activity" />
+  <img src="https://img.shields.io/github/issues-closed/NowScripts/nowscripts" alt="GitHub Closed Issues" />
+  <a href="https://github.com/NowScripts/nowscripts/blob/main/LICENSE">
+    <img src="https://img.shields.io/github/license/NowScripts/nowscripts" alt="Apache 2.0 License" />
+  </a>
 </p>
 
----
+<p align="center">
+  <a href="https://www.nowscripts.in">Website</a> -
+  <a href="https://discord.gg/22ubf5fVR">Chat with us</a> -
+  <a href="https://www.nowscripts.in/paths">Learning Paths</a> -
+  <a href="https://www.nowscripts.in/learn">Curriculum</a> -
+  <a href="https://github.com/NowScripts/nowscripts/issues/new">Bug reports</a>
+</p>
 
-## 📖 Overview
+## NowScripts: Simple, Open-Source ServiceNow Learning
 
-**NowScripts** is an open-source educational platform and developer ecosystem built exclusively for the ServiceNow ecosystem. Going beyond static documentation and fragmented tutorials, NowScripts provides structured, project-driven learning paths, browser-based sandboxes, certification preparation, and intelligent AI assistance to accelerate your journey from platform fundamentals to enterprise architect.
+**NowScripts** helps you learn ServiceNow step by step—without jumping between scattered blogs, dry PDFs, and broken links. Open your browser, pick a role path, and practice real administration, scripting, and architecture workflows at your own pace.
 
-Whether you are a budding **System Administrator (CSA)**, an **Application Developer (CAD)**, an **Implementation Specialist (ITSM/HAM/SAM)**, or exploring **Now Assist and Generative AI**, NowScripts equips you with the mental models, practical patterns, and production-tested knowledge needed to succeed in enterprise environments.
+> [!TIP]
+> New here? Start by saying hello in our Discord community:
+> **https://discord.gg/22ubf5fVR**
+>
+> We're happy to discuss ideas, answer ServiceNow questions, and help you run NowScripts locally.
 
-NowScripts is open source and community-driven, created and maintained by **[Kanam Ramu](https://github.com/kRamu81)** and the NowScripts Community.
+### Features
+- Structured role paths for System Administrators, Developers, and Architects
+- Complete ITSM, ITOM, CSA, CAD, and JavaScript for ServiceNow lessons
+- Now Assist, AI Agent, and Agentic Workflow guides
+- Side-by-side platform & career comparison guides (`/compare`)
+- Interview preparation bank, real interview experiences, and AI mock interview practice
+- Community discussions, developer blogs, and certificate verification
+- Built-in local dev fallback (`MongoMemoryServer`) so you can run it without installing MongoDB first
+- Clean Light and Dark mode UI built with React, TypeScript, Tailwind CSS, and Node.js
 
----
+NowScripts is fully self-hostable and released under the [Apache 2.0 License](LICENSE), giving learners, mentors, and teams complete control.
 
-## ✨ Core Capabilities
+⭐ **Find NowScripts useful?** Click the **Star** button at the top right of this page. It helps more ServiceNow learners and contributors discover the project.
 
-| Capability | Description |
-| :--- | :--- |
-| 🎓 **Structured Learning Paths** | Comprehensive curricula organized into role-based paths (System Administrator, Application Developer, Technical Architect) and module deep-dives (ITSM, Flow Designer, CMDB). |
-| 🧠 **Now Assist & AI Workflows** | In-depth coverage of GenAI on ServiceNow, including Now Assist Skill Kit, Prompt Engineering, Agentic Workflows, and Creator Studio integration. |
-| 🛠️ **Hands-on Simulators** | Interactive browser-based environments to explore form anatomy, condition builders, business logic execution sequence, and update sets without exhausting PDI quotas. |
-| 🏆 **Certification Readiness** | Scenario-based practice assessments modeled on actual CSA, CAD, and CIS certification blueprints, complete with detailed architectural explanations. |
-| 🚀 **Enterprise Sprint Projects** | Guided, real-world portfolio projects simulating enterprise change management, custom scoped apps, integration hubs, and incident automation. |
-| 🌓 **Dual-Theme Modern UI** | Built with React, TypeScript, Tailwind CSS, and Framer Motion, offering full responsive support and optimized dark/light modes. |
-| 🐳 **One-Click Containerization** | Docker and Docker Compose setups for rapid self-hosting, team onboarding, and isolated development environments. |
+## Table of Contents
 
----
+- [Get started](#get-started)
+- [Self-host](#self-host)
+- [Contributing](#contributing)
+- [Philosophy](#philosophy)
+- [Open source](#open-source)
+- [Contributors](#contributors)
+- [License](#license)
 
-## 🧭 Learning Paths & Curriculum
+## Get started
 
-NowScripts provides comprehensive learning tracks covering both platform core and specialized workflows:
+The fastest way to try NowScripts is to run both servers locally with Node.js (v20+).
 
-```
-NowScripts Curriculum Architecture
- ├── Platform Foundations (Architecture, Next Experience UI, Lists, Forms, ACLs, Update Sets)
- ├── IT Service Management (Incident, Problem, Change, Request, Service Catalog, SLA Management)
- ├── Flow Designer & Automation (Triggers, Actions, Subflows, IntegrationHub Spokes)
- ├── Scoped Application Development (Tables, Studio, UI Actions, Script Includes, Client Scripts)
- ├── Now Assist & Generative AI (LLMs, Prompt Engineering, Skill Kit, Agentic Workflows)
- ├── Data Foundations & CMDB (Common Service Data Model - CSDM 4.0, Discovery, Service Mapping)
- └── Certification Preparation (CSA Mock Labs, CAD Developer Assessment, CIS Implementation)
-```
-
----
-
-## 🚀 Quick Start
-
-Get NowScripts running locally in minutes using Docker or manual Node.js setup.
-
-### Option A: Docker Compose (Recommended)
-
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/kRamu81/nowscripts.git
-   cd nowscripts
-   ```
-
-2. **Configure environment files:**
-   ```bash
-   cp client/.env.example client/.env
-   cp server/.env.example server/.env
-   ```
-
-3. **Launch the stack:**
-   ```bash
-   docker-compose up -d --build
-   ```
-
-4. **Access the platform:**
-   - **Web UI:** `http://localhost:80`
-   - **Backend API:** `http://localhost:5000`
-   - **Live Logs:** `docker-compose logs -f`
-
----
-
-### Option B: Local Node.js Development
-
-#### Prerequisites
-- **Node.js** >= 20.x
-- **npm** >= 10.x
-- **MongoDB** instance running locally or via MongoDB Atlas
-
-#### 1. Setup Backend Server
+### 1. Clone and configure
 ```bash
-cd server
-npm install
-npm run dev
+git clone https://github.com/NowScripts/nowscripts.git
+cd nowscripts
+cp client/.env.example client/.env
+cp server/.env.example server/.env
 ```
-*Backend runs on `http://localhost:5000`.*
+> Keep `MONGO_URI=mongodb://localhost:27017/nowscripts` in `server/.env` if you don't have MongoDB installed — the backend automatically starts an in-memory database for quick local testing. For Google Sign-In or email verification setup, see [AUTH_SETUP.md](AUTH_SETUP.md).
 
-#### 2. Setup Frontend Client
-In a new terminal window:
+### 2. Install dependencies
 ```bash
-cd client
-npm install
-npm run dev
-```
-*Frontend runs on `http://localhost:5173`.*
-
----
-
-## 🏗️ Tech Stack & Architecture
-
-- **Frontend:** React 18, TypeScript, Vite, Tailwind CSS, Framer Motion, Lucide Icons, Markdown Renderer, KaTeX
-- **Backend:** Node.js, Express, MongoDB (Mongoose), Socket.io, JWT Authentication
-- **DevOps & Hosting:** Docker, Docker Compose, Nginx, PM2, Render, Vercel
-- **SEO & Performance:** Automated dynamic XML sitemaps, lazy-loaded chunk splitting, responsive layouts
-
----
-
-## 🤝 Contributing
-
-We welcome contributions from developers, technical instructors, and ServiceNow professionals worldwide! 
-
-Whether you want to fix a bug, expand a lesson, propose a new learning path, or polish the user experience:
-1. Review our [Code of Conduct](CODE_OF_CONDUCT.md).
-2. Read the [Contributing Guide](CONTRIBUTING.md) for branch naming conventions, PR guidelines, and local verification steps.
-3. Check open issues on [GitHub Issues](https://github.com/kRamu81/nowscripts/issues).
-
----
-
-## 🔒 Security Policy
-
-For vulnerability reporting guidelines, supported versions, and our coordinated disclosure timeline, please read our [Security Policy](SECURITY.md).
-
-Please report security issues confidentially to **kanamramu18@gmail.com** rather than using public issue trackers.
-
----
-
-## 📄 License
-
-NowScripts is licensed under the **[Apache License, Version 2.0](LICENSE)**.
-
-```
-Copyright 2026 NowScripts Authors and Contributors
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
+cd server && npm install --legacy-peer-deps && cd ..
+cd client && npm install --legacy-peer-deps && cd ..
 ```
 
----
+### 3. Start the app
+Open two terminals from the project root:
 
-<p align="center">
-  Built with ❤️ for the global ServiceNow community by <a href="https://github.com/kRamu81"><strong>Kanam Ramu</strong></a> and contributors.
-</p>
+```bash
+# Terminal 1 — Backend API (http://localhost:5000)
+npm --prefix server run dev
+
+# Terminal 2 — Frontend UI (http://localhost:5173)
+npm --prefix client run dev
+```
+
+Now open **http://localhost:5173** in your browser.
+
+## Self-host
+
+### Easy to run on your own server with Docker
+
+You can launch both the frontend (Nginx) and backend (Node.js) together with Docker Compose:
+
+```bash
+docker compose up -d --build
+```
+
+- **Frontend UI:** `http://localhost`
+- **Backend API:** `http://localhost:5000`
+- **Logs:** `docker compose logs -f`
+
+For cloud deployments on Render or Vercel, see [render.yaml](render.yaml) and [vercel.json](vercel.json).
+
+# Contributing
+
+We ❤️ contributions of all kinds—**big or small**—and we're genuinely glad you're here. 🌱
+
+### Start by saying hi
+
+**The best first contribution is simply to come say hi.**
+
+Before opening a large PR, reach out in our [Discord community](https://discord.gg/22ubf5fVR) or open an issue so we can align on the approach and save you wasted work. There are no silly questions here: whether it's your first open-source commit or your hundredth, you're welcome.
+
+### AI contributions
+
+AI-assisted contributions are welcome, but clear thinking matters most.
+If your contribution was heavily written with AI, please mention it in your PR and verify everything yourself (`npm --prefix client run typecheck` and `npm --prefix client run build:render`). Even when AI helps write the code or lesson, you should understand the *why* behind the change.
+
+### Contributions beyond code
+
+**Not a full-stack developer? We need you too.**
+Open source is much more than code. Writing or simplifying ServiceNow lessons, fixing typos, sharing interview questions, reporting bugs, or helping beginners in Discord all make a massive difference.
+
+### Ways to contribute
+
+* 👋 **Say hello** and share ideas in [Discord](https://discord.gg/22ubf5fVR)
+* 🛠️ **Open a PR** following our [Contributing Guide](CONTRIBUTING.md)
+* 💡 **Suggest an idea** via [Feature Requests](https://github.com/NowScripts/nowscripts/issues/new)
+* 🐛 **Report a bug** via [Bug Reports](https://github.com/NowScripts/nowscripts/issues/new)
+
+Thank you for helping build something open, practical, and welcoming. 💙
+
+## Philosophy
+
+We focus on making ServiceNow simple, structured, and accessible to everyone. Growth comes from helping learners actually understand how the platform works—not from locking fundamentals behind paywalls.
+
+Learners come first. Every path, lab, and script is written to be clear, honest, and easy to follow on a real Personal Developer Instance (PDI). Simplicity and clarity are always our top priorities.
+
+## Open source
+
+NowScripts is open source under the [Apache License, Version 2.0](LICENSE).
+
+All core learning paths and community tools in this repository remain open source so anyone can study, run, and improve them. To collaborate or reach out, email **kanamramu18@gmail.com** or join us on [Discord](https://discord.gg/22ubf5fVR).
+
+### Help us!
+
+Come help us make NowScripts better for ServiceNow learners worldwide—check out our [open issues](https://github.com/NowScripts/nowscripts/issues) or open a PR!
+
+## Contributors
+
+<a href="https://github.com/NowScripts/nowscripts/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=NowScripts/nowscripts" />
+</a>
+
+## Credits
+
+Built with [React](https://react.dev/), [Vite](https://vite.dev/), [Tailwind CSS](https://tailwindcss.com/), [Express](https://expressjs.com/), [MongoDB](https://www.mongodb.com/), and [Lucide Icons](https://lucide.dev/).
+
+## License
+
+Code and documentation in this repository are published under the [Apache License, Version 2.0](LICENSE).
