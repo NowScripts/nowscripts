@@ -14,7 +14,7 @@ export function AmberSupportCards() {
       description: "Help build the ultimate open-source ServiceNow resource.",
       icon: <Code className="w-8 h-8 text-gray-900" />,
       actionText: "View GitHub",
-      url: "https://github.com/nowscripts"
+      url: "https://github.com/NowScripts"
     }
   ];
 

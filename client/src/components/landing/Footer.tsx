@@ -12,7 +12,7 @@ export const Footer = () => {
             The premium platform for ServiceNow developers. Developers Connect Together.
           </p>
           <div className="flex gap-4">
-            <Link to="#" className="text-gray-500 hover:text-white">GitHub</Link>
+            <a href="https://github.com/NowScripts" target="_blank" rel="noopener noreferrer" className="text-gray-500 hover:text-white">GitHub</a>
             <Link to="#" className="text-gray-500 hover:text-white">LinkedIn</Link>
             <Link to="#" className="text-gray-500 hover:text-white">YouTube</Link>
             <Link to="#" className="text-gray-500 hover:text-white">Discord</Link>

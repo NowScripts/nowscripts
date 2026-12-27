@@ -175,7 +175,7 @@ export function AmberFooter() {
               </svg>
             </a>
             <a 
-              href="https://github.com/kRamu81" 
+              href="https://github.com/NowScripts" 
               target="_blank" 
               rel="noopener noreferrer" 
               className="w-9 h-9 rounded-full bg-gray-100 hover:bg-[#24292e] hover:text-white text-gray-600 transition-colors flex items-center justify-center"

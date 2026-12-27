@@ -445,7 +445,7 @@ export default function PathLessonViewer() {
             <div className="flex flex-col gap-2 mt-12 pt-8 border-t border-gray-200 dark:border-gray-800 text-sm text-gray-600 dark:text-gray-400">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <a 
-                  href="https://github.com/kRamu81" 
+                  href="https://github.com/NowScripts/nowscripts" 
                   target="_blank" 
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 underline hover:no-underline text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"

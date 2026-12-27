@@ -330,7 +330,7 @@ export default function Community() {
               </a>
 
               <a
-                href="https://github.com/kRamu81"
+                href="https://github.com/NowScripts"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-4 rounded-md bg-white hover:bg-gray-50 text-gray-800 font-semibold text-base border border-gray-300 shadow-sm transition-all"
@@ -562,7 +562,7 @@ export default function Community() {
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <a
-                href="https://github.com/kRamu81"
+                href="https://github.com/NowScripts"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full sm:w-auto px-6 py-3 rounded-md bg-white hover:bg-gray-50 border border-gray-300 text-gray-700 font-semibold text-sm shadow-sm transition-colors"

@@ -58,7 +58,7 @@ export const AmberCommunityFeedback = () => {
             <h3 className="text-xl font-bold text-gray-900 mb-4">Connect With Us</h3>
             
             <a 
-              href="https://github.com/kRamu81/nowscripts" 
+              href="https://github.com/NowScripts/nowscripts" 
               target="_blank" 
               rel="noopener noreferrer"
               aria-label="Contribute on GitHub (opens in a new window)"
