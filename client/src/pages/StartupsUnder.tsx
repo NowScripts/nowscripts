@@ -415,10 +415,10 @@ var results = JSON.parse(response.getBody()).documents;`
           </p>
           <div className="flex flex-wrap justify-center gap-4">
             <Link
-              to="/collaborate"
+              to="/contact"
               className="inline-flex items-center gap-2 bg-white text-black font-bold px-7 py-3.5 rounded-full hover:bg-gray-100 transition-transform hover:scale-105 text-sm"
             >
-              Collaborate With Us <ArrowRight className="w-4 h-4" />
+              Partner With Us <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
               to="/blogs"

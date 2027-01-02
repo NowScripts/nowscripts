@@ -51,7 +51,6 @@ const RoadmapViewer = lazy(() => import("./pages/RoadmapViewer"));
 const PathLessonViewer = lazy(() => import("./pages/PathLessonViewer"));
 const Newsletter = lazy(() => import("./pages/Newsletter"));
 const NowDevCard = lazy(() => import("./pages/NowDevCard"));
-const Collaborate = lazy(() => import("./pages/Collaborate"));
 const StartupsUnder = lazy(() => import("./pages/StartupsUnder"));
 const SearchResults = lazy(() => import("./pages/SearchResults"));
 const GlobalSearchResults = lazy(() => import("./pages/GlobalSearchResults"));
@@ -265,7 +264,7 @@ export default function App() {
               <Route path="/roadmaps/:slug" element={<RoadmapRedirect />} />
               <Route path="/newsletter" element={<Newsletter />} />
               <Route path="/resources" element={<Navigate to="/blogs" replace />} />
-              <Route path="/collaborate" element={<Collaborate />} />
+              <Route path="/collaborate" element={<Navigate to="/contact" replace />} />
               <Route path="/startups" element={<StartupsUnder />} />
               <Route path="/startups-under" element={<StartupsUnder />} />
               <Route path="/nowdev-card" element={<NowDevCard />} />

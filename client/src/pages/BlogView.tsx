@@ -3035,7 +3035,7 @@ export function OndaroBlogDetailView({ slug }: { slug?: string }) {
 
             <div className="relative z-10 pt-6">
               <Link
-                to="/collaborate"
+                to="/contact"
                 className="inline-flex items-center gap-2 bg-[#171A1E] hover:bg-black text-white px-5 py-2.5 rounded text-xs sm:text-sm font-semibold transition-all hover:gap-3 shadow-xs"
               >
                 <span>Contact Us</span>

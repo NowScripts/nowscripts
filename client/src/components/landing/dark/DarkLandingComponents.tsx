@@ -116,7 +116,7 @@ export function LearningJourney() {
     { title: "Learning Paths", desc: "Structured learning paths for CSA, CAD, ITSM and development.", icon: <BookOpen className="w-6 h-6 text-gray-800 dark:text-[#F5F5F5]" />, link: "/roadmaps", label: "Start Learning", external: false },
     { title: "Real-World Projects", desc: "Build hands-on ServiceNow projects and practical scenarios.", icon: <Box className="w-6 h-6 text-gray-700 dark:text-[#D4D4D4]" />, link: "/paths", label: "Explore Projects", external: false },
     { title: "Interview Prep", desc: "Practice with 250+ interview questions and AI-powered mock interviews.", icon: <FileText className="w-6 h-6 text-gray-800 dark:text-[#F5F5F5]" />, link: "/interview-prep", label: "Start Practicing", external: false },
-    { title: "Community", desc: "Connect with learners, developers and contributors.", icon: <Users className="w-6 h-6 text-gray-700 dark:text-[#D4D4D4]" />, link: "https://discord.gg/nowscripts", label: "Join Community", external: true },
+    { title: "Community", desc: "Connect with learners, developers and contributors.", icon: <Users className="w-6 h-6 text-gray-700 dark:text-[#D4D4D4]" />, link: "https://discord.gg/BjEYHTwnc", label: "Join Community", external: true },
   ];
 
   return (

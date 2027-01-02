@@ -320,7 +320,7 @@ export default function Community() {
             {/* Primary Action Button matching Odin Project button--primary */}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-4">
               <a
-                href="https://discord.gg/fbFCkYabZB"
+                href="https://discord.gg/BjEYHTwnc"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-10 py-4 rounded-md bg-[#2b3544] hover:bg-[#1f2937] text-white font-semibold text-base shadow-sm transition-all group"
@@ -569,13 +569,15 @@ export default function Community() {
               >
                 Learn more on GitHub
               </a>
-              <Link
-                to="/collaborate"
+              <a
+                href="https://github.com/NowScripts"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="w-full sm:w-auto px-6 py-3 rounded-md bg-[#2b3544] hover:bg-[#1f2937] text-white font-semibold text-sm shadow-sm transition-colors inline-flex items-center justify-center gap-2"
               >
-                <span>Contribute to NowScripts</span>
+                <span>Contribute on GitHub</span>
                 <ArrowRight className="w-4 h-4" />
-              </Link>
+              </a>
             </div>
           </div>
         </section>

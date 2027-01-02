@@ -13,7 +13,7 @@ export default function MotivationalBanner() {
         </p>
         
         <a 
-          href="https://discord.gg/jXMGus7MF" 
+          href="https://discord.gg/BjEYHTwnc" 
           target="_blank" 
           rel="noopener noreferrer"
           className="flex items-center gap-2 bg-[#FF5A5F] text-white px-5 py-2.5 rounded-full font-semibold text-sm hover:bg-[#E82C45] transition-colors w-fit shadow-sm relative z-10"

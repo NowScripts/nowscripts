@@ -405,7 +405,7 @@ export default function AboutUs() {
               <p className="text-gray-600 dark:text-gray-300 text-[15px] sm:text-[16px] leading-relaxed mb-8">
                 Connect with our friendly community on{' '}
                 <a 
-                  href="https://discord.gg/22ubf5fVR" 
+                  href="https://discord.gg/BjEYHTwnc" 
                   target="_blank" 
                   rel="noopener noreferrer" 
                   className="font-semibold underline hover:no-underline text-gray-900 dark:text-white"
@@ -424,7 +424,7 @@ export default function AboutUs() {
 
               <div>
                 <a
-                  href="https://discord.gg/22ubf5fVR"
+                  href="https://discord.gg/BjEYHTwnc"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center px-6 py-2.5 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 font-semibold text-gray-800 dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors shadow-xs text-sm"

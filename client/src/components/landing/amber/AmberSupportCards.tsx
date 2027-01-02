@@ -7,7 +7,7 @@ export function AmberSupportCards() {
       description: "Connect with thousands of ServiceNow learners and experts.",
       icon: <MessageSquare className="w-8 h-8 text-[#5865F2]" />,
       actionText: "Join Discord",
-      url: "https://discord.gg/nowscripts"
+      url: "https://discord.gg/BjEYHTwnc"
     },
     {
       title: "Contribute on GitHub",

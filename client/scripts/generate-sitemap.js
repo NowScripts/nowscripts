@@ -61,7 +61,6 @@ function generatePageSitemap() {
     { path: '/contact', file: 'src/pages/Contact.tsx', priority: '0.5', freq: 'monthly' },
     { path: '/terms', file: 'src/pages/Terms.tsx', priority: '0.2', freq: 'yearly' },
     { path: '/privacy', file: 'src/pages/Privacy.tsx', priority: '0.2', freq: 'yearly' },
-    { path: '/collaborate', file: 'src/pages/Collaborate.tsx', priority: '0.5', freq: 'monthly' },
     { path: '/startups', file: 'src/pages/StartupsUnder.tsx', priority: '0.5', freq: 'monthly' }
   ];
 

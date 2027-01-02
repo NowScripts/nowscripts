@@ -274,7 +274,7 @@ export default function LawFirmsOndaroPost() {
                   </div>
 
                   <Link 
-                    to="/collaborate"
+                    to="/contact"
                     className="inline-flex items-center gap-2 bg-[#010B19] hover:bg-black text-white text-[13px] font-semibold py-2.5 px-4 rounded-full transition-colors shadow-xs w-full justify-center text-center"
                   >
                     <span>Read more about this AI transformation</span>
@@ -433,7 +433,7 @@ export default function LawFirmsOndaroPost() {
 
                   <p className="text-[15px] mb-6">
                     <Link 
-                      to="/collaborate" 
+                      to="/contact" 
                       className="font-bold underline text-[#010B19] hover:opacity-80 transition-opacity"
                     >
                       [Talk to our team]
@@ -479,7 +479,7 @@ export default function LawFirmsOndaroPost() {
               </div>
 
               <Link
-                to="/collaborate"
+                to="/contact"
                 className="inline-flex items-center gap-2 bg-[#010B19] hover:bg-black text-white text-[13px] font-semibold py-2.5 px-5 rounded-full transition-all shadow-xs"
               >
                 <span>Get In Touch</span>

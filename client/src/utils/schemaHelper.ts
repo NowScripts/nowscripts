@@ -18,7 +18,7 @@ export const BASE_ORGANIZATION_SCHEMA = {
   "sameAs": [
     "https://www.linkedin.com/company/nowscripts",
     "https://github.com/NowScripts",
-    "https://discord.gg/22ubf5fVR"
+    "https://discord.gg/BjEYHTwnc"
   ]
 };
 

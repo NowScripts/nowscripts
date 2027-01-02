@@ -20,7 +20,7 @@
 
 <p align="center">
   <a href="https://www.nowscripts.in">Website</a> -
-  <a href="https://discord.gg/22ubf5fVR">Chat with us</a> -
+  <a href="https://discord.gg/BjEYHTwnc">Chat with us</a> -
   <a href="https://www.nowscripts.in/paths">Learning Paths</a> -
   <a href="https://www.nowscripts.in/learn">Curriculum</a> -
   <a href="https://github.com/NowScripts/nowscripts/issues/new">Bug reports</a>
@@ -32,7 +32,7 @@
 
 > [!TIP]
 > New here? Start by saying hello in our Discord community:
-> **https://discord.gg/22ubf5fVR**
+> **https://discord.gg/BjEYHTwnc**
 >
 > We're happy to discuss ideas, answer ServiceNow questions, and help you run NowScripts locally.
 
@@ -116,7 +116,7 @@ We ❤️ contributions of all kinds—**big or small**—and we're genuinely gl
 
 **The best first contribution is simply to come say hi.**
 
-Before opening a large PR, reach out in our [Discord community](https://discord.gg/22ubf5fVR) or open an issue so we can align on the approach and save you wasted work. There are no silly questions here: whether it's your first open-source commit or your hundredth, you're welcome.
+Before opening a large PR, reach out in our [Discord community](https://discord.gg/BjEYHTwnc) or open an issue so we can align on the approach and save you wasted work. There are no silly questions here: whether it's your first open-source commit or your hundredth, you're welcome.
 
 ### AI contributions
 
@@ -130,7 +130,7 @@ Open source is much more than code. Writing or simplifying ServiceNow lessons, f
 
 ### Ways to contribute
 
-* 👋 **Say hello** and share ideas in [Discord](https://discord.gg/22ubf5fVR)
+* 👋 **Say hello** and share ideas in [Discord](https://discord.gg/BjEYHTwnc)
 * 🛠️ **Open a PR** following our [Contributing Guide](CONTRIBUTING.md)
 * 💡 **Suggest an idea** via [Feature Requests](https://github.com/NowScripts/nowscripts/issues/new)
 * 🐛 **Report a bug** via [Bug Reports](https://github.com/NowScripts/nowscripts/issues/new)
@@ -147,7 +147,7 @@ Learners come first. Every path, lab, and script is written to be clear, honest,
 
 NowScripts is open source under the [Apache License, Version 2.0](LICENSE).
 
-All core learning paths and community tools in this repository remain open source so anyone can study, run, and improve them. To collaborate or reach out, email **kanamramu18@gmail.com** or join us on [Discord](https://discord.gg/22ubf5fVR).
+All core learning paths and community tools in this repository remain open source so anyone can study, run, and improve them. To collaborate or reach out, email **kanamramu18@gmail.com** or join us on [Discord](https://discord.gg/BjEYHTwnc).
 
 ### Help us!
 

@@ -66,7 +66,7 @@ export function DarkFooterSimple() {
               </svg>
             </a>
             <a 
-              href="https://discord.gg/22ubf5fVR" 
+              href="https://discord.gg/BjEYHTwnc" 
               target="_blank" 
               rel="noopener noreferrer" 
               className="w-8 h-8 rounded-full bg-white dark:bg-[#171717] border border-gray-200 dark:border-[#303030] flex items-center justify-center text-gray-700 dark:text-[#D4D4D4] hover:text-black dark:hover:text-[#F5F5F5] hover:border-gray-400 dark:hover:border-[#737373] hover:bg-gray-50 dark:hover:bg-[#262626] transition-colors"

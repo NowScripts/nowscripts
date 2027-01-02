@@ -12,7 +12,7 @@ Everyone in the NowScripts community follows our [Code of Conduct](CODE_OF_CONDU
 
 ## Ways to Contribute
 
-1. **Say hello first:** Join our [Discord](https://discord.gg/22ubf5fVR) or open a [GitHub Issue](https://github.com/NowScripts/nowscripts/issues) before starting a big change so we can align early.
+1. **Say hello first:** Join our [Discord](https://discord.gg/BjEYHTwnc) or open a [GitHub Issue](https://github.com/NowScripts/nowscripts/issues) before starting a big change so we can align early.
 2. **Report bugs:** Search [open issues](https://github.com/NowScripts/nowscripts/issues) first, then include steps to reproduce, screenshots, and your OS/Node version.
 3. **Improve lessons & curriculum:** Keep explanations simple, beginner-friendly, and aligned with current ServiceNow releases (Washington DC / Xanadu). Never include confidential or client data.
 4. **AI-assisted PRs:** Using AI tools is fine—just be transparent about it, test the output yourself, and make sure you understand what your PR changes.

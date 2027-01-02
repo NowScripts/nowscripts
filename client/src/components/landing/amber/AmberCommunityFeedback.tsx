@@ -76,7 +76,7 @@ export const AmberCommunityFeedback = () => {
             </a>
 
             <a 
-              href="https://discord.gg/jXMGus7MF" 
+              href="https://discord.gg/BjEYHTwnc" 
               target="_blank" 
               rel="noopener noreferrer"
               aria-label="Join Discord Community (opens in a new window)"
