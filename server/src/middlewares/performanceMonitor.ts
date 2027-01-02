@@ -31,4 +31,4 @@ setInterval(() => {
   // Simple rolling average reset every minute to keep it relevant to recent traffic
   totalResponseTime = totalResponseTime * 0.5;
   requestCount = requestCount * 0.5;
-}, 60000);
+}, 60000).unref();

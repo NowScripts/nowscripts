@@ -14,4 +14,4 @@ COPY --from=build /app/nowdev-card ./nowdev-card
 COPY --from=build /app/package*.json ./
 RUN npm install --only=production
 EXPOSE 5000
-CMD ["node", "dist/server.js"]
+CMD ["node", "--max-old-space-size=320", "dist/server.js"]

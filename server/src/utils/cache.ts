@@ -1,7 +1,8 @@
 import NodeCache from "node-cache";
 
-// StdTTL in seconds (default: 60s)
-const cache = new NodeCache({ stdTTL: 60, checkperiod: 120 });
+// StdTTL in seconds (default: 60s). Cap the number of cached entries so a busy
+// catalog cannot retain unbounded course/module payloads in memory.
+const cache = new NodeCache({ stdTTL: 60, checkperiod: 120, maxKeys: 200 });
 
 class CacheService {
   get<T>(key: string): T | undefined {

@@ -1,16 +1,40 @@
-import puppeteer from 'puppeteer';
-import * as cheerio from 'cheerio';
-import TurndownService from 'turndown';
 import { llmProvider } from './llmProvider';
 
+// Launching headless Chromium is memory-heavy. Keep it lazy-loaded (so the server
+// does not pay Puppeteer's startup memory cost) and allow only one summary at a time
+// to avoid several browser processes exhausting a small instance.
+let activeSummaries = 0;
+const MAX_CONCURRENT_SUMMARIES = 1;
+
 export const extractAndSummarizeUrl = async (url: string) => {
-  let browser;
+  if (activeSummaries >= MAX_CONCURRENT_SUMMARIES) {
+    return {
+      success: false,
+      message: "Another URL summary is already running. Please try again shortly.",
+    };
+  }
+
+  activeSummaries++;
+  let browser: any;
   try {
     console.log(`[URL Summarizer] Starting URL extraction for: ${url}`);
-    
+
+    const [puppeteerModule, cheerio, turndownModule] = await Promise.all([
+      import('puppeteer'),
+      import('cheerio'),
+      import('turndown'),
+    ]);
+    const puppeteer = (puppeteerModule as any).default ?? puppeteerModule;
+    const TurndownService = (turndownModule as any).default ?? turndownModule;
+
     browser = await puppeteer.launch({
       headless: true,
-      args: ['--no-sandbox', '--disable-setuid-sandbox']
+      args: [
+        '--no-sandbox',
+        '--disable-setuid-sandbox',
+        '--disable-dev-shm-usage',
+        '--disable-gpu',
+      ]
     });
     
     const page = await browser.newPage();
@@ -132,7 +156,12 @@ If the content appears to be a list of navigational links with no real article b
     };
   } finally {
     if (browser) {
-      await browser.close();
+      try {
+        await browser.close();
+      } catch (closeError) {
+        console.error("[URL Summarizer] Failed to close browser:", closeError);
+      }
     }
+    activeSummaries--;
   }
 };

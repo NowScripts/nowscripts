@@ -101,8 +101,11 @@ app.use(performanceMonitor);
 app.use('/api/ai/interview/bank/import-pdf', interviewPdfImport);
 app.use('/api/ai/interview/uploads/file', interviewUploadFile);
 app.use('/api/ai/interview', express.json({ limit: '180kb' }));
-app.use(express.json({ limit: "50mb" }));
-app.use(express.urlencoded({ limit: "50mb", extended: true }));
+// Profile avatars are sent as base64 data URLs (client caps files at 5 MB, ~6.7 MB
+// encoded). Keeping the generic JSON limit at 10 MB prevents a single large request
+// from consuming tens of megabytes of process memory.
+app.use(express.json({ limit: "10mb" }));
+app.use(express.urlencoded({ limit: "10mb", extended: true }));
 app.use(mongoSanitize());
 app.use(xss());
 app.use(morgan(isProd ? "combined" : "dev"));
@@ -134,6 +137,7 @@ export interface LiveUserData {
 }
 
 export const LIVE_USERS_MAP = new Map<string, LiveUserData>();
+const ADMIN_ROOM = "role:admin";
 
 const io = new Server(server, {
   cors: {
@@ -186,6 +190,10 @@ io.on("connection", (socket) => {
       }
 
       ONLINE_USER_TO_SOCKET_ID_MAP.set(userId, socket.id);
+      // Admin dashboard clients opt into the admin metrics room.
+      if (user.role === "Admin" || user.role === "Super Admin") {
+        socket.join(ADMIN_ROOM);
+      }
 
       LIVE_USERS_MAP.set(socket.id, {
         socketId: socket.id,
@@ -341,7 +349,7 @@ io.on("connection", (socket) => {
 });
 
 // Remove inactive live-user entries after five minutes.
-setInterval(() => {
+const liveUsersCleanup = setInterval(() => {
   const fiveMinsAgo = new Date(Date.now() - 5 * 60 * 1000);
 
   for (const [socketId, user] of Array.from(LIVE_USERS_MAP.entries())) {
@@ -350,13 +358,14 @@ setInterval(() => {
     }
   }
 }, 60000);
+liveUsersCleanup.unref();
 
-// Existing metrics broadcast.
-// Restrict this to authenticated admins before production deployment.
+// Existing metrics broadcast. Send only to authenticated admin sockets instead of
+// every public visitor, and let the interval release process resources on shutdown.
 setInterval(() => {
   const memoryUsage = process.memoryUsage();
 
-  io.emit("adminMetrics", {
+  io.to(ADMIN_ROOM).emit("adminMetrics", {
     liveUsers: LIVE_USERS_MAP.size,
     memoryUsage: `${Math.round(memoryUsage.rss / 1024 / 1024)} MB`,
     cpuUsage: os.loadavg()[0].toFixed(2),
@@ -369,7 +378,7 @@ setInterval(() => {
         ? "Connected"
         : "Disconnected",
   });
-}, 10000);
+}, 10000).unref();
 
 app.get("/health", (req, res) => {
   const memoryUsage = process.memoryUsage();
