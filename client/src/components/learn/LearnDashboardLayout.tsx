@@ -1,18 +1,13 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Search, Play, FileText, CheckCircle, TrendingUp, Sparkles, Layers, Box, Settings, Cpu, ChevronRight, Award, Shield, Users, MessageSquare, Building, Clock, Lock } from "lucide-react";
+import { Search, Play, CheckCircle, TrendingUp, Sparkles, Layers, Box, Settings, Cpu, ChevronRight, Shield, Users, MessageSquare, Clock, Lock } from "lucide-react";
 
 // Placeholder for icons not imported directly
 function Code(props: any) { return <svg {...props} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>; }
 function Layout(props: any) { return <svg {...props} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>; }
 
 const COMING_SOON_MODULE_TITLES = new Set([
-  "IT Asset Management (ITAM)",
-  "Workplace Service Delivery",
   "Flow Designer",
-  "CSA Preparation",
-  "CAD Preparation",
-  "Real-World Projects",
   "Integration",
   "Predictive Intelligence",
   "Agentic AI",
@@ -36,15 +31,10 @@ const courses = [
   { badge: "SKILL", badgeColor: "bg-green-100 text-green-700", icon: Layers, iconColor: "text-red-500", title: "ServiceNow Fundamentals", desc: "Learn the core concepts, platform navigation and basic configuration.", href: "/learn/csa-intro-setup/ch1-servicenow-intro" },
   { badge: "SKILL", badgeColor: "bg-green-100 text-green-700", icon: Code, iconColor: "text-red-500", title: "ServiceNow Development", desc: "Learn to build applications using App Engine Studio and scripting.", href: "/learn/cad-glide-apis-1/topic-1-glide-api-gliderecord" },
   { badge: "MODULE", badgeColor: "bg-blue-100 text-blue-700", icon: Box, iconColor: "text-blue-500", title: "IT Service Management", desc: "A complete 10-lesson beginner course covering ITSM, ServiceNow, and core service management practices.", href: "/learn/itsm-introduction/what-is-itsm" },
-  { badge: "MODULE", badgeColor: "bg-blue-100 text-blue-700", icon: Box, iconColor: "text-blue-500", title: "IT Asset Management (ITAM)", desc: "We are adding soon. Unable to open.", href: "" },
   { badge: "MODULE", badgeColor: "bg-blue-100 text-blue-700", icon: Cpu, iconColor: "text-cyan-500", title: "IT Operations Management", desc: "A complete 10-lesson beginner course covering CMDB, Discovery, Service Mapping, AIOps, cloud operations, and automation.", href: "/learn/itom-introduction/what-is-itom" },
   { badge: "MODULE", badgeColor: "bg-pink-100 text-pink-700", icon: Users, iconColor: "text-pink-500", title: "HR Service Delivery", desc: "Manage employee requests, lifecycle onboarding, COEs, and Employee Center.", href: "/learn/hrsd-fundamentals/what-is-hrsd" },
-  { badge: "MODULE", badgeColor: "bg-blue-100 text-blue-700", icon: Building, iconColor: "text-blue-500", title: "Workplace Service Delivery", desc: "We are adding soon. Unable to open.", href: "" },
   { badge: "SKILL", badgeColor: "bg-green-100 text-green-700", icon: Settings, iconColor: "text-orange-500", title: "Flow Designer", desc: "We are adding soon. Unable to open.", href: "" },
   { badge: "SKILL", badgeColor: "bg-green-100 text-green-700", icon: Code, iconColor: "text-yellow-500", title: "Javascript for ServiceNow", desc: "A documentation-based course covering client scripts, GlideRecord, Business Rules, REST integrations, ACLs, scope, and performance.", href: "/learn/js-platform-foundations/js-runtime-architecture" },
-  { badge: "CERTIFICATION", badgeColor: "bg-purple-100 text-purple-700", icon: FileText, iconColor: "text-purple-500", title: "CSA Preparation", desc: "We are adding soon. Unable to open.", href: "" },
-  { badge: "CERTIFICATION", badgeColor: "bg-purple-100 text-purple-700", icon: Award, iconColor: "text-purple-500", title: "CAD Preparation", desc: "We are adding soon. Unable to open.", href: "" },
-  { badge: "PROJECT", badgeColor: "bg-orange-100 text-orange-700", icon: Box, iconColor: "text-orange-500", title: "Real-World Projects", desc: "We are adding soon. Unable to open.", href: "" },
   { badge: "SKILL", badgeColor: "bg-green-100 text-green-700", icon: Cpu, iconColor: "text-indigo-500", title: "Integration", desc: "We are adding soon. Unable to open.", href: "" },
   { badge: "AI", badgeColor: "bg-pink-100 text-pink-700", icon: Sparkles, iconColor: "text-pink-500", title: "Predictive Intelligence", desc: "We are adding soon. Unable to open.", href: "" },
   { badge: "AI", badgeColor: "bg-pink-100 text-pink-700", icon: Sparkles, iconColor: "text-pink-500", title: "Agentic AI", desc: "We are adding soon. Unable to open.", href: "" },
